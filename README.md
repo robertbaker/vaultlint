@@ -79,6 +79,26 @@ The browser interface is organized into five sections (**Items**, **Review**, **
 - **Vault Migration**: `--merge-input <path>` compares a second export; `--prefer-incoming` selects incoming values for conflicting fields, and `--migration-report <path>` writes a sanitized decision record.
 - **Vendor CLI Integration**: `--from-cli bitwarden|lastpass|dashlane|keeper|1password|proton-pass|nordpass|enpass` reads a live vault through a provider CLI (in memory, no temp files); Enpass uses the optional community `enpasscli` reader. `--push-to-cli` writes changes back to Bitwarden with a previewed plan, drift check, and trash-only deletes.
 - **Local Web UI Server**: `--ui` (with optional `--port <number>`, default `4173`) serves the built Angular app on `127.0.0.1`.
+- **Agent Access**: `--mcp` starts a local stdio MCP server with tools for vault inspection, conversion, safe edits, password generation, and explicit opt-in AI analysis.
+
+### MCP server for agents
+
+Install Vaultlint globally, then add it to an MCP client so an agent can call the local vault tools:
+
+```json
+{
+  "mcpServers": {
+    "vaultlint": {
+      "command": "vaultlint",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+For a source checkout, set `command` to `bun` and `args` to `run <absolute-path-to-repository>/apps/cli/src/index.ts --mcp`. The server exposes tools, reusable agent prompts, and a privacy guide resource. `vaultlint_inspect` supports summaries, audits, item browsing/search, duplicates, weak or reused password counts, and malformed URI findings; list-style results support `limit` and `offset` pagination. Item results omit passwords, usernames, notes, TOTP secrets, FIDO credentials, and URI paths or query strings. Edits preview by default. Conversion and applied edits require an unused output path, while migration previews before applying; these tools refuse to overwrite inputs or existing files.
+
+AI calls are available through `vaultlint_ai` for built-in workflows and `vaultlint_ai_ask` for a custom question about sanitized metadata. They run only when an agent invokes the tool. Providers receive item names and hostnames only. `apply` defaults to false; applied suggestions are saved to a separate output file for review. The MCP tools operate on local files using the same CLI services as Vaultlint; start `vaultlint --ui` separately when you want the browser interface.
 
 ---
 

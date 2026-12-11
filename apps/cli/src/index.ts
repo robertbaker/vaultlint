@@ -7,6 +7,7 @@ import { LINT_RULES } from "@vaultlint/vault-ops";
 import { setupCLI, getOptions, printPrivacyNotice, type CLIOptions } from "./cli";
 import { runInteractiveCLI } from "./cliInteractive";
 import { createCliStyle, isColorSupported, renderSection, renderTable } from "./cliUi";
+import { startMcpServer } from "./mcpServer";
 import { getLintExitCode, runVaultEnhancement } from "./vaultManager";
 import { generateStrongPassword } from "./vaultService";
 import { describeVendorCliSupport, VENDOR_CLI_PROVIDERS } from "./vendorCli";
@@ -56,6 +57,11 @@ async function main() {
     noColor = Boolean(options.noColor);
     jsonMode = Boolean(options.json);
     const style = createCliStyle(!jsonMode && isColorSupported(noColor));
+
+    if (options.mcp) {
+      await startMcpServer();
+      return;
+    }
 
     if (options.listFormats) {
       if (jsonMode) {

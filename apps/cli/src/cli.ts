@@ -32,6 +32,7 @@ export interface CLIOptions extends VaultEnhancementOptions {
   listFormats?: boolean;
   listRules?: boolean;
   listCliProviders?: boolean;
+  mcp?: boolean;
 }
 
 let parsedOptions: CLIOptions = {
@@ -203,6 +204,7 @@ export function setupCLI(argv: string[] = process.argv): Command {
     .option("-q, --quiet", "Minimal output")
     .option("--no-color", "Disable ANSI color output")
     .option("--ui", "Launch the local Web UI")
+    .option("--mcp", "Start the local stdio MCP server for agent clients")
     .option("-p, --port <number>", "Port for the local Web UI server", "4173")
     .addHelpText(
       "after",
@@ -402,6 +404,7 @@ Examples:
     quiet: Boolean(opts.quiet),
     noColor: opts.color === false,
     ui: Boolean(opts.ui),
+    mcp: Boolean(opts.mcp),
     port: portValue,
   };
 

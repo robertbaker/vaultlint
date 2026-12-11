@@ -42,6 +42,18 @@ Turning the option off deletes the stored copy immediately. The copy also expire
 
 Install with `npm install -g vaultlint` (Node.js 22.12+; pnpm, Yarn, and Bun work too). From a source checkout, replace `vaultlint` below with `bun start --`.
 
+### Connect an AI agent with MCP
+
+Vaultlint can expose its local CLI services to an MCP client over stdio:
+
+```bash
+vaultlint --mcp
+```
+
+Configure your MCP client to launch that command. From a source checkout, run `bun run <absolute-path-to-repository>/apps/cli/src/index.ts --mcp`. Available tools cover local audit and search, format conversion, vault migration previews, cleanup edits, password generation, and opt-in AI analysis. The MCP server also provides reusable prompts for audits, cleanup planning, and migration reviews. Use `limit` and `offset` to page through long inspection or migration results. Inspection responses omit passwords, usernames, notes, TOTP secrets, FIDO credentials, and URI paths or query strings. Edits preview by default. Conversion and applied edits, migration apply, and AI-apply tools require an unused output path and refuse to overwrite source vaults or existing files.
+
+AI tools make network requests only when called. Built-in workflows and custom `vaultlint_ai_ask` prompts send item names and hostnames to the selected provider; `apply` defaults to false. Configure API keys through the provider's environment variable when possible. Treat vault paths and returned item names or URI hosts as sensitive information when choosing an agent and model provider.
+
 Run a read-only audit first:
 
 ```bash

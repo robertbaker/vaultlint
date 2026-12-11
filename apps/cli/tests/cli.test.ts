@@ -163,6 +163,11 @@ describe("CLI Non-Interactive Mode", () => {
     expect(opts.noColor).toBe(true);
   });
 
+  it("parses the stdio MCP server flag", () => {
+    setupCLI(["node", "cli.js", "--mcp"]);
+    expect(getOptions().mcp).toBe(true);
+  });
+
   it("should parse --normalize, --in-place, --backup, and --filter no-uri", () => {
     setupCLI(["node", "cli.js", "--normalize", "--in-place", "--backup", "--filter", "no-uri"]);
     const opts = getOptions();
