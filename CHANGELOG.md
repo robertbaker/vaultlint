@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0](https://github.com/robertbaker/vaultlint/compare/v1.5.0...v1.6.0) (2026-12-11)
+
+### Features
+
+- Add MCP server support for agent access ([650755f](https://github.com/robertbaker/vaultlint/commit/650755f7436a17ebe330281ff077f12218cfbe42))
+
 ## [1.5.0](https://github.com/robertbaker/vaultlint/compare/v1.4.0...v1.5.0) (2026-11-27)
 
 ### Features
