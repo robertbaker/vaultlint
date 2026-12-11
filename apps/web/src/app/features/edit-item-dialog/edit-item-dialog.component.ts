@@ -77,7 +77,7 @@ export interface EditItemResult {
             <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
           </button>
         </div>
-        <div hlmCardContent class="scroll-shadow-y flex-1 space-y-3 overflow-y-auto py-3">
+        <div hlmCardContent class="scroll-shadow-y flex-1 space-y-2.5 overflow-y-auto py-2.5">
           <div class="space-y-1">
             <div class="flex items-center gap-1">
               <label hlmLabel for="edit-name">Name</label>
@@ -171,7 +171,7 @@ export interface EditItemResult {
                 [value]="password()"
                 (input)="password.set($any($event.target).value)"
               />
-              <div class="flex shrink-0 gap-2">
+              <div class="flex shrink-0 gap-1.5">
                 <button
                   hlmBtn
                   type="button"
@@ -181,8 +181,23 @@ export interface EditItemResult {
                   aria-controls="edit-password"
                   (click)="showPassword.set(!showPassword())"
                 >
+                  <ng-icon
+                    [name]="showPassword() ? 'matVisibilityOffRound' : 'matVisibilityRound'"
+                    class="size-4"
+                    aria-hidden="true"
+                  />
                   {{ showPassword() ? "Hide" : "Show" }}
                 </button>
+                @if (password()) {
+                  <button hlmBtn type="button" variant="outline" size="sm" (click)="copyPassword()">
+                    <ng-icon
+                      [name]="copiedPassword() ? 'matCheckRound' : 'matContentCopyRound'"
+                      [class]="copiedPassword() ? 'text-success-readable size-4' : 'size-4'"
+                      aria-hidden="true"
+                    />
+                    {{ copiedPassword() ? "Copied" : "Copy" }}
+                  </button>
+                }
                 <button
                   hlmBtn
                   type="button"
@@ -190,6 +205,7 @@ export interface EditItemResult {
                   size="sm"
                   (click)="requestGeneratePassword.emit()"
                 >
+                  <ng-icon name="matRefreshRound" class="size-4" aria-hidden="true" />
                   Generate
                 </button>
               </div>
@@ -256,9 +272,14 @@ export interface EditItemResult {
               autocapitalize="none"
               autocorrect="off"
               spellcheck="false"
+              aria-describedby="edit-uris-hint"
               [value]="uris()"
               (input)="uris.set($any($event.target).value)"
             ></textarea>
+            <p id="edit-uris-hint" class="text-muted-foreground text-[11px]">
+              Include <code>https://</code> (or <code>androidapp://</code> / <code>iosapp://</code>
+              for mobile apps).
+            </p>
           </div>
           <div class="space-y-1">
             <label hlmLabel for="edit-notes">Notes</label>
@@ -292,7 +313,9 @@ export class EditItemDialogComponent {
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>("nameInput");
   protected readonly editingIndex = signal(-1);
   protected readonly showPassword = signal(false);
+  protected readonly copiedPassword = signal(false);
   protected readonly nameTouched = signal(false);
+  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
   private originalItem: VaultItem | null = null;
 
   protected readonly name = signal("");
@@ -325,6 +348,7 @@ export class EditItemDialogComponent {
     this.editingIndex.set(-1);
     this.originalItem = null;
     this.showPassword.set(false);
+    this.copiedPassword.set(false);
     this.name.set("");
     this.folderId.set(null);
     this.username.set("");
@@ -340,6 +364,7 @@ export class EditItemDialogComponent {
     this.editingIndex.set(row.index);
     this.originalItem = structuredClone(row.item);
     this.showPassword.set(false);
+    this.copiedPassword.set(false);
     this.name.set(row.item.name || "");
     this.folderId.set(row.item.folderId ?? null);
     this.username.set(row.username);
@@ -351,6 +376,20 @@ export class EditItemDialogComponent {
 
   setPassword(nextPassword: string): void {
     this.password.set(nextPassword);
+    this.copiedPassword.set(false);
+  }
+
+  protected async copyPassword(): Promise<void> {
+    const pw = this.password();
+    if (!pw || typeof navigator === "undefined" || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(pw);
+      this.copiedPassword.set(true);
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => this.copiedPassword.set(false), 1800);
+    } catch {
+      // Clipboard access can be denied in insecure or restricted contexts; ignore silently.
+    }
   }
 
   selectFolder(id: string | null): void {

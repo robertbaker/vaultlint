@@ -29,45 +29,32 @@ import type {
       <!-- Top Overview: Password Health + Item Breakdown -->
       <div class="grid gap-4 @2xl:grid-cols-2">
         <section hlmCard size="sm" class="flex flex-col justify-between">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Password Health &amp; Generator</h3>
-            <p hlmCardDescription>
-              @if (chartBreakdown(); as chart) {
-                Local breakdown across {{ chart.totalItems }} vault
-                {{ chart.totalItems === 1 ? "item" : "items" }}.
-              } @else {
-                Local password strength summary.
-              }
-            </p>
+          <div hlmCardHeader class="flex flex-row items-start justify-between gap-2">
+            <div>
+              <h3 hlmCardTitle>Password Health &amp; Generator</h3>
+              <p hlmCardDescription>
+                @if (chartBreakdown(); as chart) {
+                  Local breakdown across {{ chart.totalItems }} vault
+                  {{ chart.totalItems === 1 ? "item" : "items" }}.
+                } @else {
+                  Local password strength summary.
+                }
+              </p>
+            </div>
+            <span
+              hlmBadge
+              [variant]="
+                healthScore() >= 80 ? 'success' : healthScore() >= 50 ? 'warning' : 'destructive'
+              "
+              size="sm"
+              class="shrink-0 tabular-nums"
+            >
+              {{ healthScore() }}% Health
+            </span>
           </div>
 
           <div hlmCardContent class="space-y-4">
             <div class="flex items-center gap-4">
-              <div class="progress-ring-wrapper">
-                <progress
-                  class="progress-ring"
-                  [value]="healthScore()"
-                  max="100"
-                  aria-label="Vault Password Health Score"
-                  [attr.aria-valuetext]="healthScore() + '% password health'"
-                  [style.--value]="healthScore()"
-                  [style.--fill-color]="
-                    healthScore() >= 80
-                      ? 'var(--success)'
-                      : healthScore() >= 50
-                        ? 'var(--warning)'
-                        : 'var(--destructive)'
-                  "
-                ></progress>
-                <span
-                  class="progress-ring-content flex flex-col items-center leading-none"
-                  aria-hidden="true"
-                >
-                  <span class="text-xs font-bold">{{ healthScore() }}%</span>
-                  <span class="text-muted-foreground text-[9px] font-semibold">Health</span>
-                </span>
-              </div>
-
               @if (chartBreakdown(); as chart) {
                 <div class="min-w-0 flex-1 space-y-2.5">
                   <div class="bg-muted flex h-2.5 w-full overflow-hidden rounded-full">
@@ -382,7 +369,7 @@ import type {
                       <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                         <span class="text-muted-foreground">Issues:</span>
                         @for (reason of weak.reasons; track reason) {
-                          <span hlmBadge variant="outline" size="sm">{{ reason }}</span>
+                          <span hlmBadge variant="destructive" size="sm">{{ reason }}</span>
                         }
                       </div>
                     </div>
@@ -393,6 +380,9 @@ import type {
                         variant="outline"
                         size="sm"
                         class="min-h-9"
+                        [attr.aria-label]="
+                          'Generate strong password for ' + (weak.item.name || 'Unnamed')
+                        "
                         (click)="regenerateOne.emit(weak.index)"
                       >
                         Generate Strong Password
@@ -403,6 +393,7 @@ import type {
                         variant="outline"
                         size="sm"
                         class="min-h-9"
+                        [attr.aria-label]="'Edit item ' + (weak.item.name || 'Unnamed')"
                         (click)="editItem.emit(weak.index)"
                       >
                         Edit
@@ -459,16 +450,32 @@ import type {
                               ({{ entry.item.login?.username || "no username" }})
                             </span>
                           </span>
-                          <button
-                            hlmBtn
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            class="min-h-8"
-                            (click)="regenerateOne.emit(entry.index)"
-                          >
-                            Make Unique
-                          </button>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <button
+                              hlmBtn
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              class="min-h-8"
+                              [attr.aria-label]="
+                                'Make password unique for ' + (entry.item.name || 'Unnamed')
+                              "
+                              (click)="regenerateOne.emit(entry.index)"
+                            >
+                              Make Unique
+                            </button>
+                            <button
+                              hlmBtn
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              class="min-h-8"
+                              [attr.aria-label]="'Edit item ' + (entry.item.name || 'Unnamed')"
+                              (click)="editItem.emit(entry.index)"
+                            >
+                              Edit
+                            </button>
+                          </div>
                         </div>
                       }
                     </div>

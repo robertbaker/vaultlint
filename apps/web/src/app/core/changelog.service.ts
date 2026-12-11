@@ -28,7 +28,7 @@ export class ChangelogService {
         this.storage.setItem(CHANGELOG_READ_KEY, seen);
       }
       if (seen) {
-        updateNotice = `vaultlint updated to v${currentVersion}. Open the changelog in the header to see what's new.`;
+        updateNotice = `vaultlint updated to v${currentVersion}. Open What's new in the header to see changes.`;
       }
     }
 

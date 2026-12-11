@@ -92,8 +92,8 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     <div class="@container space-y-3.5">
       <!-- Primary search & filter toolbar -->
       <search aria-label="Filter vault items" class="block space-y-2.5">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div #searchContainer class="min-w-48 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <div #searchContainer class="min-w-0 basis-full @[44rem]:flex-1 @[44rem]:basis-0">
             <app-search-box
               #searchBox
               class="w-full"
@@ -189,9 +189,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               variant="secondary"
               size="xs"
               class="rounded-full"
+              [attr.aria-label]="'Remove ' + filterModeLabel(filterMode()) + ' filter'"
               (click)="filterMode.set('all')"
             >
-              {{ filterModeLabel(filterMode()) }} ×
+              {{ filterModeLabel(filterMode()) }} <span aria-hidden="true">×</span>
             </button>
           }
           @if (typeFilter() !== "all") {
@@ -201,9 +202,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               variant="secondary"
               size="xs"
               class="rounded-full"
+              [attr.aria-label]="'Remove ' + typeFilterLabel(typeFilter()) + ' filter'"
               (click)="typeFilter.set('all')"
             >
-              {{ typeFilterLabel(typeFilter()) }} ×
+              {{ typeFilterLabel(typeFilter()) }} <span aria-hidden="true">×</span>
             </button>
           }
           @if (folderFilter() !== "all") {
@@ -213,9 +215,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               variant="secondary"
               size="xs"
               class="rounded-full"
+              [attr.aria-label]="'Remove folder ' + folderLabel(folderFilter()) + ' filter'"
               (click)="folderFilter.set('all')"
             >
-              Folder: {{ folderLabel(folderFilter()) }} ×
+              Folder: {{ folderLabel(folderFilter()) }} <span aria-hidden="true">×</span>
             </button>
           }
           @if (searchQuery().trim()) {
@@ -225,9 +228,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               variant="secondary"
               size="xs"
               class="rounded-full"
+              aria-label="Clear search query"
               (click)="searchQuery.set('')"
             >
-              “{{ searchQuery().trim() }}” ×
+              “{{ searchQuery().trim() }}” <span aria-hidden="true">×</span>
             </button>
           }
           @if (hasActiveFilters()) {
@@ -330,173 +334,226 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         </hlm-empty>
       } @else {
         <!-- Touch-friendly mobile card list -->
-        <div role="list" aria-label="Vault items" class="space-y-2.5 @[44rem]:hidden">
+        <div role="list" aria-label="Vault items" class="space-y-3 @[44rem]:hidden">
           @for (row of table.getRowModel().rows; track row.original.key) {
             <article
               role="listitem"
-              class="border-border bg-card rounded-lg border p-3 shadow-xs transition-colors"
-              [class.border-primary/50]="row.getIsSelected()"
-              [class.bg-primary/5]="row.getIsSelected()"
+              [class]="
+                'border-border bg-card @container flex flex-col gap-2.5 rounded-xl border p-3 shadow-2xs transition-colors ' +
+                (row.getIsSelected() ? 'border-primary/60 bg-primary/5 ring-primary/25 ring-1' : '')
+              "
             >
-              <div class="-mt-1 -ml-2 flex items-center gap-1">
-                <label class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md">
-                  <input
-                    type="checkbox"
-                    class="accent-primary size-[1.125rem]"
-                    [checked]="row.getIsSelected()"
-                    (change)="row.toggleSelected($any($event.target).checked)"
-                    [attr.aria-label]="'Select ' + row.original.name"
-                  />
-                </label>
-                <button
-                  type="button"
-                  class="hover:bg-muted grid size-11 shrink-0 place-items-center rounded-md text-xl leading-none"
-                  [class.text-warning]="row.original.isFavorite"
-                  [class.text-muted-foreground]="!row.original.isFavorite"
-                  [attr.aria-pressed]="row.original.isFavorite"
-                  (click)="toggleFavorite.emit(row.original.index)"
-                  [attr.aria-label]="
-                    row.original.isFavorite
-                      ? 'Unstar ' + row.original.name
-                      : 'Favorite ' + row.original.name
-                  "
-                >
-                  {{ row.original.isFavorite ? "★" : "☆" }}
-                </button>
-                <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+              <!-- Identity & metadata header -->
+              <header class="flex items-start gap-1.5">
+                <div class="-mt-1 -ml-2 flex shrink-0 items-center">
+                  <label class="grid size-11 cursor-pointer place-items-center rounded-md">
+                    <input
+                      type="checkbox"
+                      class="accent-primary size-[1.125rem]"
+                      [checked]="row.getIsSelected()"
+                      (change)="row.toggleSelected($any($event.target).checked)"
+                      [attr.aria-label]="'Select ' + row.original.name"
+                    />
+                  </label>
                   <button
                     type="button"
-                    class="max-w-full truncate text-left text-sm font-semibold hover:underline"
-                    (click)="editRow.emit(row.original)"
+                    class="hover:bg-muted -ml-1 grid size-11 place-items-center rounded-md text-xl leading-none"
+                    [class.text-warning]="row.original.isFavorite"
+                    [class.text-muted-foreground]="!row.original.isFavorite"
+                    [attr.aria-pressed]="row.original.isFavorite"
+                    (click)="toggleFavorite.emit(row.original.index)"
+                    [attr.aria-label]="
+                      row.original.isFavorite
+                        ? 'Unstar ' + row.original.name
+                        : 'Favorite ' + row.original.name
+                    "
                   >
-                    {{ row.original.name }}
+                    {{ row.original.isFavorite ? "★" : "☆" }}
                   </button>
-                  <span hlmBadge variant="secondary" size="sm">
-                    {{ itemTypeLabel(row.original) }}
-                  </span>
-                  @if (row.original.folderName) {
-                    <span hlmBadge variant="outline" size="sm">{{ row.original.folderName }}</span>
-                  }
                 </div>
-              </div>
 
-              <div class="mt-1 space-y-1.5">
-                @if (row.original.username) {
-                  <div class="flex min-w-0 items-center gap-2 text-sm">
-                    <span class="text-muted-foreground shrink-0 text-xs">User</span>
-                    <span class="min-w-0 flex-1 truncate">{{ row.original.username }}</span>
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      (click)="onCopyField(row.original.key, 'username', row.original.username)"
-                      [attr.aria-label]="'Copy username for ' + row.original.name"
-                    >
-                      <ng-icon
-                        [name]="
-                          copiedKey() === row.original.key + ':username'
-                            ? 'matCheckRound'
-                            : 'matContentCopyRound'
-                        "
-                        [class]="
-                          copiedKey() === row.original.key + ':username'
-                            ? 'text-success-readable size-3.5'
-                            : 'size-3.5'
-                        "
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-                }
-                @if (row.original.uris.length > 0) {
-                  <div class="flex items-center gap-1.5 text-xs">
-                    <p
-                      class="text-muted-foreground min-w-0 flex-1 truncate"
-                      [title]="row.original.uris.join(', ')"
-                    >
-                      {{ row.original.uris[0] }}
-                    </p>
-                    @if (extraUriCount(row.original.uris) > 0) {
-                      <span hlmBadge variant="outline" size="sm" class="shrink-0 tabular-nums">
-                        +{{ extraUriCount(row.original.uris) }}
+                <div class="min-w-0 flex-1 space-y-1 pt-0.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="min-w-0 flex-1 text-sm leading-snug font-semibold">
+                      <button
+                        type="button"
+                        class="max-w-full truncate text-left hover:underline"
+                        (click)="editRow.emit(row.original)"
+                      >
+                        {{ row.original.name }}
+                      </button>
+                    </h3>
+                    <span hlmBadge variant="secondary" size="sm" class="shrink-0">
+                      {{ itemTypeLabel(row.original) }}
+                    </span>
+                    @if (row.original.folderName) {
+                      <span hlmBadge variant="outline" size="sm" class="shrink-0">
+                        {{ row.original.folderName }}
                       </span>
                     }
                   </div>
-                }
-                @if (row.original.password) {
-                  <div class="flex items-center gap-2 text-xs">
-                    <span class="text-muted-foreground shrink-0">Pass</span>
-                    <span class="min-w-0 flex-1 truncate font-mono">
-                      {{
-                        revealedIds().has(row.original.key) ? row.original.password : "••••••••••••"
-                      }}
-                    </span>
-                  </div>
-                }
-                <div>
-                  <ng-container
-                    [ngTemplateOutlet]="statusBadges"
-                    [ngTemplateOutletContext]="{ $implicit: row.original }"
-                  />
-                </div>
-              </div>
 
-              <div
-                class="border-border mt-2.5 flex items-center justify-between gap-1.5 border-t pt-2"
-              >
-                <div class="flex items-center gap-1">
-                  @if (row.original.password) {
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="xs"
-                      class="min-h-9"
-                      (click)="toggleReveal.emit(row.original.key)"
-                      [attr.aria-label]="
-                        (revealedIds().has(row.original.key) ? 'Hide' : 'Show') +
-                        ' password for ' +
-                        row.original.name
-                      "
-                    >
-                      <ng-icon
-                        [name]="
-                          revealedIds().has(row.original.key)
-                            ? 'matVisibilityOffRound'
-                            : 'matVisibilityRound'
-                        "
-                        class="size-4"
-                        aria-hidden="true"
-                      />
-                      {{ revealedIds().has(row.original.key) ? "Hide" : "Show" }}
-                    </button>
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="xs"
-                      class="min-h-9"
-                      (click)="onCopyField(row.original.key, 'password', row.original.password)"
-                      [attr.aria-label]="'Copy password for ' + row.original.name"
-                    >
-                      <ng-icon
-                        [name]="
-                          copiedKey() === row.original.key + ':password'
-                            ? 'matCheckRound'
-                            : 'matContentCopyRound'
-                        "
-                        [class]="
-                          copiedKey() === row.original.key + ':password'
-                            ? 'text-success-readable size-4'
-                            : 'size-4'
-                        "
-                        aria-hidden="true"
-                      />
-                      {{ copiedKey() === row.original.key + ":password" ? "Copied" : "Copy" }}
-                    </button>
+                  @if (row.original.uris.length > 0) {
+                    <div class="flex min-w-0 items-center gap-1.5 text-xs">
+                      <p
+                        class="text-muted-foreground min-w-0 flex-1 truncate"
+                        [title]="row.original.uris.join(', ')"
+                      >
+                        {{ row.original.uris[0] }}
+                      </p>
+                      @if (extraUriCount(row.original.uris) > 0) {
+                        <span hlmBadge variant="outline" size="sm" class="shrink-0 tabular-nums">
+                          +{{ extraUriCount(row.original.uris) }}
+                        </span>
+                      }
+                    </div>
                   }
                 </div>
-                <div class="flex items-center gap-1.5">
+              </header>
+
+              <!-- Side-by-side credentials group -->
+              @if (row.original.username || row.original.password) {
+                <div
+                  [class]="
+                    'grid gap-2 ' +
+                    (row.original.username && row.original.password
+                      ? 'grid-cols-1 @[18rem]:grid-cols-2'
+                      : 'grid-cols-1')
+                  "
+                >
+                  @if (row.original.username) {
+                    <div
+                      class="border-border/70 bg-muted/35 flex min-w-0 flex-col justify-between gap-1 rounded-lg border px-2.5 py-1.5"
+                    >
+                      <div class="flex items-center justify-between gap-1">
+                        <span
+                          class="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase"
+                        >
+                          User
+                        </span>
+                        <button
+                          hlmBtn
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          class="touch-target -mr-1"
+                          (click)="onCopyField(row.original.key, 'username', row.original.username)"
+                          [attr.aria-label]="'Copy username for ' + row.original.name"
+                        >
+                          <ng-icon
+                            [name]="
+                              copiedKey() === row.original.key + ':username'
+                                ? 'matCheckRound'
+                                : 'matContentCopyRound'
+                            "
+                            [class]="
+                              copiedKey() === row.original.key + ':username'
+                                ? 'text-success-readable size-3.5'
+                                : 'size-3.5'
+                            "
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+                      <span
+                        class="min-w-0 truncate text-xs font-medium"
+                        [title]="row.original.username"
+                      >
+                        {{ row.original.username }}
+                      </span>
+                    </div>
+                  }
+
+                  @if (row.original.password) {
+                    <div
+                      class="border-border/70 bg-muted/35 flex min-w-0 flex-col justify-between gap-1 rounded-lg border px-2.5 py-1.5"
+                    >
+                      <div class="flex items-center justify-between gap-1">
+                        <span
+                          class="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase"
+                        >
+                          Pass
+                        </span>
+                        <div class="-mr-1 flex items-center">
+                          <button
+                            hlmBtn
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            class="touch-target"
+                            (click)="toggleReveal.emit(row.original.key)"
+                            [attr.aria-label]="
+                              (revealedIds().has(row.original.key) ? 'Hide' : 'Show') +
+                              ' password for ' +
+                              row.original.name
+                            "
+                          >
+                            <ng-icon
+                              [name]="
+                                revealedIds().has(row.original.key)
+                                  ? 'matVisibilityOffRound'
+                                  : 'matVisibilityRound'
+                              "
+                              class="size-3.5"
+                              aria-hidden="true"
+                            />
+                          </button>
+                          <button
+                            hlmBtn
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            class="touch-target"
+                            (click)="
+                              onCopyField(row.original.key, 'password', row.original.password)
+                            "
+                            [attr.aria-label]="'Copy password for ' + row.original.name"
+                          >
+                            <ng-icon
+                              [name]="
+                                copiedKey() === row.original.key + ':password'
+                                  ? 'matCheckRound'
+                                  : 'matContentCopyRound'
+                              "
+                              [class]="
+                                copiedKey() === row.original.key + ':password'
+                                  ? 'text-success-readable size-3.5'
+                                  : 'size-3.5'
+                              "
+                              aria-hidden="true"
+                            />
+                            <span class="sr-only">
+                              {{
+                                copiedKey() === row.original.key + ":password" ? "Copied" : "Copy"
+                              }}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                      <span class="min-w-0 truncate font-mono text-xs">
+                        {{
+                          revealedIds().has(row.original.key)
+                            ? row.original.password
+                            : "••••••••••••"
+                        }}
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Status & footer actions -->
+              <footer
+                class="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-2"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="statusBadges"
+                  [ngTemplateOutletContext]="{ $implicit: row.original }"
+                />
+                <div class="ml-auto flex items-center gap-1.5">
                   <button
                     hlmBtn
+                    type="button"
                     variant="outline"
                     size="xs"
                     class="min-h-9"
@@ -508,6 +565,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   </button>
                   <button
                     hlmBtn
+                    type="button"
                     variant="danger"
                     size="xs"
                     class="min-h-9"
@@ -518,7 +576,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                     Delete
                   </button>
                 </div>
-              </div>
+              </footer>
             </article>
           }
         </div>

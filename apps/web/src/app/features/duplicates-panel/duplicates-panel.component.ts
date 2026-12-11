@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from "@angular/core";
+import { Component, computed, input, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
@@ -108,10 +108,37 @@ import type { DuplicateGroup } from "../../core/vault.models";
                   <p class="text-muted-foreground mt-1 break-all">
                     {{ formatUris(entry.item.login?.uris) }}
                   </p>
-                  @if (group.conflicts.hasDifferentPasswords && entry.item.login?.password) {
-                    <p class="text-muted-foreground mt-1 font-mono">
-                      Password: •••••••• ({{ entry.item.login?.password?.length }} chars)
-                    </p>
+                  @if (entry.item.login?.password; as pw) {
+                    <div
+                      class="text-muted-foreground mt-1 flex flex-wrap items-center gap-1.5 font-mono"
+                    >
+                      <span>
+                        Password:
+                        {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
+                        ({{ pw.length }} chars)
+                      </span>
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        class="touch-target"
+                        [attr.aria-label]="
+                          (isRevealed(entry.index) ? 'Hide' : 'Show') +
+                          ' password for ' +
+                          (entry.item.login?.username || group.name)
+                        "
+                        (click)="toggleReveal(entry.index)"
+                      >
+                        <ng-icon
+                          [name]="
+                            isRevealed(entry.index) ? 'matVisibilityOffRound' : 'matVisibilityRound'
+                          "
+                          class="size-3.5"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
                   }
                   @if (
                     entry.item.login?.totp ||
@@ -161,6 +188,21 @@ export class DuplicatesPanelComponent {
   readonly groups = input.required<DuplicateGroup[]>();
   readonly mergeGroup = output<DuplicateGroup>();
   readonly mergeAll = output<void>();
+
+  protected readonly revealedIndices = signal<Set<number>>(new Set());
+
+  protected isRevealed(index: number): boolean {
+    return this.revealedIndices().has(index);
+  }
+
+  protected toggleReveal(index: number): void {
+    this.revealedIndices.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
 
   protected readonly removableCount = computed(() =>
     this.groups().reduce((sum, g) => sum + Math.max(0, g.items.length - 1), 0),

@@ -1,7 +1,7 @@
 import { Component, computed, effect, input, output, signal, untracked } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
+import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
 import { parseVaultAsync } from "@vaultlint/vault-formats";
@@ -53,12 +53,7 @@ import { parseErrorMessage } from "../../core/parse-error";
               <span hlmBadge variant="secondary" size="sm">.xml</span>
               <span hlmBadge variant="secondary" size="sm">.1pux</span>
             </div>
-            <label
-              hlmBtn
-              variant="outline"
-              size="sm"
-              class="focus-within:ring-ring cursor-pointer focus-within:ring-2 focus-within:ring-offset-2"
-            >
+            <label [class]="fileButtonClasses">
               <ng-icon name="matCompareArrowsRound" class="size-4" aria-hidden="true" />
               Choose second vault
               <input
@@ -250,6 +245,11 @@ import { parseErrorMessage } from "../../core/parse-error";
   `,
 })
 export class MigrationPanelComponent {
+  protected readonly fileButtonClasses = buttonVariants({
+    variant: "outline",
+    size: "sm",
+    class: "cursor-pointer focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+  });
   readonly current = input<VaultData | null>(null);
   readonly apply = output<{ incoming: VaultData; options: VaultMigrationOptions }>();
   protected readonly candidateSelections = signal<Record<number, boolean>>({});

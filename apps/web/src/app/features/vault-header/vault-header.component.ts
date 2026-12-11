@@ -91,7 +91,7 @@ import type { ThemeMode } from "../../core/vault.models";
               <ng-icon name="matDarkModeRound" class="theme-icon-dark size-4" aria-hidden="true" />
               <span class="sr-only">{{ themeToggleLabel() }}</span>
             </button>
-            <a hlmBtn size="sm" href="#upload-vault">
+            <a hlmBtn variant="outline" size="sm" href="#upload-vault">
               <span class="sr-only sm:not-sr-only">Import vault</span>
               <span class="sm:hidden" aria-hidden="true">Import</span>
             </a>
@@ -189,7 +189,7 @@ import type { ThemeMode } from "../../core/vault.models";
             </div>
           </div>
 
-          <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div class="flex shrink-0 items-center gap-1 sm:gap-2">
             <hlm-button-group>
               <button
                 hlmBtn
@@ -239,9 +239,10 @@ import type { ThemeMode } from "../../core/vault.models";
               (click)="exportVault.emit()"
             >
               <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
+              <span class="sm:hidden" aria-hidden="true">Export</span>
               <span class="sr-only sm:not-sr-only">Export vault</span>
-              <span class="text-[11px] font-semibold opacity-90 md:hidden" aria-hidden="true">
-                {{ exportFormatShortLabel() }}
+              <span class="text-[11px] font-semibold md:hidden" aria-hidden="true">
+                · {{ exportFormatShortLabel() }}
               </span>
             </button>
 
@@ -257,6 +258,25 @@ import type { ThemeMode } from "../../core/vault.models";
                 {{ vendorBusy() ? "Pushing..." : pushLabel() }}
               </button>
             }
+
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="theme-toggle-btn max-sm:hidden"
+              [attr.aria-label]="themeToggleLabel()"
+              [attr.title]="themeToggleLabel()"
+              (click)="onToggleTheme()"
+            >
+              <ng-icon
+                name="matLightModeRound"
+                class="theme-icon-light size-4"
+                aria-hidden="true"
+              />
+              <ng-icon name="matDarkModeRound" class="theme-icon-dark size-4" aria-hidden="true" />
+              <span class="sr-only">{{ themeToggleLabel() }}</span>
+            </button>
 
             <button
               hlmBtn
@@ -298,30 +318,34 @@ import type { ThemeMode } from "../../core/vault.models";
 
                 <label class="grid gap-1 text-xs font-medium md:hidden">
                   Export format
-                  <select
-                    class="border-input bg-input-fill text-foreground focus-visible:ring-ring/50 h-8 w-full min-w-0 rounded-md border px-2 py-1 text-xs outline-none focus-visible:ring-3"
+                  <hlm-native-select
+                    size="sm"
+                    class="w-full"
+                    selectClass="text-xs"
                     [value]="exportFormat()"
-                    (change)="onExportFormatChange($event)"
+                    (valueChange)="onExportFormatSelected($event)"
                     aria-label="Target export format"
                   >
                     @for (fmt of formats; track fmt.id) {
-                      <option [value]="fmt.id">{{ fmt.name }}</option>
+                      <option hlmNativeSelectOption [value]="fmt.id">{{ fmt.name }}</option>
                     }
-                  </select>
+                  </hlm-native-select>
                 </label>
 
                 <label class="grid gap-1 text-xs font-medium">
                   Color theme
-                  <select
-                    class="border-input bg-input-fill text-foreground focus-visible:ring-ring/50 h-8 w-full min-w-0 rounded-md border px-2 py-1 text-xs outline-none focus-visible:ring-3"
+                  <hlm-native-select
+                    size="sm"
+                    class="w-full"
+                    selectClass="text-xs"
                     [value]="theme()"
-                    (change)="onThemeChange($event)"
+                    (valueChange)="onThemeSelected($event)"
                     aria-label="Color theme"
                   >
-                    <option value="auto">System</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                  </select>
+                    <option hlmNativeSelectOption value="auto">System</option>
+                    <option hlmNativeSelectOption value="light">Light</option>
+                    <option hlmNativeSelectOption value="dark">Dark</option>
+                  </hlm-native-select>
                 </label>
 
                 <div class="border-border grid gap-1 border-t pt-2">
@@ -560,18 +584,10 @@ export class VaultHeaderComponent {
     this.themeChange.emit(mode);
   }
 
-  protected onThemeChange(event: Event): void {
-    this.onThemeSelected((event.currentTarget as HTMLSelectElement).value);
-  }
-
   protected onExportFormatSelected(value: string | null | undefined): void {
     if (value) {
       this.exportFormatChange.emit(value as VaultFormatId);
     }
-  }
-
-  protected onExportFormatChange(event: Event): void {
-    this.onExportFormatSelected((event.currentTarget as HTMLSelectElement).value);
   }
 
   protected onExportReportClick(): void {

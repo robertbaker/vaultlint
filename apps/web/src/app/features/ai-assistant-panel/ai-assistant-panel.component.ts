@@ -31,9 +31,9 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
     ...HlmNativeSelectImports,
   ],
   template: `
-    <div class="@container space-y-4">
+    <div class="@container space-y-3">
       <section hlmCard size="sm">
-        <div hlmCardHeader>
+        <div hlmCardHeader class="pb-2">
           <div class="flex flex-wrap items-center gap-2">
             <h3 hlmCardTitle>AI Vault Assistant (Opt-In)</h3>
             @if (isNonLocalEndpoint()) {
@@ -48,8 +48,8 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             API keys stay in memory only.
           </p>
         </div>
-        <div hlmCardContent class="space-y-3">
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-3">
+        <div hlmCardContent class="space-y-2.5 pt-0">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-2.5">
             <div class="space-y-1.5">
               <label hlmLabel for="ai-tab-provider">Provider</label>
               <hlm-native-select
@@ -125,16 +125,16 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
         </div>
       </section>
 
-      <div class="grid gap-4 @2xl:grid-cols-2">
+      <div class="grid gap-3 @2xl:grid-cols-2">
         <section hlmCard size="sm" class="flex flex-col">
           <div hlmCardHeader>
-            <h4 hlmCardTitle>Folder suggestions and name cleanup</h4>
+            <h4 hlmCardTitle>Folder Suggestions &amp; Name Cleanup</h4>
             <p hlmCardDescription>
               Assign concise folders (reusing existing ones) and clean up messy imported item names
               like "Login - GitHub (2023)".
             </p>
           </div>
-          <div hlmCardContent class="flex flex-1 flex-col justify-between gap-3">
+          <div hlmCardContent class="flex flex-1 flex-col gap-3">
             <div class="flex flex-wrap gap-2">
               <button
                 hlmBtn
@@ -218,7 +218,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
       <section hlmCard size="sm">
         <div hlmCardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
           <div class="min-w-[min(100%,14rem)] flex-1">
-            <h4 hlmCardTitle>Possible duplicates</h4>
+            <h4 hlmCardTitle>Possible Duplicates</h4>
             <p hlmCardDescription>
               Find entries that may refer to the same service, even when their names differ. Review
               each group before merging.
@@ -298,7 +298,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
       <section hlmCard size="sm">
         <div hlmCardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
           <div class="min-w-[min(100%,14rem)] flex-1">
-            <h4 hlmCardTitle>AI review suggestions</h4>
+            <h4 hlmCardTitle>AI Review Suggestions</h4>
             <p hlmCardDescription>Find naming, folder, and domain patterns to review.</p>
           </div>
           <button
@@ -308,7 +308,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             [disabled]="aiRunning()"
             (click)="analyzeHygieneAi.emit(buildConfig())"
           >
-            {{ aiActiveTask() === "hygiene" ? "Checking..." : "Review vault patterns" }}
+            {{ aiActiveTask() === "hygiene" ? "Checking..." : "Review Vault Patterns" }}
           </button>
         </div>
         <div hlmCardContent class="space-y-3">

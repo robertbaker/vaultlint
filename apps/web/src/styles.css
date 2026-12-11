@@ -44,7 +44,7 @@
   accent-color: var(--primary);
   interpolate-size: allow-keywords;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
+  scrollbar-width: auto;
   --scrollbar-thumb: light-dark(oklch(0.62 0.01 258), oklch(0.45 0.02 258));
   scrollbar-color: var(--scrollbar-thumb) transparent;
   --input-fill: light-dark(oklch(1 0 0), oklch(0.2 0.028 258));
@@ -63,6 +63,13 @@
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: CanvasText;
+    scrollbar-color: var(--scrollbar-thumb) Canvas;
   }
 }
 
@@ -96,6 +103,11 @@
     overflow-wrap: break-word;
   }
 
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 24%, transparent);
+    color: var(--foreground);
+  }
+
   :where(a, code) {
     overflow-wrap: anywhere;
   }
@@ -112,7 +124,17 @@
   }
 
   [data-slot="native-select"] {
+    -webkit-appearance: none;
     appearance: none;
+  }
+
+  /* Keep each pseudo-element in its own rule so an unrecognized vendor pseudo does not drop `::picker-icon`. */
+  [data-slot="native-select"]::picker-icon {
+    display: none;
+  }
+
+  [data-slot="native-select"]::-ms-expand {
+    display: none;
   }
 
   dialog {
@@ -152,7 +174,15 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
+    background: light-dark(oklch(0.16 0.02 258 / 0.48), oklch(0 0 0 / 0.68));
+    backdrop-filter: blur(2px);
   }
+}
+
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
 }
 
 .touch-target {
@@ -373,9 +403,11 @@ progress.progress-ring::-moz-progress-bar {
   @media (prefers-reduced-motion: no-preference) {
     opacity: 0;
     translate: 0 -4px;
+    scale: 0.96;
     transition:
       opacity 150ms ease-out,
       translate 150ms ease-out,
+      scale 150ms ease-out,
       display 150ms ease-out,
       overlay 150ms ease-out;
     transition-behavior: allow-discrete;
@@ -383,10 +415,12 @@ progress.progress-ring::-moz-progress-bar {
     &:popover-open {
       opacity: 1;
       translate: 0 0;
+      scale: 1;
 
       @starting-style {
         opacity: 0;
         translate: 0 -4px;
+        scale: 0.96;
       }
     }
   }

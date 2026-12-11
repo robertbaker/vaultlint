@@ -24,6 +24,8 @@ export class ThemeService {
   );
   readonly theme = this._theme.asReadonly();
 
+  private initialized = false;
+
   constructor() {
     effect(() => {
       this.applyToDocument(this._theme());
@@ -46,6 +48,16 @@ export class ThemeService {
 
   private applyToDocument(mode: ThemeMode): void {
     const root = this.document.documentElement;
+    if (this.initialized) {
+      root.classList.add("theme-switching");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.remove("theme-switching");
+        });
+      });
+    }
+    this.initialized = true;
+
     const meta = this.document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
     if (meta) {
       meta.content = mode === "auto" ? "light dark" : mode;

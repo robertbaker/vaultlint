@@ -13,14 +13,15 @@ export interface StatJumpEvent {
   imports: [...HlmButtonImports],
   template: `
     <section
-      class="border-border bg-card @container rounded-xl border p-3.5 shadow-2xs sm:p-4"
+      class="border-border bg-card @container rounded-xl border p-2.5 shadow-2xs sm:px-4 sm:py-2.5"
       aria-label="Vault health summary"
     >
-      <div class="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
-        <div class="flex min-w-0 items-start gap-3.5 sm:items-center">
+      <div class="flex flex-col gap-2.5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+        <div class="flex min-w-0 items-start gap-3 sm:items-center">
           <div class="progress-ring-wrapper">
             <progress
               class="progress-ring"
+              style="--size: 3.5rem; --thickness: 5px"
               [value]="healthScore()"
               max="100"
               aria-label="Password health score"
@@ -43,9 +44,9 @@ export interface StatJumpEvent {
             </span>
           </div>
 
-          <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="min-w-0 flex-1 space-y-1">
             <div>
-              <h2 class="text-sm font-semibold">
+              <h2 class="text-sm leading-snug font-semibold">
                 @if (duplicateCount() + weakCount() > 0) {
                   Review items that need attention
                 } @else {
@@ -72,7 +73,7 @@ export interface StatJumpEvent {
               </p>
             </div>
 
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-1.5">
               @if (duplicateCount() > 0) {
                 <button
                   hlmBtn
@@ -126,17 +127,19 @@ export interface StatJumpEvent {
         <div class="grid grid-cols-2 gap-2 @lg:grid-cols-4 @3xl:shrink-0">
           <button
             type="button"
-            class="border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50 focus-visible:ring-ring flex min-h-12 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2"
+            class="border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50 focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2"
             (click)="jumpTo.emit({ tab: 'explorer', filter: 'all' })"
           >
             <span class="text-muted-foreground text-xs font-medium">Total Items</span>
-            <strong class="text-lg leading-tight font-bold tabular-nums">{{ totalItems() }}</strong>
+            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
+              totalItems()
+            }}</strong>
           </button>
 
           <button
             type="button"
             [class]="
-              'focus-visible:ring-ring flex min-h-12 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
+              'focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
               (duplicateCount() > 0
                 ? 'border-warning/40 bg-warning/10 text-warning-readable hover:bg-warning/15'
                 : 'border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50')
@@ -144,7 +147,7 @@ export interface StatJumpEvent {
             (click)="jumpTo.emit({ tab: 'duplicates' })"
           >
             <span class="text-xs font-medium">Duplicate Groups</span>
-            <strong class="text-lg leading-tight font-bold tabular-nums">{{
+            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
               duplicateCount()
             }}</strong>
           </button>
@@ -152,7 +155,7 @@ export interface StatJumpEvent {
           <button
             type="button"
             [class]="
-              'focus-visible:ring-ring flex min-h-12 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
+              'focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
               (weakCount() > 0
                 ? 'border-destructive/40 bg-destructive/10 text-destructive-readable hover:bg-destructive/15'
                 : 'border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50')
@@ -160,13 +163,15 @@ export interface StatJumpEvent {
             (click)="jumpTo.emit({ tab: 'security' })"
           >
             <span class="text-xs font-medium">Weak Passwords</span>
-            <strong class="text-lg leading-tight font-bold tabular-nums">{{ weakCount() }}</strong>
+            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
+              weakCount()
+            }}</strong>
           </button>
 
           <button
             type="button"
             [class]="
-              'focus-visible:ring-ring flex min-h-12 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-3 py-2 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
+              'focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
               (fidoCount() > 0
                 ? 'border-info/40 bg-info/10 text-info-text hover:bg-info/15'
                 : 'border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50')
@@ -174,7 +179,9 @@ export interface StatJumpEvent {
             (click)="jumpTo.emit({ tab: 'explorer', filter: 'fido' })"
           >
             <span class="text-xs font-medium">FIDO2 Keys</span>
-            <strong class="text-lg leading-tight font-bold tabular-nums">{{ fidoCount() }}</strong>
+            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
+              fidoCount()
+            }}</strong>
           </button>
         </div>
       </div>

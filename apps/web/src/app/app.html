@@ -30,7 +30,7 @@
     id="main-content"
     tabindex="-1"
     [class.summary-collapsed]="store.vaultData() !== null && !summaryOpen()"
-    [class]="store.vaultData() ? 'mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-5 outline-none sm:px-6' : 'landing-shell mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-10 pt-3 outline-none sm:px-6 sm:pt-4'"
+    [class]="store.vaultData() ? 'mx-auto flex w-full max-w-7xl flex-1 flex-col gap-2.5 px-4 py-3 outline-none sm:px-6' : 'landing-shell mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-10 pt-3 outline-none sm:px-6 sm:pt-4'"
   >
     @if (!store.vaultData()) {
     <section class="landing-copy" aria-labelledby="landing-title">
@@ -114,12 +114,7 @@
         <span aria-hidden="true">◉</span> Original file untouched — download a new copy when ready.
       </p>
     </section>
-    <div
-      class="landing-format-rail"
-      role="region"
-      tabindex="0"
-      aria-label="Supported password manager exports"
-    >
+    <div class="landing-format-rail" role="region" aria-label="Supported password manager exports">
       <span class="format-rail-label">Works with</span>
       @for (manager of supportedManagers; track manager) {
       <span>{{ manager }}</span>
@@ -514,7 +509,7 @@
           </div>
           <span class="workspace-local-note hidden sm:inline">Local-first workspace</span>
         </header>
-        <div hlmCardContent class="pt-4 pb-5">
+        <div hlmCardContent class="pt-3 pb-4">
           <div [hidden]="activeSection().id !== 'items'">
             <app-vault-explorer
               [rows]="filteredRows()"
@@ -539,24 +534,33 @@
 
           <div [hidden]="activeSection().id !== 'review'">
             <hlm-tabs [tab]="reviewTab()" (tabActivated)="onTabActivated($event)" class="w-full">
-              <div class="border-border mb-4 border-b pb-1">
+              <div class="border-border mb-4 border-b">
                 <hlm-tabs-list
                   variant="line"
-                  class="scroll-fade-x flex w-full flex-nowrap justify-start overflow-x-auto"
+                  class="scroll-fade-x flex w-full flex-nowrap justify-start gap-0.5 overflow-x-auto p-0 sm:gap-1"
                 >
-                  <button hlmTabsTrigger="lint" class="flex-none shrink-0">
+                  <button
+                    hlmTabsTrigger="lint"
+                    class="flex-none shrink-0 px-1.5 text-xs sm:px-3 sm:text-sm"
+                  >
                     Vault checks
                     <span class="text-muted-foreground ml-1 tabular-nums">
                       {{ store.lintResult()?.counts?.total ?? 0 }}
                     </span>
                   </button>
-                  <button hlmTabsTrigger="duplicates" class="flex-none shrink-0">
+                  <button
+                    hlmTabsTrigger="duplicates"
+                    class="flex-none shrink-0 px-1.5 text-xs sm:px-3 sm:text-sm"
+                  >
                     Duplicates
                     <span class="text-muted-foreground ml-1 tabular-nums">
                       {{ store.duplicateGroups().length }}
                     </span>
                   </button>
-                  <button hlmTabsTrigger="security" class="flex-none shrink-0">
+                  <button
+                    hlmTabsTrigger="security"
+                    class="flex-none shrink-0 px-1.5 text-xs sm:px-3 sm:text-sm"
+                  >
                     Security &amp; links
                     <span class="text-muted-foreground ml-1 tabular-nums">
                       {{ securityIssueCount() }}
@@ -627,16 +631,29 @@
 
           <div [hidden]="activeSection().id !== 'organize'">
             <hlm-tabs [tab]="organizeTab()" (tabActivated)="onTabActivated($event)" class="w-full">
-              <div class="border-border mb-4 border-b pb-1">
+              <div class="border-border mb-4 border-b">
                 <hlm-tabs-list
                   variant="line"
-                  class="scroll-fade-x flex w-full flex-nowrap justify-start overflow-x-auto"
+                  class="scroll-fade-x flex w-full flex-nowrap justify-start gap-0.5 overflow-x-auto p-0 sm:gap-1"
                 >
-                  <button hlmTabsTrigger="batch" class="flex-none shrink-0">
+                  <button
+                    hlmTabsTrigger="batch"
+                    class="flex-none shrink-0 px-2 text-xs sm:px-3 sm:text-sm"
+                  >
                     Batch &amp; domains
                   </button>
-                  <button hlmTabsTrigger="migration" class="flex-none shrink-0">Merge vault</button>
-                  <button hlmTabsTrigger="aegis" class="flex-none shrink-0">FIDO import</button>
+                  <button
+                    hlmTabsTrigger="migration"
+                    class="flex-none shrink-0 px-2 text-xs sm:px-3 sm:text-sm"
+                  >
+                    Merge vault
+                  </button>
+                  <button
+                    hlmTabsTrigger="aegis"
+                    class="flex-none shrink-0 px-2 text-xs sm:px-3 sm:text-sm"
+                  >
+                    FIDO import
+                  </button>
                 </hlm-tabs-list>
               </div>
 

@@ -40,11 +40,11 @@ import type { AuditLogEntry } from "../../core/vault.models";
           }
           <button hlmBtn variant="outline" size="sm" (click)="exportReport.emit()">
             <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
-            Export Audit Report (JSON)
+            Export JSON
           </button>
           <button hlmBtn variant="outline" size="sm" (click)="exportMarkdown.emit()">
             <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
-            Export Markdown (.md)
+            Export Markdown
           </button>
         </div>
       </div>

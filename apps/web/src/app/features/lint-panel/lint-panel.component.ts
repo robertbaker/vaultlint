@@ -66,15 +66,23 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
     ...HlmNativeSelectImports,
   ],
   template: `
-    <div class="@container space-y-4">
+    <div class="@container space-y-3 sm:space-y-4">
       <!-- Compact Primary Toolbar -->
       <section hlmCard size="sm">
-        <div hlmCardContent class="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="flex items-center gap-2 text-xs font-medium">
+        <div
+          hlmCardContent
+          class="flex flex-wrap items-center justify-between gap-2.5 py-2.5 sm:gap-3 sm:py-3"
+        >
+          <div
+            class="grid w-full grid-cols-2 items-center gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-3"
+          >
+            <label
+              class="flex min-w-0 flex-col gap-1 text-xs font-medium sm:flex-row sm:items-center sm:gap-2"
+            >
               <span>Ruleset</span>
               <hlm-native-select
                 size="sm"
+                class="w-full sm:w-auto"
                 [value]="ruleset()"
                 (valueChange)="onRulesetChange($event)"
                 aria-label="Lint ruleset preset"
@@ -85,10 +93,13 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               </hlm-native-select>
             </label>
 
-            <label class="flex items-center gap-2 text-xs font-medium">
+            <label
+              class="flex min-w-0 flex-col gap-1 text-xs font-medium sm:flex-row sm:items-center sm:gap-2"
+            >
               <span>Profile</span>
               <hlm-native-select
                 size="sm"
+                class="w-full sm:w-auto"
                 [value]="selectedProfileId()"
                 (valueChange)="selectProfile($event)"
                 aria-label="Named lint profile"
@@ -104,6 +115,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               type="button"
               variant="outline"
               size="sm"
+              class="col-span-2 sm:col-span-1"
               [attr.aria-expanded]="showRulesConfig()"
               (click)="showRulesConfig.set(!showRulesConfig())"
             >
@@ -117,26 +129,26 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <button
               hlmBtn
               type="button"
               [variant]="(lintResult()?.counts?.fixableSafe ?? 0) > 0 ? 'default' : 'outline'"
               size="sm"
+              class="min-w-0"
               [disabled]="(lintResult()?.counts?.fixableSafe ?? 0) === 0"
               (click)="autofixSafe.emit()"
             >
-              Auto-Fix Safe ({{ lintResult()?.counts?.fixableSafe ?? 0 }})
+              <span class="sm:hidden">Fix Safe ({{ lintResult()?.counts?.fixableSafe ?? 0 }})</span>
+              <span class="hidden sm:inline"
+                >Auto-Fix Safe ({{ lintResult()?.counts?.fixableSafe ?? 0 }})</span
+              >
             </button>
             <button
               hlmBtn
               type="button"
-              [variant]="
-                (lintResult()?.counts?.fixableSafe ?? 0) === 0 &&
-                (lintResult()?.counts?.fixableUnsafe ?? 0) > 0
-                  ? 'default'
-                  : 'outline'
-              "
+              variant="outline"
+              class="border-warning/50 text-warning-readable hover:bg-warning/10 min-w-0"
               size="sm"
               [disabled]="
                 (lintResult()?.counts?.fixableSafe ?? 0) +
@@ -145,10 +157,18 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               "
               (click)="autofixAll.emit()"
             >
-              Auto-Fix All incl. Unsafe ({{
-                (lintResult()?.counts?.fixableSafe ?? 0) +
-                  (lintResult()?.counts?.fixableUnsafe ?? 0)
-              }})
+              <span class="sm:hidden"
+                >Fix All ({{
+                  (lintResult()?.counts?.fixableSafe ?? 0) +
+                    (lintResult()?.counts?.fixableUnsafe ?? 0)
+                }})</span
+              >
+              <span class="hidden sm:inline"
+                >Auto-Fix All incl. Unsafe ({{
+                  (lintResult()?.counts?.fixableSafe ?? 0) +
+                    (lintResult()?.counts?.fixableUnsafe ?? 0)
+                }})</span
+              >
             </button>
           </div>
         </div>

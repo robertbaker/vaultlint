@@ -1,7 +1,7 @@
 import { Component, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
+import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 
 import { parseErrorMessage } from "../../core/parse-error";
@@ -36,12 +36,7 @@ import { parseErrorMessage } from "../../core/parse-error";
             <span hlmBadge variant="secondary" size="sm">credentials</span>
             <span hlmBadge variant="secondary" size="sm">keys</span>
           </div>
-          <label
-            hlmBtn
-            variant="default"
-            size="sm"
-            class="focus-within:ring-ring cursor-pointer focus-within:ring-2 focus-within:ring-offset-2"
-          >
+          <label [class]="fileButtonClasses">
             <ng-icon name="matKeyRound" class="size-4" aria-hidden="true" />
             Select FIDO JSON Export
             <input
@@ -61,6 +56,11 @@ import { parseErrorMessage } from "../../core/parse-error";
   `,
 })
 export class AegisImportPanelComponent {
+  protected readonly fileButtonClasses = buttonVariants({
+    variant: "outline",
+    size: "sm",
+    class: "cursor-pointer focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+  });
   readonly aegisLoaded = output<unknown>();
   readonly parseError = output<string>();
   protected readonly statusMessage = signal("");

@@ -135,6 +135,14 @@ export interface BatchEditRequest {
               >
                 Apply Batch Edit
               </button>
+            </div>
+
+            <div
+              class="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+            >
+              <span class="text-muted-foreground text-xs">
+                Clean up whitespace and standard URI formatting across all items.
+              </span>
               <button
                 hlmBtn
                 type="button"
@@ -188,10 +196,12 @@ export interface BatchEditRequest {
             </p>
           </div>
           <div hlmCardContent class="space-y-3">
-            <div class="flex flex-wrap gap-2">
+            <div
+              class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content]"
+            >
               <input
                 hlmInput
-                class="min-w-40 flex-1"
+                class="min-w-0"
                 placeholder="From (mail.google.com)"
                 [value]="mapFrom()"
                 (input)="mapFrom.set($any($event.target).value)"
@@ -199,13 +209,20 @@ export interface BatchEditRequest {
               />
               <input
                 hlmInput
-                class="min-w-36 flex-1"
+                class="min-w-0"
                 placeholder="To (google.com)"
                 [value]="mapTo()"
                 (input)="mapTo.set($any($event.target).value)"
                 aria-label="Target domain"
               />
-              <button hlmBtn type="button" variant="outline" size="sm" (click)="onAddMapping()">
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="sm"
+                class="w-full shrink-0 sm:w-auto"
+                (click)="onAddMapping()"
+              >
                 <ng-icon name="matAddRound" class="size-4" aria-hidden="true" />
                 Add
               </button>
