@@ -161,13 +161,13 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               <span class="sm:hidden"
                 >Fix All ({{
                   (lintResult()?.counts?.fixableSafe ?? 0) +
-                    (lintResult()?.counts?.fixableUnsafe ?? 0)
+                  (lintResult()?.counts?.fixableUnsafe ?? 0)
                 }})</span
               >
               <span class="hidden sm:inline"
                 >Auto-Fix All incl. Unsafe ({{
                   (lintResult()?.counts?.fixableSafe ?? 0) +
-                    (lintResult()?.counts?.fixableUnsafe ?? 0)
+                  (lintResult()?.counts?.fixableUnsafe ?? 0)
                 }})</span
               >
             </button>
@@ -478,6 +478,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         variant="outline"
                         size="sm"
                         class="min-h-9"
+                        [attr.aria-label]="'Edit item ' + finding.itemName"
                         (click)="editItem.emit(finding.itemIndex)"
                       >
                         Edit Item
@@ -537,6 +538,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                       variant="outline"
                       size="sm"
                       class="min-h-9"
+                      [attr.aria-label]="'Edit item ' + finding.itemName"
                       (click)="editItem.emit(finding.itemIndex)"
                     >
                       Edit Item

@@ -189,6 +189,7 @@ test.describe("vaultlint Web UI", () => {
     await page.getByLabel("Keep an encrypted local recovery copy").check();
     await expect(page.getByLabel("Keep an encrypted local recovery copy")).toBeChecked();
     await page.getByRole("button", { name: "Try the sample vault" }).click();
+    await expect(page.getByText(/Changes saved encrypted on this browser/)).toBeVisible();
     await page.getByRole("button", { name: "Add Item" }).click();
 
     const dialog = page.getByRole("dialog");
@@ -196,6 +197,8 @@ test.describe("vaultlint Web UI", () => {
     await dialog.getByLabel("Username", { exact: true }).fill("restore@example.com");
     await dialog.getByLabel("Password", { exact: true }).fill("Recovery-secret-2026!");
     await dialog.getByRole("button", { name: "Add Item" }).click();
+    await expect(page.getByRole("button", { name: /Total Items/ })).toContainText("5");
+    await expect(page.getByText(/Saving an encrypted recovery copy/)).toBeHidden();
     await expect(page.getByText(/Changes saved encrypted on this browser/)).toBeVisible();
 
     const localStorageContent = await page.evaluate(() => Object.values(localStorage).join("\n"));

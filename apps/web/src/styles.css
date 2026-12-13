@@ -410,6 +410,12 @@ progress.progress-ring::-moz-progress-bar {
       scale 150ms ease-out,
       display 150ms ease-out,
       overlay 150ms ease-out;
+    transition:
+      opacity 150ms ease-out,
+      translate 220ms linear(0, 0.55 20%, 1.04 55%, 1),
+      scale 220ms linear(0, 0.55 20%, 1.04 55%, 1),
+      display 150ms ease-out,
+      overlay 150ms ease-out;
     transition-behavior: allow-discrete;
 
     &:popover-open {

@@ -64,3 +64,32 @@ describe("1PUX custom fields", () => {
     expect(vault.items[0].fields?.map((field) => field.name)).toEqual(["PIN"]);
   });
 });
+
+describe("UTF-16 exports", () => {
+  const csv =
+    "url,username,password,totp,extra,name,grouping,fav\nhttps://ex.com,ü-user,pw1,,,Ex,,0\n";
+  const utf16le = (text: string) => {
+    const bytes = new Uint8Array(2 + text.length * 2);
+    bytes.set([0xff, 0xfe]);
+    for (let i = 0; i < text.length; i++) {
+      bytes[2 + i * 2] = text.charCodeAt(i) & 0xff;
+      bytes[3 + i * 2] = text.charCodeAt(i) >> 8;
+    }
+    return bytes;
+  };
+
+  test("parse a UTF-16 LE file with BOM from bytes (as the Web UI uploads it)", async () => {
+    const { parseVaultAsync } = await import("../src/index");
+    const parsed = await parseVaultAsync(utf16le(csv), { fileName: "export.csv" });
+    expect(parsed.format).toBe("lastpass-csv");
+    expect(parsed.vault.items[0].login?.username).toBe("ü-user");
+  });
+
+  test("decode a UTF-16 BE file with BOM", async () => {
+    const { decodeVaultText } = await import("../src/index");
+    const le = utf16le("{}");
+    const be = new Uint8Array(le.length);
+    for (let i = 0; i < le.length; i += 2) [be[i], be[i + 1]] = [le[i + 1], le[i]];
+    expect(decodeVaultText(be)).toBe("{}");
+  });
+});

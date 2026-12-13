@@ -47,4 +47,41 @@ describe("DuplicatesPanelComponent", () => {
     expect(datetimes).toContain("2024-01-01T00:00:00.000Z");
     expect(text.match(/no date/g)).toHaveLength(1);
   });
+
+  it("hides revealed passwords once the groups change, so shifted indices never unmask another item", () => {
+    const conflicts = {
+      hasDifferentUsernames: false,
+      hasDifferentPasswords: false,
+      hasDifferentSubdomains: false,
+      distinctUsernames: [],
+      distinctHostnames: [],
+    };
+    const first: DuplicateGroup = {
+      key: "a",
+      name: "A",
+      items: [entry(0, { login: { password: "first-secret" } }), entry(1, {})],
+      uris: [],
+      conflicts,
+    };
+    TestBed.configureTestingModule({ imports: [DuplicatesPanelComponent] });
+    const fixture = TestBed.createComponent(DuplicatesPanelComponent);
+    fixture.componentRef.setInput("groups", [first]);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>("button[aria-label^='Show password']")!.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain("first-secret");
+
+    // After a merge, a different item now sits at vault index 0.
+    const shifted: DuplicateGroup = {
+      key: "b",
+      name: "B",
+      items: [entry(0, { login: { password: "other-secret" } }), entry(1, {})],
+      uris: [],
+      conflicts,
+    };
+    fixture.componentRef.setInput("groups", [shifted]);
+    fixture.detectChanges();
+    expect(root.textContent).not.toContain("other-secret");
+  });
 });

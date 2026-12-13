@@ -523,6 +523,7 @@ import type {
                       variant="outline"
                       size="sm"
                       class="min-h-9"
+                      [attr.aria-label]="'Edit URI for ' + (entry.item.name || 'Unnamed')"
                       (click)="editItem.emit(entry.index)"
                     >
                       Edit URI

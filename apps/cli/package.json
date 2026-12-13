@@ -45,19 +45,19 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "cli-table3": "^0.6.5",
     "commander": "^15.1.0",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vaultlint/ai": "workspace:*",
     "@vaultlint/brand": "workspace:*",
     "@vaultlint/vault-formats": "workspace:*",
     "@vaultlint/vault-ops": "workspace:*",
     "@vaultlint/vault-schema": "workspace:*",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "typescript": "^7.0.2"
   },
   "engines": {

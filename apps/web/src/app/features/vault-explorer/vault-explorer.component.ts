@@ -622,7 +622,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                               <span aria-hidden="true">↓</span>
                             } @else {
                               <span
-                                class="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60"
+                                class="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60 [@media(hover:none)]:opacity-50"
                                 aria-hidden="true"
                               >
                                 ↕
@@ -686,6 +686,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               variant="outline"
               size="xs"
               class="min-h-8"
+              aria-label="Previous page"
               [disabled]="!table.getCanPreviousPage()"
               (click)="table.previousPage()"
             >
@@ -696,6 +697,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               variant="outline"
               size="xs"
               class="min-h-8"
+              aria-label="Next page"
               [disabled]="!table.getCanNextPage()"
               (click)="table.nextPage()"
             >
@@ -859,6 +861,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         <button
           type="button"
           class="min-h-6 max-w-44 truncate text-left hover:underline"
+          [title]="context.row.original.name"
           (click)="editRow.emit(context.row.original)"
         >
           <span class="font-medium">{{ context.row.original.name }}</span>
@@ -869,9 +872,14 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           </span>
         }
         @if (context.row.original.folderName) {
-          <span hlmBadge variant="outline" size="sm" class="max-w-28 shrink-0 truncate">{{
-            context.row.original.folderName
-          }}</span>
+          <span
+            hlmBadge
+            variant="outline"
+            size="sm"
+            class="max-w-28 shrink-0 truncate"
+            [title]="context.row.original.folderName"
+            >{{ context.row.original.folderName }}</span
+          >
         }
       </div>
     </ng-template>

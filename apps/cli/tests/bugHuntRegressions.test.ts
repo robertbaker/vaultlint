@@ -102,3 +102,27 @@ test("no tracked source file contains raw NUL bytes (git would treat it as binar
   const withNul = files.filter((file) => fs.readFileSync(path.join(root, file)).includes(0));
   expect(withNul).toEqual([]);
 });
+
+describe("CLI Aegis FIDO import", () => {
+  test("skips a username shared by several items instead of picking the first", async () => {
+    const { replaceExistingFidoKeys } = await import("../src/fidoHandler");
+    const vault = {
+      items: [
+        { id: "a", name: "Router", login: { username: "admin" } },
+        { id: "b", name: "NAS", login: { username: "admin" } },
+        { id: "c", name: "Mail", login: { username: "Me@Example.com" } },
+      ],
+    };
+    const count = replaceExistingFidoKeys(
+      [
+        { username: "admin", fido2Credentials: { rpId: "nas.local" } },
+        { username: "me@example.com", fido2Credentials: { rpId: "mail.example.com" } },
+      ],
+      vault,
+    );
+    expect(count).toBe(1);
+    expect(vault.items[0].login).not.toHaveProperty("fido");
+    expect(vault.items[1].login).not.toHaveProperty("fido");
+    expect((vault.items[2].login as { fido?: unknown }).fido).toEqual({ rpId: "mail.example.com" });
+  });
+});

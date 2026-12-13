@@ -192,14 +192,9 @@ export class VaultUploadComponent {
       return;
     }
     try {
-      const lower = file.name.toLowerCase();
-      const raw: string | Uint8Array =
-        lower.endsWith(".1pux") ||
-        lower.endsWith(".kdbx") ||
-        lower.endsWith(".bramble") ||
-        lower.endsWith(".zip")
-          ? new Uint8Array(await file.arrayBuffer())
-          : await file.text();
+      // Always pass bytes: the parser detects ZIP/KDBX by magic number and decodes UTF-16 exports
+      // (BOM) that `file.text()` would turn into unreadable UTF-8.
+      const raw = new Uint8Array(await file.arrayBuffer());
       if (requestId !== this.readRequestId) return;
       this.fileLoaded.emit({ raw, fileName: file.name });
     } catch (err) {

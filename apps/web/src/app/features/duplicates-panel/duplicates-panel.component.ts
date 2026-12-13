@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from "@angular/core";
+import { Component, computed, input, linkedSignal, output } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
@@ -189,7 +189,14 @@ export class DuplicatesPanelComponent {
   readonly mergeGroup = output<DuplicateGroup>();
   readonly mergeAll = output<void>();
 
-  protected readonly revealedIndices = signal<Set<number>>(new Set());
+  /**
+   * Revealed passwords, keyed by vault index. Reset whenever the groups change: a merge or any
+   * other edit shifts indices, and a stale entry would unmask a different item's password unasked.
+   */
+  protected readonly revealedIndices = linkedSignal<DuplicateGroup[], Set<number>>({
+    source: this.groups,
+    computation: () => new Set(),
+  });
 
   protected isRevealed(index: number): boolean {
     return this.revealedIndices().has(index);

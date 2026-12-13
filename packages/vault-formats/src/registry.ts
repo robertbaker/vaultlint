@@ -92,6 +92,21 @@ function rejectEncryptedKeePass(): never {
   );
 }
 
+/**
+ * Decode export bytes to text, honouring a UTF-16 LE/BE byte-order mark (written by Windows tools
+ * and PowerShell `>` redirection) and otherwise using UTF-8. A UTF-8 BOM is left for the callers
+ * that already strip it.
+ */
+export function decodeVaultText(bytes: Uint8Array): string {
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder("utf-16le").decode(bytes.subarray(2));
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder("utf-16be").decode(bytes.subarray(2));
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 function buildContext(
   input: string | Uint8Array | Record<string, unknown>,
   fileName?: string,
@@ -102,7 +117,7 @@ function buildContext(
     if (isZipBytes(input)) {
       return { bytes: input, fileName };
     }
-    const text = new TextDecoder().decode(input);
+    const text = decodeVaultText(input);
     return buildContextFromText(text, fileName, input);
   }
 
@@ -164,7 +179,7 @@ export function parseVault(
     typeof input === "string"
       ? input.slice(0, 64)
       : input instanceof Uint8Array && !isZipBytes(input)
-        ? new TextDecoder().decode(input.subarray(0, 64))
+        ? decodeVaultText(input.subarray(0, 130)).slice(0, 64)
         : "";
   if (/^﻿?\s*-----BEGIN PGP /.test(head)) {
     throw new Error(

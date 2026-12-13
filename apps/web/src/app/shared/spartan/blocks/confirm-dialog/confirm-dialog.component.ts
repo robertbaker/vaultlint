@@ -100,7 +100,11 @@ export interface ConfirmDialogData {
             <h2 hlmAlertDialogTitle class="text-xl font-semibold" [class]="titleClass()">
               {{ d.title }}
             </h2>
-            <p hlmAlertDialogDescription class="confirm-dialog-copy mt-1" [class]="copyClass()">
+            <p
+              hlmAlertDialogDescription
+              class="confirm-dialog-copy mt-1 whitespace-pre-line"
+              [class]="copyClass()"
+            >
               {{ d.copy }}
             </p>
           </hlm-alert-dialog-header>

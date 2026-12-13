@@ -1,5 +1,6 @@
 import fs from "fs";
 
+import { importAegisFidoKeys } from "@vaultlint/vault-ops";
 import type { VaultData, VaultItem } from "@vaultlint/vault-schema";
 
 import { readUtf8Text } from "./safeWrite";
@@ -47,49 +48,16 @@ export async function importFidoKeys(
 
 /**
  * Replace existing FIDO keys in the vault or add them if not yet present. Supports both map format
- * ({ [itemId]: fidoKey }) and Aegis array format ([{ username, fido2Credentials }]).
+ * ({ [itemId]: fidoKey }) and Aegis array format ([{ itemId?, username, fido2Credentials }]).
+ * Delegates to the shared `importAegisFidoKeys`, so array entries match by item ID first, then by a
+ * unique (case-insensitive) username; a username shared by several items is skipped rather than
+ * attaching the key to whichever item happens to come first.
  */
 export function replaceExistingFidoKeys(
   newFidoKeys: Record<string, unknown> | AegisFidoEntry[],
   vaultData: VaultData,
 ): number {
-  let updatedCount = 0;
-
-  if (Array.isArray(newFidoKeys)) {
-    const itemByUsername = new Map<string, VaultItem>();
-    for (const item of vaultData.items) {
-      const username = item.login?.username;
-      if (username && !itemByUsername.has(username)) itemByUsername.set(username, item);
-    }
-
-    for (const fidoKey of newFidoKeys) {
-      const match = fidoKey.username ? itemByUsername.get(fidoKey.username) : undefined;
-      if (match) {
-        match.login = match.login ?? {};
-        const nextCred = fidoKey.fido2Credentials ?? fidoKey;
-        match.login.fido = nextCred;
-        updatedCount++;
-        console.log(`Updated FIDO key for item: ${match.name || match.id || match.login.username}`);
-      }
-    }
-    return updatedCount;
-  }
-
-  if (newFidoKeys && typeof newFidoKeys === "object") {
-    for (const item of vaultData.items) {
-      if (!item.id) continue;
-      if (!Object.hasOwn(newFidoKeys, item.id)) continue;
-      const newFidoKey = newFidoKeys[item.id];
-      if (newFidoKey !== undefined) {
-        item.login = item.login ?? {};
-        item.login.fido = newFidoKey;
-        updatedCount++;
-        console.log(`Updated FIDO key for item: ${item.name || item.id}`);
-      }
-    }
-  }
-
-  return updatedCount;
+  return importAegisFidoKeys(vaultData, { fidoKeys: newFidoKeys });
 }
 
 /** Find the corresponding vault entry for the given FIDO key based on username. */

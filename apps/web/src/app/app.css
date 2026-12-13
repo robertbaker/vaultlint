@@ -190,7 +190,8 @@ app-vault-upload {
     visibility 0s linear;
 }
 
-.app-header-hidden {
+/* Keep the bar visible while it contains keyboard focus. */
+.app-header-hidden:not(:focus-within) {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
