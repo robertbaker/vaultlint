@@ -126,13 +126,38 @@ export function findReusedPasswordGroupFindings(
   return groups;
 }
 
+/**
+ * Replace an item's password in-place, keeping the previous value in `passwordHistory` (the site
+ * still accepts it until the user changes it there) and marking the password as freshly rotated.
+ */
+export function replaceItemPassword(
+  item: VaultItem,
+  nextPassword: string,
+  now: Date = new Date(),
+): void {
+  const nowIso = now.toISOString();
+  item.login = item.login ?? {};
+  const previous = item.login.password;
+  if (previous && previous !== nextPassword) {
+    const history = item.passwordHistory ?? [];
+    if (!history.some((entry) => entry.password === previous)) {
+      item.passwordHistory = [{ password: previous, lastUsedDate: nowIso }, ...history];
+    }
+  }
+  item.login.password = nextPassword;
+  item.revisionDate = nowIso;
+  if (typeof item["passwordRevisionDate"] === "string") item["passwordRevisionDate"] = nowIso;
+  if (typeof item.login["passwordRevisionDate"] === "string") {
+    item.login["passwordRevisionDate"] = nowIso;
+  }
+}
+
 /** Regenerate all weak passwords in `vaultData` in-place. Returns count updated. */
 export function regenerateWeakPasswordsInVault(vaultData: VaultData, length = 16): number {
   let count = 0;
   for (const item of vaultData.items) {
     if (isWeakPassword(item.login?.password)) {
-      item.login = item.login ?? {};
-      item.login.password = generateStrongPassword(length);
+      replaceItemPassword(item, generateStrongPassword(length));
       count++;
     }
   }
@@ -145,8 +170,7 @@ export function regenerateReusedPasswordsInVault(vaultData: VaultData, length = 
   let count = 0;
   for (const group of groups) {
     for (const entry of group.items.slice(1)) {
-      entry.item.login = entry.item.login ?? {};
-      entry.item.login.password = generateStrongPassword(length);
+      replaceItemPassword(entry.item, generateStrongPassword(length));
       count++;
     }
   }

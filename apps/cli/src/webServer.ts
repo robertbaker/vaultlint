@@ -24,6 +24,11 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".ico": "image/vnd.microsoft.icon",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".txt": "text/plain; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
 } as const satisfies Record<string, string>;
 
 const MAX_API_BODY_BYTES = 64 * 1024 * 1024;

@@ -1,0 +1,165 @@
+import { describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import path from "node:path";
+
+import type { VaultData } from "@vaultlint/vault-schema";
+
+import { applyBatchEditToVault, previewBatchEditOnVault } from "../src/batch";
+import { applyLintFixes, sanitizeLintConfig } from "../src/lint";
+import { mergeVaultMigration } from "../src/migration";
+import {
+  regenerateReusedPasswordsInVault,
+  regenerateWeakPasswordsInVault,
+  replaceItemPassword,
+} from "../src/password";
+import { applyDomainMappingsToVault } from "../src/uri";
+
+describe("password regeneration keeps the previous password", () => {
+  test("weak password moves to passwordHistory and the rotation date is refreshed", () => {
+    const vault: VaultData = {
+      items: [
+        {
+          type: 1,
+          name: "a",
+          revisionDate: "2020-01-01T00:00:00.000Z",
+          login: { username: "u", password: "weak", uris: [{ uri: "https://a.com" }] },
+        },
+      ],
+    };
+    const result = applyLintFixes(vault, { unsafe: true, ruleIds: ["weak-password"] });
+    const item = vault.items[0];
+    expect(item.login?.password).not.toBe("weak");
+    expect(item.passwordHistory?.[0]?.password).toBe("weak");
+    expect(result.lintAfter.findings.some((f) => f.ruleId === "stale-password")).toBe(false);
+  });
+
+  test("reused passwords keep history and existing entries are not duplicated", () => {
+    const vault: VaultData = {
+      items: [
+        { type: 1, name: "a", login: { password: "Shared-pass-123!" } },
+        {
+          type: 1,
+          name: "b",
+          passwordHistory: [{ password: "older", lastUsedDate: null }],
+          login: { password: "Shared-pass-123!" },
+        },
+      ],
+    };
+    expect(regenerateReusedPasswordsInVault(vault)).toBe(1);
+    expect(vault.items[1].passwordHistory?.map((h) => h.password)).toEqual([
+      "Shared-pass-123!",
+      "older",
+    ]);
+    expect(vault.items[0].passwordHistory).toBeUndefined();
+  });
+
+  test("items without a previous password get no history entry", () => {
+    const item = { type: 1, name: "x", login: {} };
+    replaceItemPassword(item, "New-pass-12345!", new Date("2026-01-01T00:00:00Z"));
+    expect(item).toMatchObject({ revisionDate: "2026-01-01T00:00:00.000Z" });
+    expect((item as { passwordHistory?: unknown }).passwordHistory).toBeUndefined();
+    expect(regenerateWeakPasswordsInVault({ items: [] })).toBe(0);
+  });
+});
+
+describe("batch edit whole-field patterns", () => {
+  const vault = (): VaultData => ({ items: [{ name: "abc", notes: "x\ny" }] });
+
+  test(".* replaces a field once, not twice", () => {
+    const data = vault();
+    expect(previewBatchEditOnVault(data, "name", ".*", "X")[0]?.after).toBe("X");
+    applyBatchEditToVault(data, "name", ".*", "X");
+    expect(data.items[0].name).toBe("X");
+  });
+
+  test("capture groups, $& and named groups still expand", () => {
+    const data = vault();
+    applyBatchEditToVault(data, "name", "(a)(?<rest>.*)", "$<rest>-$1-[$&]-$$");
+    expect(data.items[0].name).toBe("bc-a-[abc]-$");
+  });
+
+  test("ordinary empty-match patterns behave like String.replace", () => {
+    const data = vault();
+    applyBatchEditToVault(data, "name", "^", "> ");
+    expect(data.items[0].name).toBe("> abc");
+    applyBatchEditToVault(data, "notes", ".*", "L");
+    expect(data.items[0].notes).toBe("L\nL");
+    const empty: VaultData = { items: [{ name: "" }] };
+    applyBatchEditToVault(empty, "name", ".*", "N", "all");
+    expect(empty.items[0].name).toBe("N");
+  });
+});
+
+describe("domain mappings only count real changes", () => {
+  test("invalid or case-only targets are not counted", () => {
+    const data: VaultData = {
+      items: [{ login: { uris: [{ uri: "https://a.com/x" }, { uri: "https://c.com" }] } }],
+    };
+    expect(applyDomainMappingsToVault(data, { "a.com": "b.com:8080", "c.com": "C.com" })).toBe(0);
+    expect(data.items[0].login?.uris).toEqual([
+      { uri: "https://a.com/x" },
+      { uri: "https://c.com" },
+    ]);
+    expect(applyDomainMappingsToVault(data, { "a.com": "b.com" })).toBe(1);
+    expect(data.items[0].login?.uris?.[0]).toEqual({ uri: "https://b.com/x" });
+  });
+});
+
+test("source files contain no raw NUL bytes (git would treat them as binary)", () => {
+  const dir = path.resolve(import.meta.dir, "../src");
+  for (const file of fs.readdirSync(dir)) {
+    expect({ file, nul: fs.readFileSync(path.join(dir, file)).includes(0) }).toEqual({
+      file,
+      nul: false,
+    });
+  }
+});
+
+describe("domain mapping keys are case-insensitive", () => {
+  test("a mixed-case key matches the lower-cased URL hostname", () => {
+    const data: VaultData = {
+      items: [{ login: { uris: [{ uri: "https://mail.google.com/u/0" }] } }],
+    };
+    expect(applyDomainMappingsToVault(data, { "Mail.Google.com": "google.com" })).toBe(1);
+    expect(data.items[0].login?.uris?.[0]).toEqual({ uri: "https://google.com/u/0" });
+  });
+});
+
+describe("migration password conflicts keep the losing password", () => {
+  const current: VaultData = {
+    items: [{ id: "1", name: "A", type: 1, login: { username: "u", password: "current-pw" } }],
+  };
+  const incoming: VaultData = {
+    items: [{ id: "9", name: "A", type: 1, login: { username: "u", password: "incoming-pw" } }],
+  };
+
+  test("preferring incoming keeps the current password in history", () => {
+    const merged = mergeVaultMigration(current, incoming, { defaultPreference: "incoming" });
+    expect(merged.items[0].login?.password).toBe("incoming-pw");
+    expect(merged.items[0].passwordHistory?.map((h) => h.password)).toEqual(["current-pw"]);
+  });
+
+  test("preferring current keeps the incoming password in history", () => {
+    const merged = mergeVaultMigration(current, incoming);
+    expect(merged.items[0].login?.password).toBe("current-pw");
+    expect(merged.items[0].passwordHistory?.map((h) => h.password)).toEqual(["incoming-pw"]);
+    expect(current.items[0].passwordHistory).toBeUndefined();
+  });
+});
+
+describe("sanitizeLintConfig", () => {
+  test("keeps the preset and valid rules, drops unknown rules and bad severities", () => {
+    expect(
+      sanitizeLintConfig({
+        extends: "strict",
+        rules: { "removed-rule": "error", "weak-password": "warn", "missing-totp": "off" },
+      }),
+    ).toEqual({ extends: "strict", rules: { "missing-totp": "off" } });
+  });
+
+  test("rejects non-objects and unknown presets", () => {
+    expect(sanitizeLintConfig(null)).toBeNull();
+    expect(sanitizeLintConfig([])).toBeNull();
+    expect(sanitizeLintConfig({ extends: "lenient" })).toBeNull();
+  });
+});

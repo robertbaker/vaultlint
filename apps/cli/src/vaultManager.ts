@@ -1456,7 +1456,7 @@ function createFindingFingerprinter(
     const name = (item.name ?? "").trim().toLowerCase();
     const username = (item.login?.username ?? "").trim().toLowerCase();
     const host = extractDomainParts(getUriString(item.login?.uris?.[0])).hostname;
-    return `${name} ${username} ${host}`;
+    return `${name}\u0000${username}\u0000${host}`;
   };
   // Ascending item indices per (id scope, base key); built lazily because most vaults never need it.
   let lookAlikes: Map<string, number[]> | undefined;
@@ -1506,11 +1506,13 @@ function createFindingFingerprinter(
         itemId && (firstIndex === undefined || firstIndex >= finding.itemIndex);
       identity = firstIdOccurrence
         ? `id:${itemId}`
-        : `composite:${itemId ? `id:${itemId} ` : ""}${base} ${occurrence}`;
+        : `composite:${itemId ? `id:${itemId}\u0000` : ""}${base}\u0000${occurrence}`;
     } else {
       identity = itemId ? `id:${itemId}` : `index:${finding.itemIndex}`;
     }
-    return createHash("sha256").update(`vaultlint/v1 ${finding.ruleId} ${identity}`).digest("hex");
+    return createHash("sha256")
+      .update(`vaultlint/v1\u0000${finding.ruleId}\u0000${identity}`)
+      .digest("hex");
   };
 }
 

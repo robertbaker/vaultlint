@@ -954,12 +954,13 @@ export async function startMcpServer(): Promise<void> {
       });
       continue;
     }
-    if (!initialized || !clientReady) {
-      writeMessage(rpcError(id, -32002, "Server not initialized."));
-      continue;
-    }
+    // Either side may ping at any time, including during initialization.
     if (request.method === "ping") {
       writeMessage({ jsonrpc: "2.0", id, result: {} });
+      continue;
+    }
+    if (!initialized || !clientReady) {
+      writeMessage(rpcError(id, -32002, "Server not initialized."));
       continue;
     }
     if (request.method === "tools/list") {
@@ -1037,7 +1038,8 @@ export async function startMcpServer(): Promise<void> {
     }
     if (request.method === "tools/call") {
       const name = params.name;
-      const args = params.arguments;
+      // `arguments` is optional in tools/call; tools without parameters are often called without it.
+      const args = params.arguments === undefined ? {} : params.arguments;
       const selected = tools.find((tool) => tool.name === name);
       if (!selected) {
         writeMessage({

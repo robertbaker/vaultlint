@@ -101,6 +101,13 @@ export function applyDomainMappingsToVault(
   mappings: Record<string, string>,
 ): number {
   let updated = 0;
+  // Hostnames are case-insensitive, and URL parsing lower-cases them: match keys such as
+  // "Mail.Google.com" too. An exact-case key wins over a case-folded one.
+  const byLowerHost = new Map<string, string>();
+  for (const [from, to] of Object.entries(mappings)) {
+    const lower = from.toLowerCase();
+    if (from === lower || !byLowerHost.has(lower)) byLowerHost.set(lower, to);
+  }
   for (const item of vaultData.items) {
     if (!item.login?.uris) continue;
     item.login.uris = item.login.uris.map((u) => {
@@ -109,14 +116,14 @@ export function applyDomainMappingsToVault(
       const parsed = parseUriForDomainMapping(cur);
       if (parsed) {
         const { url, schemeLess } = parsed;
-        const lowerHostname = url.hostname.toLowerCase();
-        const mapped = Object.hasOwn(mappings, lowerHostname)
-          ? mappings[lowerHostname]
-          : Object.hasOwn(mappings, url.hostname)
-            ? mappings[url.hostname]
-            : undefined;
-        if (mapped && mapped !== url.hostname) {
-          url.hostname = mapped;
+        const mapped = Object.hasOwn(mappings, url.hostname)
+          ? mappings[url.hostname]
+          : byLowerHost.get(url.hostname.toLowerCase());
+        const previousHostname = url.hostname;
+        if (mapped) url.hostname = mapped;
+        // The hostname setter ignores invalid targets (e.g. "host:8080"), and case-only mappings
+        // normalize back to the same host: neither is a change worth counting.
+        if (mapped && url.hostname !== previousHostname) {
           updated++;
           let nextUri = url.toString();
           if (schemeLess) {

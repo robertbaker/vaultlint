@@ -19,6 +19,8 @@ import {
 import type { VaultFormatAdapter, VaultParseContext } from "../types";
 import { createZipArchive, isZipBytes, readZipEntriesSync } from "../zip";
 
+const CUSTOM_FIELDS_SECTION_NAME = "Section_custom_fields";
+
 interface OnePassword1PuxField {
   id?: string;
   name?: string;
@@ -443,7 +445,12 @@ export const onePassword1puxAdapter: VaultFormatAdapter = {
                 if (!text) continue;
                 const label = f.title || f.id || kind;
                 customFields.push({
-                  name: section.title ? `${section.title}: ${label}` : label,
+                  // Our own export puts every custom field in one "Custom Fields" section; do not
+                  // prefix those again, or each round trip would grow the name.
+                  name:
+                    section.title && section.name !== CUSTOM_FIELDS_SECTION_NAME
+                      ? `${section.title}: ${label}`
+                      : label,
                   value: text,
                   type: kind === "concealed" ? 1 : 0,
                 });
@@ -590,7 +597,7 @@ export const onePassword1puxAdapter: VaultFormatAdapter = {
       if (customFields.length > 0) {
         sections.push({
           title: "Custom Fields",
-          name: "Section_custom_fields",
+          name: CUSTOM_FIELDS_SECTION_NAME,
           fields: customFields.map((f, fieldIdx) => ({
             id: `custom-${fieldIdx + 1}`,
             title: f.name,

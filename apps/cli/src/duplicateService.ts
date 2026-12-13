@@ -163,8 +163,11 @@ function mergeEntries(existingItem: VaultItem, newItem: VaultItem): void {
   }
 
   if (newItem.notes) {
+    // Compare whole paragraphs: a plain substring test would drop "PIN 12" when the kept note
+    // already says "PIN 123".
+    const noteBlock = (value: string) => `\n\n${value.replace(/\r\n/g, "\n")}\n\n`;
     if (!existingItem.notes) existingItem.notes = newItem.notes;
-    else if (!existingItem.notes.includes(newItem.notes)) {
+    else if (!noteBlock(existingItem.notes).includes(noteBlock(newItem.notes))) {
       existingItem.notes = `${existingItem.notes}\n\n${newItem.notes}`;
     }
   }

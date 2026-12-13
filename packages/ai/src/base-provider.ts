@@ -2,6 +2,7 @@ import {
   buildVaultItemRefs,
   extractDomainParts,
   getUriString,
+  inferItemType,
   type VaultData,
 } from "@vaultlint/vault-schema";
 
@@ -857,13 +858,12 @@ export function applyUriSuggestions(
   vaultData.items.forEach((item, idx) => {
     const lookupKey = refs[idx];
     const suggested = byId.get(lookupKey);
-    if (!suggested) return;
+    // Only logins carry URIs; never graft a login object onto a card, identity, or note.
+    if (!suggested || inferItemType(item) !== 1) return;
+    if ((item.login?.uris ?? []).length > 0) return;
 
     item.login = item.login ?? {};
-    const existing = item.login.uris ?? [];
-    if (existing.length > 0) return;
-
-    item.login.uris = [...existing, { uri: suggested }];
+    item.login.uris = [{ uri: suggested }];
     updatedCount++;
   });
 

@@ -90,8 +90,38 @@ export function computeBatchFieldValue(
 
   const expanded = expandBatchReplacement(replacement, item, currentUri);
   regex.lastIndex = 0;
-  const next = current.replace(regex, expanded);
+  const next = replaceSkippingTrailingEmptyMatches(current, regex, expanded);
   return next !== current ? next : null;
+}
+
+/**
+ * Global regex replace that skips an empty match sitting directly after a non-empty match, so a
+ * whole-field pattern such as `.*` replaces `"abc"` once instead of yielding the replacement twice.
+ * Each kept match is substituted by the engine itself (via a sticky copy of the regex), so `$1`,
+ * `$&`, `` $` ``, `$'` and `$<name>` keep their usual meaning.
+ */
+function replaceSkippingTrailingEmptyMatches(
+  input: string,
+  regex: RegExp,
+  replacement: string,
+): string {
+  if (!regex.global) return input.replace(regex, replacement);
+  const sticky = new RegExp(regex.source, `${regex.flags.replace("g", "")}y`);
+  let result = "";
+  let cursor = 0;
+  let previousEnd = -1;
+  for (const match of input.matchAll(regex)) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (match[0].length === 0 && start === previousEnd) continue;
+    sticky.lastIndex = start;
+    const replaced = input.replace(sticky, replacement);
+    const substitution = replaced.slice(start, replaced.length - (input.length - end));
+    result += input.slice(cursor, start) + substitution;
+    cursor = end;
+    previousEnd = end;
+  }
+  return result + input.slice(cursor);
 }
 
 /** Preview regex-based batch edits across a vault without mutating it. */

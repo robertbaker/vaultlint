@@ -87,4 +87,19 @@ describe("BatchEditPanelComponent", () => {
     expect(openedAi).toBe(true);
     fixture.destroy();
   });
+  it("hides a preview once the pattern changes so Apply never follows a stale preview", () => {
+    const { fixture, root } = setup();
+    [...root.querySelectorAll("button")]
+      .find((b) => b.textContent?.includes("Preset: HTTP"))!
+      .click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain("Showing 2 of 2 match(es)");
+
+    const patternInput = root.querySelector<HTMLInputElement>("#batch-pattern")!;
+    patternInput.value = "^ftp://";
+    patternInput.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
+    expect(root.textContent).not.toContain("match(es)");
+    fixture.destroy();
+  });
 });

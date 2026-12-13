@@ -41,6 +41,8 @@ import {
   normalizeVaultItems,
   previewBatchEditOnVault,
   regenerateWeakPasswordsInVault,
+  replaceItemPassword,
+  sanitizeLintConfig,
   suggestSubdomainMappings,
   type VaultLintConfig,
 } from "@vaultlint/vault-ops";
@@ -53,6 +55,7 @@ import {
   inferItemType,
   type VaultData,
   type VaultItem,
+  type VaultUri,
   withUpdatedUri,
 } from "@vaultlint/vault-schema";
 
@@ -116,6 +119,27 @@ function fingerprintItem(item: VaultItem): string {
 
 /** Upper bound on retained undo/redo snapshots; each is a full serialized vault. */
 const MAX_HISTORY_ENTRIES = 50;
+
+/**
+ * Rebuild a login's URI list from the editor's one-per-line text while keeping each unchanged entry
+ * as it was (URI match settings and other per-URI metadata, or the plain-string form).
+ */
+export function mergeEditedUris(existing: VaultUri[] | undefined, urisText: string): VaultUri[] {
+  const available = [...(existing ?? [])];
+  const usesStrings = available.length > 0 && available.every((u) => typeof u === "string");
+  return urisText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((uri) => {
+      const at = available.findIndex((entry) => getUriString(entry).trim() === uri);
+      if (at >= 0) {
+        const [kept] = available.splice(at, 1);
+        return getUriString(kept) === uri ? kept : withUpdatedUri(kept, uri);
+      }
+      return usesStrings ? uri : { uri };
+    });
+}
 
 @Injectable({ providedIn: "root" })
 export class VaultStoreService {
@@ -330,30 +354,9 @@ export class VaultStoreService {
   } {
     try {
       const raw = this.storage.getItem("vaultlint-lint-profile");
-      if (raw) {
-        const value = JSON.parse(raw) as { extends?: unknown; rules?: unknown };
-        const extendsPreset = value.extends;
-        const rules = value.rules;
-        if (
-          (extendsPreset === "recommended" ||
-            extendsPreset === "strict" ||
-            extendsPreset === "minimal") &&
-          rules &&
-          typeof rules === "object"
-        ) {
-          return {
-            extends: extendsPreset,
-            rules: rules as Partial<Record<LintRuleId, LintSeverity>>,
-          };
-        }
-        if (
-          extendsPreset === "recommended" ||
-          extendsPreset === "strict" ||
-          extendsPreset === "minimal"
-        ) {
-          return { extends: extendsPreset, rules: {} };
-        }
-      }
+      // Lenient restore: unknown rules or bad severities must not make lintVault throw.
+      const config = raw ? sanitizeLintConfig(JSON.parse(raw)) : null;
+      if (config?.extends) return { extends: config.extends, rules: config.rules ?? {} };
     } catch {}
     return { extends: "recommended", rules: {} };
   }
@@ -368,7 +371,16 @@ export class VaultStoreService {
   private loadInitialMappings(): Record<string, string> {
     try {
       const saved = this.storage.getItem("bw-domain-mappings");
-      if (saved) return JSON.parse(saved) as Record<string, string>;
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const mappings: Record<string, string> = {};
+          for (const [from, to] of Object.entries(parsed)) {
+            if (from && typeof to === "string" && to) mappings[from] = to;
+          }
+          return mappings;
+        }
+      }
     } catch {}
     return {
       "mail.google.com": "google.com",
@@ -854,6 +866,7 @@ export class VaultStoreService {
     const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `item_${Date.now()}`;
     next.items.unshift({
       id,
+      type: 1,
       name: patch.name.trim(),
       folderId: patch.folderId || null,
       notes: patch.notes,
@@ -901,12 +914,11 @@ export class VaultStoreService {
     if (item.login || inferItemType(item) === 1 || hasLoginInput) {
       item.login = item.login ?? {};
       item.login.username = patch.username;
-      item.login.password = patch.password;
-      item.login.uris = patch.urisText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((uri) => ({ uri }));
+      if (patch.password !== (item.login.password ?? "")) {
+        // Keeps the previous password in history, as Bitwarden does for a manual change.
+        replaceItemPassword(item, patch.password);
+      }
+      item.login.uris = mergeEditedUris(item.login.uris, patch.urisText);
     }
 
     this.vaultData.set(next);
@@ -955,8 +967,7 @@ export class VaultStoreService {
     for (const idx of loginIndices) {
       const item = next.items[idx];
       if (!item) continue;
-      item.login = item.login ?? {};
-      item.login.password = this.generateStrongPassword();
+      replaceItemPassword(item, this.generateStrongPassword());
       count++;
     }
     this.vaultData.set(next);
@@ -1101,12 +1112,12 @@ export class VaultStoreService {
 
   regeneratePassword(index: number): void {
     const current = this.vaultData();
-    if (!current || !current.items[index]) return;
+    // Only logins have passwords; regenerating on a card or note would graft a login onto it.
+    if (!current || !current.items[index] || inferItemType(current.items[index]) !== 1) return;
     this.pushHistory();
 
     const next = structuredClone(current);
-    next.items[index].login = next.items[index].login ?? {};
-    next.items[index].login!.password = this.generateStrongPassword();
+    replaceItemPassword(next.items[index], this.generateStrongPassword());
     this.vaultData.set(next);
     this.notify(`Generated strong password for "${next.items[index].name || "item"}".`);
   }
@@ -2167,6 +2178,7 @@ export class VaultStoreService {
     }
 
     this.vendorBusy.set(true);
+    let pushed = false;
     try {
       const res = await fetch("/api/vendor-cli/push", {
         method: "POST",
@@ -2177,12 +2189,7 @@ export class VaultStoreService {
       if (!res.ok) {
         throw new Error(body.error || "Failed to push changes to vendor CLI.");
       }
-      if (
-        this.activeVendorProvider() === providerId &&
-        JSON.stringify(this.vendorOriginalVault()) === plan.originalSnapshot
-      ) {
-        this.vendorOriginalVault.set(structuredClone(updated));
-      }
+      pushed = true;
       const label =
         this.vendorProviders().find((p) => p.id === providerId)?.displayName ?? providerId;
       this.notify(
@@ -2192,6 +2199,19 @@ export class VaultStoreService {
       this.notify(errorMessage(err));
     } finally {
       this.vendorBusy.set(false);
+    }
+    if (!pushed || this.activeVendorProvider() !== providerId) return;
+    // The vendor assigned new IDs to created items and folders and new revision dates to updated
+    // ones. Treating the local copy as the new baseline would make the next push fail its
+    // freshness check (or re-create items), so re-read the vault the vendor now holds.
+    if (plan.updatedSnapshot === JSON.stringify(this.vaultData())) {
+      await this.loadFromVendorCli(providerId);
+    } else {
+      this.activeVendorProvider.set(null);
+      this.vendorOriginalVault.set(null);
+      this.notify(
+        "The vault was edited during the push; reload it from the vendor CLI before pushing again.",
+      );
     }
   }
 }

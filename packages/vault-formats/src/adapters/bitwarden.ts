@@ -276,6 +276,20 @@ const BW_CSV_ORG_HEADERS = [
   "login_totp",
 ] as const;
 
+/**
+ * Bitwarden CSV joins login URIs with commas, so a literal comma inside a URL would split it in two
+ * on import. In a parseable URL a comma can be percent-encoded without changing what it addresses;
+ * anything else is left as-is (and reported by the export warning).
+ */
+function toBwCsvUri(uri: string): string {
+  if (!uri.includes(",")) return uri;
+  try {
+    return new URL(uri).hostname ? uri.replaceAll(",", "%2C") : uri;
+  } catch {
+    return uri;
+  }
+}
+
 function splitCollectionNames(raw: string): string[] {
   return raw
     .split(/[;,\n]/)
@@ -452,7 +466,9 @@ export const bitwardenCsvAdapter: VaultFormatAdapter = {
     );
     const hasAmbiguousListValues =
       vault.items.some((item) =>
-        getAllUris(item).some((uri) => /[,\r\n]/.test(uri) || uri !== uri.trim()),
+        getAllUris(item)
+          .map(toBwCsvUri)
+          .some((uri) => /[,\r\n]/.test(uri) || uri !== uri.trim()),
       ) ||
       (vault.collections ?? []).some(
         (collection) =>
@@ -474,7 +490,7 @@ export const bitwardenCsvAdapter: VaultFormatAdapter = {
       notes: item.notes ?? "",
       fields: serializeBwCsvFields(item.fields),
       reprompt: item.reprompt ? String(item.reprompt) : "0",
-      login_uri: getAllUris(item).join(","),
+      login_uri: getAllUris(item).map(toBwCsvUri).join(","),
       login_username: item.login?.username ?? "",
       login_password: item.login?.password ?? "",
       login_totp: item.login?.totp ?? "",

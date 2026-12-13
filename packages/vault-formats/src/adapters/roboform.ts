@@ -116,7 +116,9 @@ export const roboFormCsvAdapter: VaultFormatAdapter = {
     let foldered = 0;
     for (const rawRow of rows) {
       const row = roboFormRowSchema.parse(rawRow);
-      const name = at(row, cols.name).trim();
+      const rawName = at(row, cols.name);
+      // Keep the name as exported; only a blank name falls back to a placeholder.
+      const name = rawName.trim() ? rawName : "";
       const url = at(row, cols.url);
       const matchUrl = at(row, cols.matchUrl);
       const username = unquote(at(row, cols.username));

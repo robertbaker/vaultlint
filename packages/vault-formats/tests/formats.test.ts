@@ -715,7 +715,7 @@ describe("@vaultlint/vault-formats", () => {
             id: "card-item",
             type: 3,
             card: { number: "0000", brand: "Visa" },
-            login: { uris: [{ uri: "https://example.test/?value=a,b", match: 2 }] },
+            login: { uris: [{ uri: "example.test/?value=a,b", match: 2 }] },
           },
         ],
       },

@@ -4,6 +4,7 @@ import { matCheckCircleRound, matTuneRound } from "@ng-icons/material-symbols/ro
 import { LINT_PRESETS, type LintResult } from "@vaultlint/vault-ops";
 import { describe, expect, it } from "vitest";
 
+import { BROWSER_STORAGE } from "../../core/storage.token";
 import { LintPanelComponent } from "./lint-panel.component";
 
 const SAMPLE_RESULT: LintResult = {
@@ -102,6 +103,45 @@ describe("LintPanelComponent", () => {
     hideBtn.click();
     fixture.detectChanges();
     expect(root.querySelector("#lint-new-profile")).toBeNull();
+    fixture.destroy();
+  });
+});
+
+describe("LintPanelComponent saved profiles", () => {
+  it("keeps a saved profile whose rules include one that no longer exists", () => {
+    const values: Record<string, string> = {
+      "vaultlint-named-lint-profiles": JSON.stringify({
+        version: 1,
+        selectedId: "mine",
+        profiles: [
+          {
+            id: "mine",
+            name: "My profile",
+            config: { extends: "strict", rules: { "renamed-rule": "off", "missing-totp": "off" } },
+          },
+        ],
+      }),
+    };
+    TestBed.configureTestingModule({
+      imports: [LintPanelComponent],
+      providers: [
+        provideIcons({ matCheckCircleRound, matTuneRound }),
+        {
+          provide: BROWSER_STORAGE,
+          useValue: {
+            getItem: (key: string) => values[key] ?? null,
+            setItem: (key: string, value: string) => (values[key] = value),
+            removeItem: (key: string) => delete values[key],
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(LintPanelComponent);
+    const restored: unknown[] = [];
+    fixture.componentInstance.profileRestored.subscribe((config) => restored.push(config));
+    fixture.componentRef.setInput("lintResult", SAMPLE_RESULT);
+    fixture.detectChanges();
+    expect(restored).toEqual([{ extends: "strict", rules: { "missing-totp": "off" } }]);
     fixture.destroy();
   });
 });

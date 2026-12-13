@@ -230,7 +230,7 @@ function parseEnpassJson(ctx: VaultParseContext) {
     usedItemIds.add(itemId);
     const item = makeLoginItem({
       id: itemId,
-      name: entry.title?.trim() || "Untitled",
+      name: entry.title?.trim() ? entry.title : "Untitled",
       username: fieldValue(fields, "username") || fieldValue(fields, "email"),
       password: fieldValue(fields, "password"),
       uris: fields.filter((field) => field.type === "url").map((field) => textValue(field.value)),

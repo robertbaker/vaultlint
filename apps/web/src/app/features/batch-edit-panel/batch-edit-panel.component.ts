@@ -331,7 +331,19 @@ export class BatchEditPanelComponent {
     "{{domain.tld}}, {{sub.domain.tld}}, {{hostname}}, {{username}}, {{name}}";
   protected readonly pattern = signal("");
   protected readonly replacement = signal("");
-  protected readonly previewMatches = signal<BatchMatchPreview[]>([]);
+  /** The inputs a preview was computed for; a preview is only shown while they still match. */
+  private readonly previewKey = computed(() =>
+    JSON.stringify([this.field(), this.targetMode(), this.pattern(), this.replacement()]),
+  );
+  private readonly previewResult = signal<{ key: string; matches: BatchMatchPreview[] }>({
+    key: "",
+    matches: [],
+  });
+  /** Stale previews disappear as soon as the field, mode, pattern, or replacement changes. */
+  protected readonly previewMatches = computed(() => {
+    const result = this.previewResult();
+    return result.key === this.previewKey() ? result.matches : [];
+  });
   protected readonly previewError = signal("");
 
   protected readonly mapFrom = signal("");
@@ -349,17 +361,18 @@ export class BatchEditPanelComponent {
   protected onPreview(): void {
     this.previewError.set("");
     if (!this.pattern()) {
-      this.previewMatches.set([]);
+      this.previewResult.set({ key: "", matches: [] });
       this.previewError.set("Enter a pattern to preview matches.");
       return;
     }
     try {
       const fn = this.previewFn();
-      this.previewMatches.set(
-        fn(this.field(), this.pattern(), this.replacement(), this.targetMode()),
-      );
+      this.previewResult.set({
+        key: this.previewKey(),
+        matches: fn(this.field(), this.pattern(), this.replacement(), this.targetMode()),
+      });
     } catch (err) {
-      this.previewMatches.set([]);
+      this.previewResult.set({ key: "", matches: [] });
       this.previewError.set(`Invalid regex: ${(err as Error).message}`);
     }
   }
@@ -379,7 +392,7 @@ export class BatchEditPanelComponent {
       replacement: this.replacement(),
       targetMode: this.targetMode(),
     });
-    this.previewMatches.set([]);
+    this.previewResult.set({ key: "", matches: [] });
   }
 
   protected onAddMapping(): void {

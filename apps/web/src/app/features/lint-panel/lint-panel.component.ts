@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, OnInit, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
+import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmButtonGroupImports } from "@spartan-ng/helm/button-group";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmEmptyImports } from "@spartan-ng/helm/empty";
@@ -12,6 +12,7 @@ import {
   LINT_RULE_MAP,
   LINT_RULES,
   parseLintConfigJson,
+  sanitizeLintConfig,
   type ActiveLintSeverity,
   type LintFinding,
   type LintFixMode,
@@ -242,12 +243,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                 <button hlmBtn type="button" variant="outline" size="xs" (click)="exportProfile()">
                   Export JSON
                 </button>
-                <label
-                  hlmBtn
-                  variant="outline"
-                  size="xs"
-                  class="focus-within:ring-ring cursor-pointer focus-within:ring-2 focus-within:ring-offset-2"
-                >
+                <label [class]="fileButtonClasses">
                   Import JSON
                   <input
                     type="file"
@@ -556,6 +552,11 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
   `,
 })
 export class LintPanelComponent implements OnInit {
+  protected readonly fileButtonClasses = buttonVariants({
+    variant: "outline",
+    size: "xs",
+    class: "cursor-pointer focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+  });
   private readonly storage = inject(BROWSER_STORAGE);
   private readonly savedProfiles = this.loadProfiles();
   readonly lintResult = input<LintResult | null>(null);
@@ -754,12 +755,9 @@ export class LintPanelComponent implements OnInit {
         if (saved.version === 1 && Array.isArray(saved.profiles)) {
           const profiles = saved.profiles.flatMap((entry) => {
             if (!entry || typeof entry.id !== "string" || typeof entry.name !== "string") return [];
-            try {
-              const config = parseLintConfigJson(JSON.stringify(entry.config));
-              return [{ id: entry.id, name: entry.name, config }];
-            } catch {
-              return [];
-            }
+            // Lenient: a rule renamed since the profile was saved must not delete the profile.
+            const config = sanitizeLintConfig(entry.config);
+            return config ? [{ id: entry.id, name: entry.name, config }] : [];
           });
           if (profiles.length) {
             const selectedId = profiles.some((profile) => profile.id === saved.selectedId)

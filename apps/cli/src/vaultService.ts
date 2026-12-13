@@ -13,6 +13,7 @@ import {
   generateStrongPassword as generateSharedStrongPassword,
   isWeakPassword as isSharedWeakPassword,
   regenerateWeakPasswordsInVault,
+  replaceItemPassword,
 } from "@vaultlint/vault-ops";
 import {
   type VaultData,
@@ -354,7 +355,7 @@ export function batchUpdateReusedPasswords(vaultData: VaultData): number {
   for (const group of groups) {
     for (const item of group.items.slice(1)) {
       if (item.login) {
-        item.login.password = generateStrongPassword();
+        replaceItemPassword(item, generateStrongPassword());
         updatedCount++;
       }
     }

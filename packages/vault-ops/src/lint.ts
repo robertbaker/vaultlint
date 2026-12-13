@@ -365,6 +365,34 @@ export function parseLintConfigJson(raw: string): VaultLintConfig {
   return config;
 }
 
+/**
+ * Leniently restore a stored lint config: keep a valid preset and every known rule with a valid
+ * severity, and drop the rest. For persisted settings that may predate a rule rename; use
+ * `parseLintConfigJson` to validate user-supplied files strictly. Returns null when unusable.
+ */
+export function sanitizeLintConfig(value: unknown): VaultLintConfig | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const raw = value as { extends?: unknown; rules?: unknown };
+  const config: VaultLintConfig = {};
+  if (raw.extends !== undefined) {
+    if (!VALID_LINT_PRESETS.includes(raw.extends as LintPresetName)) return null;
+    config.extends = raw.extends as LintPresetName;
+  }
+  const rules: Partial<Record<LintRuleId, LintSeverity>> = {};
+  if (raw.rules && typeof raw.rules === "object" && !Array.isArray(raw.rules)) {
+    for (const [ruleId, severity] of Object.entries(raw.rules)) {
+      if (
+        LINT_RULE_MAP.has(ruleId as LintRuleId) &&
+        VALID_LINT_SEVERITIES.includes(severity as LintSeverity)
+      ) {
+        rules[ruleId as LintRuleId] = severity as LintSeverity;
+      }
+    }
+  }
+  config.rules = rules;
+  return config;
+}
+
 function isLoginItem(item: VaultItem): boolean {
   return inferItemType(item) === 1;
 }

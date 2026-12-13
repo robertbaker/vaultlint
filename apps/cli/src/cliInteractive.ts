@@ -618,12 +618,20 @@ export async function runInteractiveCLI(
           break;
         }
         case "undo": {
+          if (!canUndo()) {
+            clack.log.info("Nothing to undo.");
+            break;
+          }
           vaultData = undo(vaultData);
           dirty = true;
           clack.log.info("Undid last change.");
           break;
         }
         case "redo": {
+          if (!canRedo()) {
+            clack.log.info("Nothing to redo.");
+            break;
+          }
           vaultData = redo(vaultData);
           dirty = true;
           clack.log.info("Redid change.");
