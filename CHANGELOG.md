@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.0](https://github.com/robertbaker/vaultlint/compare/v1.6.0...v1.7.0) (2026-12-15)
+
+### Features
+
+- introduce AI chat assistant and new mcp tools ([26959fa](https://github.com/robertbaker/vaultlint/commit/26959fa281f046a34e975c3e17380fc614fd6c55))
+
+### Bug Fixes
+
+- address complex bugs identified in bug hunt ([e842181](https://github.com/robertbaker/vaultlint/commit/e842181a0e709f74059ccfc3a50dd23076ff0738))
+- resolve 22 bugs found in bug hunt ([3929ca1](https://github.com/robertbaker/vaultlint/commit/3929ca1f5b7d9b541dbbb340043df6fb8d893c39))
+
 ## [1.6.0](https://github.com/robertbaker/vaultlint/compare/v1.5.0...v1.6.0) (2026-12-11)
 
 ### Features
