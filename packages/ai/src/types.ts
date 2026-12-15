@@ -6,6 +6,7 @@ export interface HttpRequest {
   headers?: Record<string, string>;
   body?: unknown;
   timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface HttpResponse<T = unknown> {

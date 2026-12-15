@@ -185,6 +185,18 @@ describe("runAssistantTurn", () => {
     const trimmed = trimAssistantHistory(messages, 3);
     expect(trimmed[0]).toEqual({ role: "user", content: "2" });
   });
+
+  it("falls back to trailing messages when no user message falls inside the trim window", () => {
+    const messages: AssistantMessage[] = [
+      { role: "user", content: "1" },
+      { role: "assistant", content: "", toolCalls: [{ id: "a", name: "x", arguments: {} }] },
+      { role: "tool", toolCallId: "a", toolName: "x", content: "{}" },
+      { role: "assistant", content: "step 2" },
+    ];
+    const trimmed = trimAssistantHistory(messages, 2);
+    expect(trimmed).toHaveLength(2);
+    expect(trimmed[0]).toEqual({ role: "tool", toolCallId: "a", toolName: "x", content: "{}" });
+  });
 });
 
 describe("markdown, CSV, prompt, and follow-ups", () => {
@@ -197,6 +209,16 @@ describe("markdown, CSV, prompt, and follow-ups", () => {
     expect(html).toContain("<strong>bold</strong>");
     expect(html).not.toContain('href="javascript:');
     expect(html).toContain('href="https://example.com"');
+  });
+
+  it("preserves asterisks in inline code and rejects URLs with embedded credentials", () => {
+    const html = renderAssistantMarkdown(
+      "Use `.*` or `**raw**` with [docs](https://example.com/?a=1&b=*2*) and [leak](https://user:pass@example.com)",
+    );
+    expect(html).toContain(">.*</code>");
+    expect(html).toContain(">**raw**</code>");
+    expect(html).toContain('href="https://example.com/?a=1&amp;b=*2*"');
+    expect(html).not.toContain("user:pass@");
   });
 
   it("formats CSV and builds system prompt & follow-ups", () => {

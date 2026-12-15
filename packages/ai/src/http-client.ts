@@ -26,12 +26,18 @@ export class FetchHttpClient implements IHttpClient {
   async request<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
     const controller = new AbortController();
     const timeoutMs = req.timeoutMs ?? 20000;
+    let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       controller.abort();
     }, timeoutMs);
+    const onCallerAbort = () => controller.abort(req.signal?.reason);
+    if (req.signal?.aborted) {
+      controller.abort(req.signal.reason);
+    } else {
+      req.signal?.addEventListener("abort", onCallerAbort, { once: true });
+    }
 
-    let timedOut = false;
     try {
       const response = await fetch(req.url, {
         method: req.method,
@@ -71,6 +77,7 @@ export class FetchHttpClient implements IHttpClient {
       throw error;
     } finally {
       clearTimeout(timer);
+      req.signal?.removeEventListener("abort", onCallerAbort);
     }
   }
 }

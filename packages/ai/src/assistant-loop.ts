@@ -48,7 +48,7 @@ export function trimAssistantHistory(
   if (messages.length <= max) return [...messages];
   let start = messages.length - max;
   while (start < messages.length && messages[start].role !== "user") start += 1;
-  return messages.slice(start);
+  return start < messages.length ? messages.slice(start) : messages.slice(-max);
 }
 
 function serializeToolPayload(payload: unknown): string {
@@ -97,10 +97,13 @@ export async function runAssistantTurn(
     throwIfAborted(deps.signal);
     emit({ type: "thinking", step, afterTools: step > 0 });
 
-    const completion = await deps.complete(
-      trimAssistantHistory([...history, ...added]),
-      deps.signal,
-    );
+    let completion: AssistantCompletion;
+    try {
+      completion = await deps.complete(trimAssistantHistory([...history, ...added]), deps.signal);
+    } catch (error) {
+      throwIfAborted(deps.signal);
+      throw error;
+    }
     throwIfAborted(deps.signal);
 
     const assistant: AssistantMessage = {

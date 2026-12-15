@@ -270,6 +270,7 @@ export async function completeAssistantChat(
   http: IHttpClient,
   config: AiProviderConfig,
   input: Omit<AssistantRequestInput, "model"> & { model?: string },
+  signal?: AbortSignal,
 ): Promise<AssistantCompletion> {
   const meta = AI_PROVIDER_REGISTRY[config.provider];
   if (meta.requiresApiKey && !config.apiKey?.trim()) {
@@ -308,6 +309,7 @@ export async function completeAssistantChat(
     headers,
     body,
     timeoutMs: config.timeoutMs ?? 60_000,
+    signal,
   });
 
   if (response.status >= 400) {

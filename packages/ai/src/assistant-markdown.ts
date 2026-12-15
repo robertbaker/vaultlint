@@ -10,28 +10,45 @@ function escapeHtml(text: string): string {
 function isSafeUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
+    if (parsed.username || parsed.password) return false;
     return parsed.protocol === "https:" || parsed.protocol === "http:";
   } catch {
     return false;
   }
 }
 
-function renderInline(escaped: string): string {
-  let out = escaped.replace(
-    /`([^`]+)`/g,
-    '<code class="bg-muted rounded px-1 py-0.5 font-mono text-[0.85em]">$1</code>',
+function formatEmphasis(escaped: string): string {
+  return escaped
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+
+function renderInline(raw: string): string {
+  const slots: string[] = [];
+  const hold = (html: string) => {
+    const idx = slots.length;
+    slots.push(html);
+    return `\uE000${idx}\uE000`;
+  };
+
+  let out = raw.replaceAll("\uE000", "");
+  out = out.replace(/`([^`]+)`/g, (_match, code: string) =>
+    hold(
+      `<code class="bg-muted rounded px-1 py-0.5 font-mono text-[0.85em]">${escapeHtml(code)}</code>`,
+    ),
   );
-  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
   out = out.replace(
     /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
     (_match, label: string, url: string) => {
-      const rawUrl = url.replaceAll("&amp;", "&");
-      if (!isSafeUrl(rawUrl)) return label;
-      return `<a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">${label}</a>`;
+      const renderedLabel = formatEmphasis(escapeHtml(label));
+      if (!isSafeUrl(url)) return hold(renderedLabel);
+      return hold(
+        `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">${renderedLabel}</a>`,
+      );
     },
   );
-  return out;
+  out = formatEmphasis(escapeHtml(out));
+  return out.replace(/\uE000(\d+)\uE000/g, (_match, index: string) => slots[Number(index)] ?? "");
 }
 
 /**
@@ -89,7 +106,7 @@ export function renderAssistantMarkdown(source: string): string {
       flushList();
       const level = headingMatch[1].length + 2; // h3..h5
       blocks.push(
-        `<h${level} class="font-semibold text-sm">${renderInline(escapeHtml(headingMatch[2]))}</h${level}>`,
+        `<h${level} class="font-semibold text-sm">${renderInline(headingMatch[2])}</h${level}>`,
       );
       continue;
     }
@@ -98,7 +115,7 @@ export function renderAssistantMarkdown(source: string): string {
     if (ulMatch) {
       if (listType === "ol") flushList();
       listType = "ul";
-      listItems.push(renderInline(escapeHtml(ulMatch[1])));
+      listItems.push(renderInline(ulMatch[1]));
       continue;
     }
 
@@ -106,12 +123,12 @@ export function renderAssistantMarkdown(source: string): string {
     if (olMatch) {
       if (listType === "ul") flushList();
       listType = "ol";
-      listItems.push(renderInline(escapeHtml(olMatch[1])));
+      listItems.push(renderInline(olMatch[1]));
       continue;
     }
 
     flushList();
-    blocks.push(`<p>${renderInline(escapeHtml(trimmed))}</p>`);
+    blocks.push(`<p>${renderInline(trimmed)}</p>`);
   }
 
   flushList();
