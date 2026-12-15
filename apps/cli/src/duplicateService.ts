@@ -197,6 +197,12 @@ function mergeEntries(existingItem: VaultItem, newItem: VaultItem): void {
       ...new Set([...(existingItem.collectionIds ?? []), ...newItem.collectionIds]),
     ];
   }
+  if (
+    newItem.creationDate &&
+    (!existingItem.creationDate || newItem.creationDate < existingItem.creationDate)
+  ) {
+    existingItem.creationDate = newItem.creationDate;
+  }
 
   if (newItem.favorite !== undefined) {
     existingItem.favorite = Boolean(existingItem.favorite || newItem.favorite);

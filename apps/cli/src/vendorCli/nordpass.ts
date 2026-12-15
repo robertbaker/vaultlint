@@ -55,7 +55,8 @@ function field(item: JsonObject, ...names: string[]): string {
       value !== null &&
       value !== undefined
     ) {
-      return string(value);
+      const text = string(value);
+      if (text !== "") return text;
     }
   }
   const nested = object(item["fields"]);

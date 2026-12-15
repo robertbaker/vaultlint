@@ -20,6 +20,7 @@ import {
   type VaultItem,
   getUriString,
   hasFidoCredentials,
+  inferItemType,
 } from "@vaultlint/vault-schema";
 import axios from "axios";
 
@@ -452,8 +453,9 @@ export function computeVaultHealth(vaultData: VaultData): VaultHealthSummary {
   const seenNames = new Set<string>();
   let duplicateItemCount = 0;
   for (const item of vaultData.items) {
-    const key = item.name?.trim().toLowerCase();
-    if (!key) continue;
+    const name = item.name?.trim().toLowerCase();
+    if (!name) continue;
+    const key = JSON.stringify([inferItemType(item), name]);
     if (seenNames.has(key)) {
       duplicateItemCount++;
     } else {

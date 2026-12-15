@@ -197,11 +197,17 @@ class HttpError extends Error {
 
 function isVaultLike(value: unknown): value is VaultData {
   if (!value || typeof value !== "object") return false;
-  const items = (value as { items?: unknown }).items;
-  return (
+  const { items, folders } = value as { items?: unknown; folders?: unknown };
+  const validItems =
     Array.isArray(items) &&
-    items.every((item) => item !== null && typeof item === "object" && !Array.isArray(item))
-  );
+    items.every((item) => item !== null && typeof item === "object" && !Array.isArray(item));
+  const validFolders =
+    folders === undefined ||
+    (Array.isArray(folders) &&
+      folders.every(
+        (folder) => folder !== null && typeof folder === "object" && !Array.isArray(folder),
+      ));
+  return validItems && validFolders;
 }
 
 /**
@@ -421,7 +427,9 @@ export function startWebUIServer(
     server.on("error", reject);
     server.listen(port, host, () => {
       const style = createCliStyle(isColorSupported());
-      const url = `http://${host}:${port}`;
+      const addr = server.address();
+      const boundPort = addr && typeof addr === "object" ? addr.port : port;
+      const url = `http://${host}:${boundPort}`;
       console.log(
         renderBox(
           renderBrandHeader("Web UI", style),

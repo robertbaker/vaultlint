@@ -192,13 +192,23 @@ export const onePasswordProvider: VendorCliProvider = {
       throw new Error("Unexpected item list output from the 1Password CLI.");
     let details: unknown[] = [];
     if (listed.length > 0) {
-      const detailOutput = parseJson(
-        await runChecked(runner, BIN, ["item", "get", "-", "--reveal", "--format", "json"], {
-          input: listedText,
-        }),
-        "item details",
+      const rawDetails = await runChecked(
+        runner,
+        BIN,
+        ["item", "get", "-", "--reveal", "--format", "json"],
+        { input: listedText },
       );
-      details = Array.isArray(detailOutput) ? detailOutput : [detailOutput];
+      try {
+        const parsed = JSON.parse(rawDetails) as unknown;
+        details = Array.isArray(parsed) ? parsed : [parsed];
+      } catch {
+        // `op item get -` emits NDJSON (one JSON object per line) for multiple items.
+        const lines = rawDetails
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        details = lines.map((line) => parseJson(line, "item details"));
+      }
     }
     if (details.length !== listed.length) {
       throw new Error(

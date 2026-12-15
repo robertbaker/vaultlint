@@ -78,4 +78,15 @@ describe("FIDO Key Replacement", () => {
       fs.rmSync(directory, { recursive: true, force: true });
     }
   });
+
+  it("rejects encrypted Aegis JSON exports instead of reporting zero updates", () => {
+    const vault: VaultData = { items: [{ id: "1", name: "Site" }] };
+    expect(() =>
+      importAegisFidoKeys(vault, {
+        version: 1,
+        header: { slots: [{ type: 1 }], params: {} },
+        db: "base64ciphertext",
+      }),
+    ).toThrow(/Encrypted Aegis exports are not supported/);
+  });
 });

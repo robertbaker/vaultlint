@@ -47,7 +47,7 @@ import {
   type AiEnhancementOptions,
   resolveAiConfig,
 } from "./aiService";
-import { isSamePath } from "./safeWrite";
+import { isSamePath, readUtf8Text } from "./safeWrite";
 import {
   computeVaultHealth,
   findMalformedUris,
@@ -927,7 +927,7 @@ registerTool(
       throw new Error("Output path must differ from input paths.");
     }
     if (apply) assertNewOutputPath(outputPath!);
-    const rawAegis = fs.readFileSync(aegisPath, "utf8");
+    const rawAegis = readUtf8Text(aegisPath);
     const parsedAegis = JSON.parse(rawAegis) as unknown;
     const parsed = await load(
       filePath,

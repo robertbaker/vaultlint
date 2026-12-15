@@ -42,14 +42,28 @@ export function resolveAiConfig(options: AiEnhancementOptions = {}): AiProviderC
 
   const envValue = meta.envVarName ? process.env[meta.envVarName] : undefined;
   const apiKey = options.apiKey ?? (meta.requiresApiKey ? envValue : undefined);
-  let baseUrl = options.baseUrl ?? (!meta.requiresApiKey ? envValue : undefined);
+  let baseUrl =
+    (options.baseUrl ?? (!meta.requiresApiKey ? envValue : undefined))?.trim() || undefined;
   // OLLAMA_HOST is conventionally a bare `host:port`; fetch needs a scheme.
-  if (
-    baseUrl &&
-    options.baseUrl === undefined &&
-    !/^[a-z][a-z0-9+.-]*:\/\//i.test(baseUrl.trim())
-  ) {
-    baseUrl = `http://${baseUrl.trim()}`;
+  if (baseUrl && options.baseUrl === undefined && !/^[a-z][a-z0-9+.-]*:\/\//i.test(baseUrl)) {
+    baseUrl = `http://${baseUrl}`;
+  }
+  if (meta.requiresApiKey && baseUrl) {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(baseUrl);
+    } catch {
+      throw new Error(`Invalid AI base URL "${baseUrl}".`);
+    }
+    const isLoopback =
+      parsedUrl.hostname === "localhost" ||
+      parsedUrl.hostname === "127.0.0.1" ||
+      parsedUrl.hostname === "[::1]";
+    if (parsedUrl.protocol === "http:" && !isLoopback) {
+      throw new Error(
+        `Refusing to send ${meta.displayName} API credentials over unencrypted http:// (${baseUrl}). Use https://.`,
+      );
+    }
   }
 
   return {

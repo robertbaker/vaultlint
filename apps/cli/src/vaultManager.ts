@@ -608,7 +608,11 @@ async function runVaultEnhancementInner(
       incoming.vault,
       options.preferIncoming ? "incoming" : "current",
     );
-    vaultData.items = merged.items;
+    if (!options.dryRun) {
+      vaultData.items = merged.items;
+      if (merged.folders) vaultData.folders = merged.folders;
+      if (merged.collections) vaultData.collections = merged.collections;
+    }
     report.migrationItemsAdded = merged.items.length - before;
     report.migrationMatches = preview.matches.length;
     report.migrationConflicts = preview.matches.filter(

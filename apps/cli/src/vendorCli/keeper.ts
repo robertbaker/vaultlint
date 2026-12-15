@@ -76,10 +76,12 @@ function normalizeRecord(raw: JsonObject): JsonObject {
   const isNote =
     recordType === "encryptednotes" || recordType === "securenote" || recordType === "note";
   const isLogin = recordType === "login" || recordType === "" || recordType === undefined;
-  const customFields: Record<string, unknown> = {};
+  const customFields = Object.create(null) as Record<string, unknown>;
   const rawCustom = raw["custom_fields"] ?? raw["custom"];
   if (rawCustom && typeof rawCustom === "object" && !Array.isArray(rawCustom)) {
-    Object.assign(customFields, rawCustom);
+    for (const [key, value] of Object.entries(rawCustom)) {
+      customFields[key] = value;
+    }
   } else if (Array.isArray(rawCustom)) {
     for (const fieldValue of rawCustom) {
       const field = object(fieldValue);
@@ -166,7 +168,10 @@ export const keeperProvider: VendorCliProvider = {
           "record details",
         ),
       );
-      if (!detail || string(detail["record_uid"]) !== uid) {
+      const detailUid = detail
+        ? (string(detail["record_uid"]) ?? string(detail["uid"]))
+        : undefined;
+      if (!detail || detailUid !== uid) {
         throw new Error(
           "Keeper Commander returned incomplete record details; no audit was started.",
         );
