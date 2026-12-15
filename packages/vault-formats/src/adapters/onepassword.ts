@@ -299,7 +299,9 @@ function map1PasswordStructuredFields(
       const mappedIdentity =
         category === "004" ? labels.map((l) => identityLabels[l]).find(Boolean) : undefined;
       if (mappedCard === "expMonth") {
-        const [month, year] = value.split(/[ /-]+/).filter(Boolean);
+        const parts = value.split(/[ /-]+/).filter(Boolean);
+        const [month, year] =
+          parts.length === 2 && parts[0].length === 4 ? [parts[1], parts[0]] : [parts[0], parts[1]];
         if (month) setIfValue(card, "expMonth", month, false);
         if (year) setIfValue(card, "expYear", year, false);
         consumed.add(field);

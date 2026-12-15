@@ -216,7 +216,8 @@ function parseEnpassJson(ctx: VaultParseContext) {
         ? 4
         : template.startsWith("login.") ||
             template.startsWith("password.") ||
-            (!template.startsWith("identity.") && fields.some((field) => field.type === "password"))
+            (!template.startsWith("identity.") &&
+              fields.some((field) => field.type?.toLowerCase() === "password"))
           ? 1
           : 2;
     const folderIds = entry.folders ?? [];
@@ -231,10 +232,15 @@ function parseEnpassJson(ctx: VaultParseContext) {
     const item = makeLoginItem({
       id: itemId,
       name: entry.title?.trim() ? entry.title : "Untitled",
-      username: fieldValue(fields, "username") || fieldValue(fields, "email"),
-      password: fieldValue(fields, "password"),
-      uris: fields.filter((field) => field.type === "url").map((field) => textValue(field.value)),
-      totp: fieldValue(fields, "totp"),
+      username: type === 4 ? "" : fieldValue(fields, "username") || fieldValue(fields, "email"),
+      password: type === 4 ? "" : fieldValue(fields, "password"),
+      uris:
+        type === 4
+          ? []
+          : fields
+              .filter((field) => field.type?.toLowerCase() === "url")
+              .map((field) => textValue(field.value)),
+      totp: type === 4 ? "" : fieldValue(fields, "totp"),
       notes: entry.note ?? "",
       folderId: folderIds[0] ?? null,
       type,

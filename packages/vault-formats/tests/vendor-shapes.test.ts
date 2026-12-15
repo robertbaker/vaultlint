@@ -79,3 +79,32 @@ test("Keeper JSON maps $oneTimeCode custom field to TOTP", () => {
   expect(item.login?.totp).toBe("otpauth://totp/x?secret=ABC");
   expect(item.fields?.map((f) => f.name)).toEqual(["$text:Pet:1"]);
 });
+
+test("Enpass JSON handles mixed-case field types and does not attach login to identity items", () => {
+  const json = JSON.stringify({
+    folders: [],
+    items: [
+      {
+        uuid: "e1",
+        title: "Mixed Case Login",
+        template_type: "custom.default",
+        fields: [
+          { type: "Username", value: "alice" },
+          { type: "Password", value: "s3cr3t!" },
+          { type: "URL", value: "https://mixed.example" },
+        ],
+      },
+      {
+        uuid: "e2",
+        title: "Personal Identity",
+        template_type: "identity.default",
+        fields: [{ type: "email", value: "alice@example.com" }],
+      },
+    ],
+  });
+  const parsed = parseVault(json, "enpass-json").vault;
+  expect(parsed.items[0].type).toBe(1);
+  expect(parsed.items[0].login?.uris).toEqual(["https://mixed.example"]);
+  expect(parsed.items[1].type).toBe(4);
+  expect(parsed.items[1].login).toBeUndefined();
+});

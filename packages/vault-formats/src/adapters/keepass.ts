@@ -335,7 +335,7 @@ function isKeePassManagedKey(key: string): boolean {
 function assertNoEncryptedValues(entry: XmlNode): void {
   for (const strNode of findChildren(entry, "String")) {
     const valueNode = findChild(strNode, "Value");
-    if (valueNode?.attributes["Protected"] === "True" && valueNode.text.trim()) {
+    if (valueNode?.attributes["Protected"]?.toLowerCase() === "true" && valueNode.text.trim()) {
       throw new Error(
         'Encrypted KeePass XML values detected (Protected="True"). Export an unencrypted XML (not the raw database inner XML) from KeePass or KeePassXC.',
       );

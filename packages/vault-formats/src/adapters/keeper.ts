@@ -221,7 +221,7 @@ export const keeperJsonAdapter: VaultFormatAdapter = {
   export(vault: VaultData) {
     const folderMap = buildFolderNameMap(vault);
     const records = vault.items.map((item) => {
-      const custom_fields: Record<string, string> = {};
+      const custom_fields = Object.create(null) as Record<string, string>;
       if (item.login?.totp) custom_fields["TOTP"] = item.login.totp;
       for (const field of item.fields ?? []) {
         if (field.name !== "Keeper folders") custom_fields[field.name] = field.value;

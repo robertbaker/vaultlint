@@ -112,7 +112,6 @@ export const roboFormCsvAdapter: VaultFormatAdapter = {
     const at = (row: string[], index: number) => (index < 0 ? "" : (row[index] ?? ""));
     const folders = new FolderRegistry();
     const items: VaultItem[] = [];
-    let skipped = 0;
     let foldered = 0;
     for (const rawRow of rows) {
       const row = roboFormRowSchema.parse(rawRow);
@@ -137,7 +136,6 @@ export const roboFormCsvAdapter: VaultFormatAdapter = {
         !notes &&
         fieldCells.length === 0
       ) {
-        skipped++;
         continue;
       }
       const { totp, fields } = splitFields(fieldCells, username, password);

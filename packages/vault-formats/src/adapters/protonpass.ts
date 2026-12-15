@@ -217,7 +217,9 @@ export const protonPassJsonAdapter: VaultFormatAdapter = {
       if (!vaults[vaultKey]) {
         vaults[vaultKey] = {
           name: vaultName,
-          folders: (item._providerData?.["protonFolders"] as ProtonPassVault["folders"]) ?? [],
+          folders: [
+            ...((item._providerData?.["protonFolders"] as ProtonPassVault["folders"]) ?? []),
+          ],
           items: [],
         };
       }
