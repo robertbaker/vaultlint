@@ -132,7 +132,12 @@ export function applyDomainMappingsToVault(
               nextUri = nextUri.slice(0, -1);
             }
           } else if (url.pathname === "/" && !url.search && !url.hash && !cur.endsWith("/")) {
-            nextUri = url.origin;
+            nextUri =
+              !url.username && !url.password
+                ? url.origin
+                : nextUri.endsWith("/")
+                  ? nextUri.slice(0, -1)
+                  : nextUri;
           }
           return withUpdatedUri(u, nextUri);
         }

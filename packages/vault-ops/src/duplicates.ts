@@ -235,8 +235,8 @@ ${dup.notes}`;
     });
     if (added.length) primary.fields = [...existing, ...structuredClone(added)];
   }
-  if (dup.card && !primary.card) primary.card = structuredClone(dup.card);
-  if (dup.identity && !primary.identity) primary.identity = structuredClone(dup.identity);
+  primary.card = mergeMissingFields(primary.card, dup.card);
+  primary.identity = mergeMissingFields(primary.identity, dup.identity);
   if (dup.secureNote && !primary.secureNote) primary.secureNote = structuredClone(dup.secureNote);
   if (dup.favorite) primary.favorite = true;
   if (!primary.folderId && dup.folderId) primary.folderId = dup.folderId;
@@ -252,6 +252,21 @@ ${dup.notes}`;
   if (dupMs > primaryMs) {
     primary.lastModified = new Date(dupMs).toISOString();
   }
+}
+
+function mergeMissingFields<T extends object>(
+  primary: T | undefined,
+  dup: T | undefined,
+): T | undefined {
+  if (!dup) return primary;
+  if (!primary) return structuredClone(dup);
+  const merged = { ...primary } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(dup)) {
+    if (merged[key] === undefined || merged[key] === null || merged[key] === "") {
+      merged[key] = structuredClone(value);
+    }
+  }
+  return merged as T;
 }
 
 /** Merge the specified item indices into `indices[0]` and remove the rest in-place. */

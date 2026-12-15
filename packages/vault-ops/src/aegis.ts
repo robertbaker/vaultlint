@@ -9,6 +9,15 @@ export function importAegisFidoKeys(vaultData: VaultData, parsedAegis: unknown):
   if (!parsedAegis || typeof parsedAegis !== "object") return 0;
 
   const source = parsedAegis as Record<string, unknown>;
+  const header = source["header"];
+  if (
+    header &&
+    typeof header === "object" &&
+    "slots" in header &&
+    typeof source["db"] === "string"
+  ) {
+    throw new Error("Encrypted Aegis exports are not supported; export an unencrypted Aegis JSON.");
+  }
   const keys =
     source["fidoKeys"] ??
     source["credentials"] ??

@@ -438,7 +438,8 @@ function tryFixMalformedUri(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith("androidapp://") || trimmed.startsWith("iosapp://")) {
-    return trimmed !== raw && trimmed.length > "iosapp://".length ? trimmed : null;
+    const prefix = trimmed.startsWith("androidapp://") ? "androidapp://" : "iosapp://";
+    return trimmed !== raw && trimmed.length > prefix.length ? trimmed : null;
   }
   let hasHost = false;
   try {

@@ -5,7 +5,7 @@ import path from "node:path";
 import type { VaultData } from "@vaultlint/vault-schema";
 
 import { applyBatchEditToVault, previewBatchEditOnVault } from "../src/batch";
-import { applyLintFixes, sanitizeLintConfig } from "../src/lint";
+import { applyLintFixes, lintVault, sanitizeLintConfig } from "../src/lint";
 import { mergeVaultMigration } from "../src/migration";
 import {
   regenerateReusedPasswordsInVault,
@@ -161,5 +161,25 @@ describe("sanitizeLintConfig", () => {
     expect(sanitizeLintConfig(null)).toBeNull();
     expect(sanitizeLintConfig([])).toBeNull();
     expect(sanitizeLintConfig({ extends: "lenient" })).toBeNull();
+  });
+});
+
+describe("domain mapping & malformed URI edge cases", () => {
+  test("applyDomainMappingsToVault preserves userinfo when URL has no trailing slash", () => {
+    const data: VaultData = {
+      items: [{ login: { uris: [{ uri: "https://user:pass@mail.google.com" }] } }],
+    };
+    expect(applyDomainMappingsToVault(data, { "mail.google.com": "google.com" })).toBe(1);
+    expect(data.items[0].login?.uris?.[0]).toEqual({ uri: "https://user:pass@google.com" });
+  });
+
+  test("lintVault does not mark whitespace-padded empty androidapp:// as safely fixable", () => {
+    const data: VaultData = {
+      items: [{ type: 1, name: "App", login: { uris: [{ uri: " androidapp:// " }] } }],
+    };
+    const result = lintVault(data);
+    const finding = result.findings.find((f) => f.ruleId === "malformed-uri");
+    expect(finding).toBeDefined();
+    expect(finding?.fixable).toBe(false);
   });
 });
