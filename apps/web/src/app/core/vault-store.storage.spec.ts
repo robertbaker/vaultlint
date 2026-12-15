@@ -105,29 +105,31 @@ describe("vendor CLI push", () => {
         { id: "server-id", type: 1, name: "From server", revisionDate: "2026-12-12T00:00:00Z" },
       ],
     };
-    const fetch = vi.fn(async (url: string) => ({
-      ok: true,
-      json: async () =>
-        url.endsWith("/plan")
-          ? {
-              creates: 1,
-              updates: 0,
-              removes: 0,
-              newFolders: 0,
-              updatedFolders: 0,
-              removedFolders: 0,
-            }
-          : url.endsWith("/push")
+    const fetch = vi.fn<(url: string) => Promise<{ ok: boolean; json: () => Promise<unknown> }>>(
+      async (url: string) => ({
+        ok: true,
+        json: async () =>
+          url.endsWith("/plan")
             ? {
-                created: 1,
-                updated: 0,
-                removed: 0,
+                creates: 1,
+                updates: 0,
+                removes: 0,
                 newFolders: 0,
                 updatedFolders: 0,
                 removedFolders: 0,
               }
-            : { format: "bitwarden-json", content: JSON.stringify(serverVault) },
-    }));
+            : url.endsWith("/push")
+              ? {
+                  created: 1,
+                  updated: 0,
+                  removed: 0,
+                  newFolders: 0,
+                  updatedFolders: 0,
+                  removedFolders: 0,
+                }
+              : { format: "bitwarden-json", content: JSON.stringify(serverVault) },
+      }),
+    );
     vi.stubGlobal("fetch", fetch);
     store.activeVendorProvider.set("bitwarden");
     store.vendorOriginalVault.set(structuredClone(store.vaultData()!));

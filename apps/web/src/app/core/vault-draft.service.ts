@@ -107,6 +107,7 @@ export class VaultDraftService {
       return;
     }
     await this.discardDraft();
+    if (this.enabled()) return;
     this.activeVault = false;
     if (this.saveState() !== "error") this.saveState.set("off");
   }
@@ -177,17 +178,18 @@ export class VaultDraftService {
   }
 
   async discardDraft(): Promise<void> {
-    this.revision++;
+    const revision = ++this.revision;
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = null;
     try {
-      await this.enqueueDelete(this.revision);
+      await this.enqueueDelete(revision);
+      if (revision !== this.revision || this.enabled()) return;
       this.hasDraft.set(false);
       this.savedAt.set(null);
       this.saveState.set("empty");
       this.activeVault = false;
     } catch {
-      this.saveState.set("error");
+      if (revision === this.revision) this.saveState.set("error");
     }
   }
 

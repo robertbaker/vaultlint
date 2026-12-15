@@ -233,7 +233,9 @@ describe("in-flight guards", () => {
 
   it("runs one HIBP check at a time and ignores results for a replaced vault", async () => {
     const gate = deferred<void>();
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = vi.fn<
+      () => Promise<{ ok: boolean; status: number; text: () => Promise<string> }>
+    >(async () => {
       await gate.promise;
       return { ok: true, status: 200, text: async () => "" };
     });
@@ -290,7 +292,7 @@ describe("in-flight guards", () => {
 
   it("link check: single-flight, and results for a cleared vault are discarded", async () => {
     const pending: Array<(v: unknown) => void> = [];
-    const fetchMock = vi.fn(
+    const fetchMock = vi.fn<() => Promise<unknown>>(
       () =>
         new Promise((resolve) => {
           pending.push(resolve);
@@ -569,8 +571,8 @@ describe("downloadBlob", () => {
 
   it("revokes the object URL only after a delay", () => {
     vi.useFakeTimers();
-    const create = vi.fn(() => "blob:test");
-    const revoke = vi.fn();
+    const create = vi.fn<() => string>(() => "blob:test");
+    const revoke = vi.fn<(url: string) => void>();
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
@@ -625,7 +627,7 @@ describe("vendor CLI push preview consistency", () => {
   });
 
   it("rejects a push if the vault changes after preview and before confirmation", async () => {
-    const fetch = vi.fn(async () => ({
+    const fetch = vi.fn<() => Promise<{ ok: boolean; json: () => Promise<unknown> }>>(async () => ({
       ok: true,
       json: async () => ({
         creates: 0,
@@ -700,7 +702,7 @@ describe("recovery draft expiry", () => {
       ciphertext: new ArrayBuffer(0),
       savedAt: new Date(Date.now() - DRAFT_TTL_MS - 1000).toISOString(),
     });
-    const deleteDraft = vi.fn(async () => {});
+    const deleteDraft = vi.fn<() => Promise<void>>(async () => {});
     internals.deleteDraft = deleteDraft;
 
     await drafts.checkForDraft();

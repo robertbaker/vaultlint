@@ -285,11 +285,10 @@ export const VAULTLINT_CHAT_TOOLS: readonly AssistantToolSpec[] = Object.freeze(
   },
   {
     name: "batch_edit_preview",
-    description:
-      "Preview a regex batch edit on item names, URIs, or usernames without modifying the vault.",
+    description: "Preview a regex batch edit on item names or URIs without modifying the vault.",
     parameters: obj(
       {
-        field: { type: "string", enum: ["name", "uri", "username"] },
+        field: { type: "string", enum: ["name", "uri"] },
         pattern: str("JavaScript regular expression pattern."),
         replacement: str("Replacement string."),
       },
@@ -301,13 +300,13 @@ export const VAULTLINT_CHAT_TOOLS: readonly AssistantToolSpec[] = Object.freeze(
     name: "undo",
     description: "Undo the most recent vault edit.",
     parameters: obj({}),
-    effect: "read",
+    effect: "write",
   },
   {
     name: "redo",
     description: "Redo the previously undone vault edit.",
     parameters: obj({}),
-    effect: "read",
+    effect: "write",
   },
   {
     name: "open_coverage",
@@ -396,10 +395,10 @@ export const VAULTLINT_CHAT_TOOLS: readonly AssistantToolSpec[] = Object.freeze(
   },
   {
     name: "batch_edit_apply",
-    description: "Apply a regex batch edit to item names, URIs, or usernames.",
+    description: "Apply a regex batch edit to item names or URIs.",
     parameters: obj(
       {
-        field: { type: "string", enum: ["name", "uri", "username"] },
+        field: { type: "string", enum: ["name", "uri"] },
         pattern: str("JavaScript regular expression pattern."),
         replacement: str("Replacement string."),
       },
@@ -523,6 +522,10 @@ function describeConfirmAction(call: AssistantToolCall): string {
         : "Download exported vault?";
     case "export_report":
       return `Download ${args["format"] === "markdown" ? "Markdown" : "JSON"} audit report?`;
+    case "undo":
+      return "Undo the most recent vault edit?";
+    case "redo":
+      return "Redo the previously undone vault edit?";
     case "check_hibp":
       return "Run opt-in HIBP k-anonymity breach check (sends 5-char SHA-1 prefixes only)?";
     default:
@@ -638,12 +641,17 @@ export class VaultAssistantService {
       const added = await runAssistantTurn(this.history, {
         tools: VAULTLINT_CHAT_TOOLS,
         signal: ac.signal,
-        complete: (messages) =>
-          completeAssistantChat(this.httpClient, config, {
-            system,
-            messages,
-            tools: VAULTLINT_CHAT_TOOLS,
-          }),
+        complete: (messages, signal) =>
+          completeAssistantChat(
+            this.httpClient,
+            config,
+            {
+              system,
+              messages,
+              tools: VAULTLINT_CHAT_TOOLS,
+            },
+            signal,
+          ),
         runTool: (call) => this.executeTool(call),
         confirm: (call, spec) => this.askConfirmation(call, spec),
         onEvent: (event) => {
@@ -718,9 +726,11 @@ export class VaultAssistantService {
         ]);
       }
     } finally {
-      this.thinking.set(false);
-      this.busy.set(false);
-      this.abortController = null;
+      if (this.abortController === ac) {
+        this.thinking.set(false);
+        this.busy.set(false);
+        this.abortController = null;
+      }
     }
   }
 
@@ -1002,8 +1012,22 @@ export class VaultAssistantService {
       case "batch_edit_preview": {
         this.requireVault();
         const field = String(args["field"]);
-        const pattern = String(args["pattern"] ?? "");
-        const replacement = String(args["replacement"] ?? "");
+        if (field !== "name" && field !== "uri") {
+          return { ok: false, error: 'Batch edit preview only supports "name" or "uri".' };
+        }
+        const pattern = typeof args["pattern"] === "string" ? args["pattern"] : "";
+        if (!pattern) {
+          return { ok: false, error: '"pattern" must be a non-empty regular expression.' };
+        }
+        try {
+          new RegExp(pattern, "g");
+        } catch (err) {
+          return {
+            ok: false,
+            error: `Invalid regex: ${err instanceof Error ? err.message : "syntax error"}`,
+          };
+        }
+        const replacement = typeof args["replacement"] === "string" ? args["replacement"] : "";
         const matches = this.store.previewBatchEdit(field, pattern, replacement);
         return {
           ok: true,
@@ -1018,12 +1042,20 @@ export class VaultAssistantService {
         };
       }
       case "undo":
+        this.requireVault();
+        if (!this.store.canUndo()) {
+          return { ok: false, error: "Nothing to undo." };
+        }
         this.store.undo();
         return {
           ok: true,
           content: { canUndo: this.store.canUndo(), canRedo: this.store.canRedo() },
         };
       case "redo":
+        this.requireVault();
+        if (!this.store.canRedo()) {
+          return { ok: false, error: "Nothing to redo." };
+        }
         this.store.redo();
         return {
           ok: true,
@@ -1061,6 +1093,12 @@ export class VaultAssistantService {
             this.store.addDomainMapping(fromHost, toHost.trim());
             added++;
           }
+        }
+        if (added === 0) {
+          return {
+            ok: false,
+            error: "Provide at least one non-empty source -> target host mapping.",
+          };
         }
         this.store.applyDomainMappings();
         return { ok: true, content: { appliedMappings: added } };
@@ -1136,10 +1174,27 @@ export class VaultAssistantService {
       case "batch_edit_apply": {
         this.requireVault();
         const field = String(args["field"]);
-        const pattern = String(args["pattern"] ?? "");
-        const replacement = String(args["replacement"] ?? "");
-        this.store.applyBatchEdit(field, pattern, replacement);
-        return { ok: true, content: { applied: true, field } };
+        if (field !== "name" && field !== "uri") {
+          return { ok: false, error: 'Batch edit only supports "name" or "uri".' };
+        }
+        const pattern = typeof args["pattern"] === "string" ? args["pattern"] : "";
+        if (!pattern) {
+          return { ok: false, error: '"pattern" must be a non-empty regular expression.' };
+        }
+        try {
+          new RegExp(pattern, "g");
+        } catch (err) {
+          return {
+            ok: false,
+            error: `Invalid regex: ${err instanceof Error ? err.message : "syntax error"}`,
+          };
+        }
+        const replacement = typeof args["replacement"] === "string" ? args["replacement"] : "";
+        const changedCount = this.store.applyBatchEdit(field, pattern, replacement);
+        if (changedCount === 0) {
+          return { ok: false, error: "Batch edit matched no items; nothing changed." };
+        }
+        return { ok: true, content: { applied: true, field, changedCount } };
       }
       case "regenerate_weak_passwords":
         this.requireVault();
@@ -1171,8 +1226,11 @@ export class VaultAssistantService {
       }
       case "export_vault": {
         this.requireVault();
-        const format =
-          typeof args["format"] === "string" ? (args["format"] as VaultFormatId) : undefined;
+        const rawFormat = args["format"];
+        const format = typeof rawFormat === "string" ? (rawFormat as VaultFormatId) : undefined;
+        if (format !== undefined && !VAULT_FORMATS.some((f) => f.id === format)) {
+          return { ok: false, error: `Unknown export format "${String(rawFormat)}".` };
+        }
         await this.store.exportVault(format);
         return { ok: true, content: { exported: format ?? this.store.exportFormat() } };
       }

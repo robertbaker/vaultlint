@@ -1189,6 +1189,7 @@ export class VaultExplorerComponent {
       untracked(() => {
         this.rowSelection.set({});
         this.selectedSnapshots.clear();
+        this.bulkFolderTarget.set("");
         this.pagination.update((p) => ({ ...p, pageIndex: 0 }));
       });
     });

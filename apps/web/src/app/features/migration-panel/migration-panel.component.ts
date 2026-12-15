@@ -341,9 +341,21 @@ export class MigrationPanelComponent {
   }
 
   protected selectedAdditions(result: NonNullable<ReturnType<typeof this.preview>>): number {
-    const merged = new Set(this.mergeOptions().mergeCandidateIndices);
+    const selected = new Set(this.mergeOptions().mergeCandidateIndices);
+    const usedCurrentIndices = new Set(result.matches.map((m) => m.currentIndex));
+    const effectiveMerged = new Set<number>();
+    for (const candidate of result.candidates) {
+      if (
+        selected.has(candidate.incomingIndex) &&
+        !usedCurrentIndices.has(candidate.currentIndex)
+      ) {
+        usedCurrentIndices.add(candidate.currentIndex);
+        effectiveMerged.add(candidate.incomingIndex);
+      }
+    }
     return (
-      result.additions.length - result.additionIndices.filter((index) => merged.has(index)).length
+      result.additions.length -
+      result.additionIndices.filter((index) => effectiveMerged.has(index)).length
     );
   }
 

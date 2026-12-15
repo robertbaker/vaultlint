@@ -271,6 +271,22 @@ export class VaultStoreService {
       : data.items.findIndex((item) => matches(item));
   }
 
+  private retargetItemFingerprints(
+    oldFingerprint: string | undefined,
+    nextFingerprint: string,
+  ): void {
+    if (!oldFingerprint || oldFingerprint === nextFingerprint) return;
+    const update = <T extends { itemFingerprint?: string }>(list: T[]): T[] =>
+      list.some((f) => f.itemFingerprint === oldFingerprint)
+        ? list.map((f) =>
+            f.itemFingerprint === oldFingerprint ? { ...f, itemFingerprint: nextFingerprint } : f,
+          )
+        : list;
+    this.redirectFindings.update(update);
+    this.deadLinkFindings.update(update);
+    this.mobileUriFindings.update(update);
+  }
+
   private remapFindings<T extends { itemIndex: number; itemId?: string; itemName: string }>(
     list: T[],
     data: VaultData,
@@ -1334,6 +1350,7 @@ export class VaultStoreService {
     }
     if (!current.items[index]?.login?.uris) return;
 
+    const oldFingerprint = finding.itemFingerprint;
     this.pushHistory();
     const next = structuredClone(current);
     const targetItem = next.items[index];
@@ -1348,8 +1365,9 @@ export class VaultStoreService {
       uris.push(usesObjects ? { uri: finding.redirectedUri } : finding.redirectedUri);
     }
 
-    this.vaultData.set(next);
+    this.retargetItemFingerprints(oldFingerprint, fingerprintItem(targetItem));
     this.redirectFindings.update((list) => list.filter((r) => r !== finding));
+    this.vaultData.set(next);
     this.notify(
       `${replaceOriginal ? "Replaced" : "Added"} redirected URI for "${finding.itemName}".`,
     );
@@ -1366,6 +1384,7 @@ export class VaultStoreService {
     }
     if (!current.items[index]?.login?.uris) return;
 
+    const oldFingerprint = finding.itemFingerprint;
     this.pushHistory();
     const next = structuredClone(current);
     const targetItem = next.items[index];
@@ -1373,8 +1392,9 @@ export class VaultStoreService {
       (u) => getUriString(u) !== finding.uri,
     );
 
-    this.vaultData.set(next);
+    this.retargetItemFingerprints(oldFingerprint, fingerprintItem(targetItem));
     this.deadLinkFindings.update((list) => list.filter((d) => d !== finding));
+    this.vaultData.set(next);
     this.notify(`Removed URI for "${finding.itemName}" (${getSafeUriDisplayLabel(finding.uri)}).`);
   }
 
@@ -1393,13 +1413,13 @@ export class VaultStoreService {
     pattern: string,
     replacement: string,
     targetMode: BatchEditTargetMode = "all",
-  ): void {
+  ): number {
     const current = this.vaultData();
-    if (!current) return;
-    if (!pattern) {
+    if (!current) return 0;
+    if (!pattern && targetMode !== "empty" && targetMode !== "clear") {
       // An empty regex matches every position of every value; the CLI refuses it too.
       this.notify("Enter a pattern before applying a batch edit.");
-      return;
+      return 0;
     }
 
     const next = structuredClone(current);
@@ -1408,16 +1428,17 @@ export class VaultStoreService {
       count = applyBatchEditToVault(next, field, pattern, replacement, targetMode);
     } catch (err) {
       this.notify(`Invalid regex: ${errorMessage(err)}`);
-      return;
+      return 0;
     }
 
     if (count === 0) {
       this.notify("Batch edit matched no items; nothing changed.");
-      return;
+      return 0;
     }
     this.pushHistory();
     this.vaultData.set(next);
     this.notify(`Applied ${plural(count, "batch edit")}.`);
+    return count;
   }
 
   normalizeAll(): void {
@@ -1466,9 +1487,19 @@ export class VaultStoreService {
     const current = this.vaultData();
     if (!current || !parsed || typeof parsed !== "object") return 0;
 
-    this.pushHistory();
     const next = structuredClone(current);
-    const updated = importAegisFidoKeys(next, parsed);
+    let updated = 0;
+    try {
+      updated = importAegisFidoKeys(next, parsed);
+    } catch (err) {
+      this.notify(errorMessage(err));
+      return 0;
+    }
+    if (updated === 0) {
+      this.notify("Imported FIDO credentials (0 items updated).");
+      return 0;
+    }
+    this.pushHistory();
     this.vaultData.set(next);
     this.notify(`Imported FIDO credentials (${plural(updated, "item")} updated).`);
     return updated;
@@ -2044,6 +2075,7 @@ export class VaultStoreService {
       return;
     }
 
+    const oldFingerprint = finding.itemFingerprint;
     this.pushHistory();
     const next = structuredClone(current);
     const target = next.items[index];
@@ -2056,8 +2088,9 @@ export class VaultStoreService {
       );
       target.login.uris.push(usesObjects ? { uri: finding.uri } : finding.uri);
     }
-    this.vaultData.set(next);
+    this.retargetItemFingerprints(oldFingerprint, fingerprintItem(target));
     this.mobileUriFindings.update((list) => list.filter((f) => f !== finding));
+    this.vaultData.set(next);
     this.notify(`Added URI for "${finding.itemName}" (${getSafeUriDisplayLabel(finding.uri)}).`);
   }
 

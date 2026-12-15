@@ -57,25 +57,26 @@ import type {
             <div class="flex items-center gap-4">
               @if (chartBreakdown(); as chart) {
                 <div class="min-w-0 flex-1 space-y-2.5">
+                  @let denom = barDenom(chart);
                   <div class="bg-muted flex h-2.5 w-full overflow-hidden rounded-full">
                     @if (chart.strongCount > 0) {
                       <div
                         class="bg-success h-full transition-all"
-                        [style.width.%]="pct(chart.strongCount, chart.totalItems)"
+                        [style.width.%]="pct(chart.strongCount, denom)"
                         title="Strong"
                       ></div>
                     }
                     @if (chart.weakCount > 0) {
                       <div
                         class="bg-destructive h-full transition-all"
-                        [style.width.%]="pct(chart.weakCount, chart.totalItems)"
+                        [style.width.%]="pct(chart.weakCount, denom)"
                         title="Weak"
                       ></div>
                     }
                     @if (chart.reusedCount > 0) {
                       <div
                         class="bg-warning h-full transition-all"
-                        [style.width.%]="pct(chart.reusedCount, chart.totalItems)"
+                        [style.width.%]="pct(chart.reusedCount, denom)"
                         title="Reused"
                       ></div>
                     }
@@ -737,6 +738,15 @@ export class SecurityPanelComponent {
       { label: "Identities", count: c.identityCount },
     ];
   });
+
+  protected barDenom(chart: {
+    totalItems: number;
+    strongCount: number;
+    weakCount: number;
+    reusedCount: number;
+  }): number {
+    return Math.max(chart.totalItems, chart.strongCount + chart.weakCount + chart.reusedCount);
+  }
 
   protected pct(part: number, total: number): number {
     if (!total) return 0;

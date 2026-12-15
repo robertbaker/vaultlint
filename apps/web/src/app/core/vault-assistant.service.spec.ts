@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import type { HttpResponse, IHttpClient } from "@vaultlint/ai";
+import type { HttpRequest, HttpResponse, IHttpClient } from "@vaultlint/ai";
 import { describe, expect, it, vi } from "vitest";
 
 import { BROWSER_STORAGE } from "./storage.token";
@@ -240,5 +240,106 @@ describe("VaultAssistantService", () => {
     expect(assistant.entries().some((e) => e.kind === "stats")).toBe(true);
     expect(openEditSpy).toHaveBeenCalledWith(0);
     expect(store.vaultData()?.items[0]?.name).toBe("Renamed Item");
+  });
+
+  it("blocks batch_edit_preview on sensitive fields and reports errors on invalid/no-op batch_edit_apply", async () => {
+    const store = TestBed.inject(VaultStoreService);
+    const assistant = TestBed.inject(VaultAssistantService);
+    await store.loadSampleVault();
+
+    let turn = 0;
+    const toolResults: string[] = [];
+    const mockHttp: IHttpClient = {
+      request: async <T = unknown>(req: HttpRequest) => {
+        turn++;
+        if (turn === 1) {
+          return {
+            status: 200,
+            data: {
+              message: {
+                content: "",
+                tool_calls: [
+                  {
+                    function: {
+                      name: "batch_edit_preview",
+                      arguments: { field: "notes", pattern: ".*", replacement: "x" },
+                    },
+                  },
+                  {
+                    function: {
+                      name: "batch_edit_apply",
+                      arguments: { field: "name", pattern: "[invalid", replacement: "x" },
+                    },
+                  },
+                ],
+              },
+            },
+          } as HttpResponse<T>;
+        }
+        const body = req.body as { messages?: Array<{ role: string; content: string }> };
+        for (const m of body.messages ?? []) {
+          if (m.role === "tool") toolResults.push(m.content);
+        }
+        return {
+          status: 200,
+          data: { message: { content: "Handled errors.", tool_calls: [] } },
+        } as HttpResponse<T>;
+      },
+    };
+
+    assistant.setHttpClientForTesting(mockHttp);
+    const sendPromise = assistant.send("Test batch edit guards");
+
+    await vi.waitFor(() => {
+      expect(assistant.entries().some((e) => e.kind === "confirm" && e.status === "pending")).toBe(
+        true,
+      );
+    });
+    const confirmEntry = assistant.entries().find((e) => e.kind === "confirm")!;
+    if (confirmEntry.kind === "confirm") {
+      assistant.resolveConfirm(confirmEntry.callId, true);
+    }
+
+    await sendPromise;
+    expect(toolResults[0]).toContain('only supports \\"name\\" or \\"uri\\"');
+    expect(toolResults[1]).toContain("Invalid regex");
+  });
+
+  it("requires confirmation for undo and passes AbortSignal to HTTP requests", async () => {
+    const store = TestBed.inject(VaultStoreService);
+    const assistant = TestBed.inject(VaultAssistantService);
+    await store.loadSampleVault();
+
+    let capturedSignal: AbortSignal | undefined;
+    const mockHttp: IHttpClient = {
+      request: async <T = unknown>(req: HttpRequest) => {
+        capturedSignal = req.signal;
+        return {
+          status: 200,
+          data: {
+            message: {
+              content: "",
+              tool_calls: [{ function: { name: "undo", arguments: {} } }],
+            },
+          },
+        } as HttpResponse<T>;
+      },
+    };
+
+    assistant.setHttpClientForTesting(mockHttp);
+    const sendPromise = assistant.send("Undo last change");
+
+    await vi.waitFor(() => {
+      expect(assistant.entries().some((e) => e.kind === "confirm" && e.status === "pending")).toBe(
+        true,
+      );
+    });
+    expect(capturedSignal).toBeDefined();
+    expect(capturedSignal?.aborted).toBe(false);
+
+    assistant.stop();
+    await sendPromise;
+    expect(capturedSignal?.aborted).toBe(true);
+    expect(assistant.busy()).toBe(false);
   });
 });

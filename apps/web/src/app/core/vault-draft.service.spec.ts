@@ -23,8 +23,8 @@ function setup(initial: Record<string, string> = {}) {
   TestBed.configureTestingModule({ providers: [{ provide: BROWSER_STORAGE, useValue: storage }] });
   const drafts = TestBed.inject(VaultDraftService);
   const internals = drafts as unknown as DraftInternals;
-  const deleteDraft = vi.fn(async () => {});
-  const enqueueSave = vi.fn();
+  const deleteDraft = vi.fn<() => Promise<void>>(async () => {});
+  const enqueueSave = vi.fn<() => void>();
   internals.deleteDraft = deleteDraft;
   internals.enqueueSave = enqueueSave;
   return { drafts, internals, values, deleteDraft, enqueueSave };

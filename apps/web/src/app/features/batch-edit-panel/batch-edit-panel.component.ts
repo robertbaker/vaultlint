@@ -126,9 +126,9 @@ export interface BatchEditRequest {
               <button
                 hlmBtn
                 type="button"
-                [variant]="pattern().trim() ? 'default' : 'outline'"
+                [variant]="canApply() ? 'default' : 'outline'"
                 size="sm"
-                [disabled]="!pattern().trim()"
+                [disabled]="!canApply()"
                 (click)="onApply()"
               >
                 Apply Batch Edit
@@ -347,6 +347,13 @@ export class BatchEditPanelComponent {
   protected readonly mapFrom = signal("");
   protected readonly mapTo = signal("");
 
+  protected readonly canApply = computed(
+    () =>
+      Boolean(this.pattern().trim()) ||
+      this.targetMode() === "empty" ||
+      this.targetMode() === "clear",
+  );
+
   protected readonly mappingEntries = computed(() => Object.entries(this.mappings()));
 
   protected onTargetModeChange(value: string | null | undefined): void {
@@ -358,7 +365,7 @@ export class BatchEditPanelComponent {
 
   protected onPreview(): void {
     this.previewError.set("");
-    if (!this.pattern()) {
+    if (!this.canApply()) {
       this.previewResult.set({ key: "", matches: [] });
       this.previewError.set("Enter a pattern to preview matches.");
       return;

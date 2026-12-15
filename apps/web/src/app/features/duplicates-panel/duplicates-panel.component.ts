@@ -228,11 +228,11 @@ export class DuplicatesPanelComponent {
     let bestIndex = group.items[0].index;
     let bestMs =
       new Date(
-        group.items[0].item.lastModified ?? group.items[0].item.revisionDate ?? 0,
+        group.items[0].item.lastModified || group.items[0].item.revisionDate || 0,
       ).getTime() || 0;
     for (let i = 1; i < group.items.length; i++) {
       const entry = group.items[i];
-      const ms = new Date(entry.item.lastModified ?? entry.item.revisionDate ?? 0).getTime() || 0;
+      const ms = new Date(entry.item.lastModified || entry.item.revisionDate || 0).getTime() || 0;
       if (ms > bestMs) {
         bestMs = ms;
         bestIndex = entry.index;

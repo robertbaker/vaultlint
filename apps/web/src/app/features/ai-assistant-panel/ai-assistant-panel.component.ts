@@ -323,7 +323,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
           </p>
           @if (hygieneFindings().length > 0) {
             <div class="space-y-2.5">
-              @for (finding of hygieneFindings(); track finding.title + finding.category) {
+              @for (finding of hygieneFindings(); track $index) {
                 <div class="border-border space-y-1.5 rounded-md border p-3 text-xs">
                   <div class="flex flex-wrap items-center gap-2">
                     <span hlmBadge [variant]="severityVariant(finding.severity)" size="sm">
