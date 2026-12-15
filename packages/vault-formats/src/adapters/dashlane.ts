@@ -246,18 +246,12 @@ export const dashlaneCsvAdapter: VaultFormatAdapter = {
       const url = getRecordField(rec, "url");
       const rawType = getRecordField(rec, "Type").trim().toLowerCase();
       const itemType = rawType.includes("note") ? 2 : 1;
-      if (itemType === 2) {
-        return makeLoginItem({
-          id: `dashlane-csv-${idx + 1}`,
-          name: getRecordField(rec, "name", "title") || "Secure Note",
-          notes: getRecordField(rec, "note", "content"),
-          folderId,
-          type: 2,
-        });
-      }
       return makeLoginItem({
         id: `dashlane-csv-${idx + 1}`,
-        name: getRecordField(rec, "title", "name") || url || "Untitled",
+        name:
+          itemType === 2
+            ? getRecordField(rec, "name", "title") || "Secure Note"
+            : getRecordField(rec, "title", "name") || url || "Untitled",
         username:
           getRecordField(rec, "username") ||
           getRecordField(rec, "username2") ||
@@ -269,7 +263,8 @@ export const dashlaneCsvAdapter: VaultFormatAdapter = {
           getRecordField(rec, "otpUrl") ||
           getRecordField(rec, "otpSecret") ||
           getRecordField(rec, "totp"),
-        notes: getRecordField(rec, "note"),
+        notes:
+          itemType === 2 ? getRecordField(rec, "note", "content") : getRecordField(rec, "note"),
         folderId,
         type: itemType,
       });

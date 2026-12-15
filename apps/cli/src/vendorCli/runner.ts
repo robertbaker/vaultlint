@@ -33,22 +33,28 @@ const SECRET_ENV_NAME =
   /(?:^|_)(?:SESSION|TOKEN|SECRET|PASSWORD|PASSWD|PASS|PIN|PEPPER|KEY)S?(?:_|$)/i;
 const MIN_PATTERN_SECRET_LENGTH = 8;
 
+const SECRET_KEY_SET = new Set(SECRET_ENV_KEYS.map((key) => key.toUpperCase()));
+
 export function redactSecrets(text: string, env: Record<string, string | undefined>): string {
   let out = text;
-  for (const key of SECRET_ENV_KEYS) {
-    const value = env[key];
-    if (value) out = out.split(value).join(`[redacted ${key}]`);
-  }
-  const extra = Object.entries(env)
+  const entries = Object.entries(env)
     .filter(
-      (entry): entry is [string, string] =>
-        typeof entry[1] === "string" &&
-        entry[1].length >= MIN_PATTERN_SECRET_LENGTH &&
-        !SECRET_ENV_KEYS.includes(entry[0]) &&
-        SECRET_ENV_NAME.test(entry[0]),
+      (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].length > 0,
     )
     .sort((a, b) => b[1].length - a[1].length);
-  for (const [key, value] of extra) out = out.split(value).join(`[redacted ${key}]`);
+
+  for (const [key, value] of entries) {
+    const isExplicit = SECRET_KEY_SET.has(key.toUpperCase());
+    if (isExplicit && value.length >= 4) {
+      out = out.split(value).join(`[redacted ${key}]`);
+    } else if (
+      !isExplicit &&
+      value.length >= MIN_PATTERN_SECRET_LENGTH &&
+      SECRET_ENV_NAME.test(key)
+    ) {
+      out = out.split(value).join(`[redacted ${key}]`);
+    }
+  }
   return out;
 }
 

@@ -104,7 +104,7 @@ test("Enpass JSON handles mixed-case field types and does not attach login to id
   });
   const parsed = parseVault(json, "enpass-json").vault;
   expect(parsed.items[0].type).toBe(1);
-  expect(parsed.items[0].login?.uris).toEqual(["https://mixed.example"]);
+  expect(parsed.items[0].login?.uris).toEqual([{ uri: "https://mixed.example" }]);
   expect(parsed.items[1].type).toBe(4);
   expect(parsed.items[1].login).toBeUndefined();
 });

@@ -481,7 +481,7 @@ export class VaultStoreService {
     const sourceRawMeta = this.sourceRawMeta;
     try {
       const { inspectVaultRoundTrip } = await import("@vaultlint/vault-formats");
-      if (generation !== this.vaultGeneration() || this.vaultData() !== data) return;
+      if (generation !== this.vaultGeneration() || !this.vaultData()) return;
       const results: FormatCoverageResult[] = [];
       for (const format of VAULT_FORMATS) {
         try {
@@ -493,7 +493,7 @@ export class VaultStoreService {
           results.push({ ok: false, formatName: format.name, error: errorMessage(err) });
         }
         // The vault was replaced or cleared mid-run: drop results that describe the old vault.
-        if (generation !== this.vaultGeneration() || this.vaultData() !== data) return;
+        if (generation !== this.vaultGeneration() || !this.vaultData()) return;
         this.roundTripCoverage.set([...results]);
       }
     } finally {

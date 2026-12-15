@@ -145,8 +145,8 @@ export function buildDuplicateGroupFromIds(
 }
 
 function mergeIntoPrimary(primary: VaultItem, dup: VaultItem): void {
-  const primaryMs = new Date(primary.lastModified ?? primary.revisionDate ?? 0).getTime() || 0;
-  const dupMs = new Date(dup.lastModified ?? dup.revisionDate ?? 0).getTime() || 0;
+  const primaryMs = new Date(primary.lastModified || primary.revisionDate || 0).getTime() || 0;
+  const dupMs = new Date(dup.lastModified || dup.revisionDate || 0).getTime() || 0;
   const dupNewer = dupMs > primaryMs;
 
   // Work on a detached login so notes/cards/identities are not given an empty `login` object.
