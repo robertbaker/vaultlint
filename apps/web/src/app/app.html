@@ -22,6 +22,7 @@
     (compareFormats)="openCoverage()"
     (themeChange)="onThemeChange($event)"
     (openChangelog)="changelogDialog().open()"
+    (openAssistant)="assistant.toggle()"
     (startTour)="guidedTour().open()"
     (pushToVendor)="onPushToVendorRequested()"
   />
@@ -711,6 +712,7 @@
               (applyUri)="store.applyAiUriSuggestion($event)"
               (applyAllUris)="store.applyAllAiUriSuggestions()"
               (analyzeHygieneAi)="store.analyzeHygieneWithAi($event)"
+              (openChat)="assistant.open.set(true)"
             />
             }
           </div>
@@ -778,4 +780,5 @@
     (dismiss)="store.dismissToast($event)"
     (pausedChange)="$event ? store.pauseToasts() : store.resumeToasts()"
   />
+  <app-assistant-launcher />
 </div>

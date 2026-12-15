@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 describe("Vaultlint MCP server", () => {
@@ -56,6 +57,10 @@ describe("Vaultlint MCP server", () => {
         "vaultlint_ai",
         "vaultlint_ai_ask",
         "vaultlint_generate_password",
+        "vaultlint_coverage",
+        "vaultlint_domain_mappings",
+        "vaultlint_aegis_import",
+        "vaultlint_hibp",
       ]),
     );
   });
@@ -355,5 +360,143 @@ describe("Vaultlint MCP server", () => {
     expect(output.applied).toBe(false);
     expect(output.changedCount).toBeGreaterThan(0);
     expect(output.preview.changes.length).toBeGreaterThan(0);
+  });
+
+  it("reports format round-trip coverage and domain mapping suggestions", () => {
+    const vaultPath = path.resolve(import.meta.dir, "fixtures/vault.json");
+    const requests = [
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-03-26",
+          capabilities: {},
+          clientInfo: { name: "test", version: "1" },
+        },
+      },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      {
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: {
+          name: "vaultlint_coverage",
+          arguments: { path: vaultPath, targetFormat: "bitwarden-json" },
+        },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+          name: "vaultlint_domain_mappings",
+          arguments: { path: vaultPath, mode: "suggest" },
+        },
+      },
+    ]
+      .map((request) => JSON.stringify(request))
+      .join("\n");
+    const entry = path.resolve(import.meta.dir, "../src/index.ts");
+    const child = spawnSync(process.execPath, [entry, "--mcp"], {
+      input: requests,
+      encoding: "utf8",
+    });
+
+    expect(child.status).toBe(0);
+    const lines = child.stdout.trim().split(/\r?\n/);
+    const coverageResp = JSON.parse(lines[1]!) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const coverage = JSON.parse(coverageResp.result.content[0]!.text) as {
+      sourceFormat: string;
+      targetFormat: string;
+      report: { sourceItemCount: number };
+    };
+    expect(coverage.sourceFormat).toBe("bitwarden-json");
+    expect(coverage.targetFormat).toBe("bitwarden-json");
+    expect(coverage.report.sourceItemCount).toBeGreaterThan(0);
+
+    const mappingResp = JSON.parse(lines[2]!) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const mappings = JSON.parse(mappingResp.result.content[0]!.text) as {
+      count: number;
+      suggestions: Record<string, string>;
+    };
+    expect(typeof mappings.count).toBe("number");
+    expect(mappings.suggestions).toBeDefined();
+  });
+
+  it("previews and applies Aegis FIDO import to a separate output file", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vaultlint-mcp-aegis-"));
+    try {
+      const vaultPath = path.resolve(import.meta.dir, "fixtures/vault.json");
+      const aegisPath = path.join(tmpDir, "aegis.json");
+      const outPath = path.join(tmpDir, "merged-aegis.json");
+      fs.writeFileSync(
+        aegisPath,
+        JSON.stringify({
+          fidoKeys: [{ itemId: "item-1", credentialId: "cred-123" }],
+        }),
+      );
+
+      const requests = [
+        {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "initialize",
+          params: {
+            protocolVersion: "2025-03-26",
+            capabilities: {},
+            clientInfo: { name: "test", version: "1" },
+          },
+        },
+        { jsonrpc: "2.0", method: "notifications/initialized" },
+        {
+          jsonrpc: "2.0",
+          id: 2,
+          method: "tools/call",
+          params: {
+            name: "vaultlint_aegis_import",
+            arguments: { path: vaultPath, aegisPath },
+          },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 3,
+          method: "tools/call",
+          params: {
+            name: "vaultlint_aegis_import",
+            arguments: { path: vaultPath, aegisPath, apply: true, outputPath: outPath },
+          },
+        },
+      ]
+        .map((request) => JSON.stringify(request))
+        .join("\n");
+
+      const entry = path.resolve(import.meta.dir, "../src/index.ts");
+      const child = spawnSync(process.execPath, [entry, "--mcp"], {
+        input: requests,
+        encoding: "utf8",
+      });
+      expect(child.status).toBe(0);
+      const lines = child.stdout.trim().split(/\r?\n/);
+      const preview = JSON.parse(
+        (JSON.parse(lines[1]!) as { result: { content: Array<{ text: string }> } }).result
+          .content[0]!.text,
+      ) as { applied: boolean };
+      const applied = JSON.parse(
+        (JSON.parse(lines[2]!) as { result: { content: Array<{ text: string }> } }).result
+          .content[0]!.text,
+      ) as { applied: boolean; outputPath: string };
+
+      expect(preview.applied).toBe(false);
+      expect(applied.applied).toBe(true);
+      expect(applied.outputPath).toBe(outPath);
+      expect(fs.existsSync(outPath)).toBe(true);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

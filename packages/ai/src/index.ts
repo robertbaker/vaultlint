@@ -4,3 +4,8 @@ export * from "./base-provider";
 export * from "./registry";
 export * from "./providers";
 export * from "./container";
+export * from "./assistant-types";
+export * from "./assistant-wire";
+export * from "./assistant-loop";
+export * from "./assistant-prompt";
+export * from "./assistant-markdown";

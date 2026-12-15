@@ -34,13 +34,18 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
     <div class="@container space-y-3">
       <section hlmCard size="sm">
         <div hlmCardHeader class="pb-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 hlmCardTitle>AI Vault Assistant (Opt-In)</h3>
-            @if (isNonLocalEndpoint()) {
-              <span hlmBadge variant="warning" size="sm">Cloud · Names &amp; hostnames only</span>
-            } @else {
-              <span hlmBadge variant="success" size="sm">Local · Offline</span>
-            }
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 hlmCardTitle>AI Vault Assistant (Opt-In)</h3>
+              @if (isNonLocalEndpoint()) {
+                <span hlmBadge variant="warning" size="sm">Cloud · Names &amp; hostnames only</span>
+              } @else {
+                <span hlmBadge variant="success" size="sm">Local · Offline</span>
+              }
+            </div>
+            <button hlmBtn type="button" variant="outline" size="sm" (click)="openChat.emit()">
+              Open Chat Assistant (Alt+A)
+            </button>
           </div>
           <p hlmCardDescription>
             Sends only item names and hostnames to your chosen provider or local Ollama. Passwords,
@@ -374,6 +379,7 @@ export class AiAssistantPanelComponent {
   readonly applyUri = output<AiUriSuggestion>();
   readonly applyAllUris = output<void>();
   readonly analyzeHygieneAi = output<AiProviderConfig>();
+  readonly openChat = output<void>();
 
   protected readonly aiProvider = signal<AiProviderId>("openai");
   protected readonly aiModel = signal("");

@@ -38,6 +38,7 @@ import {
 import pkg from "../../../../package.json";
 import { ChangelogService } from "./core/changelog.service";
 import { ThemeService } from "./core/theme.service";
+import { VaultAssistantService } from "./core/vault-assistant.service";
 import type { VaultDraftService } from "./core/vault-draft.service";
 import { type FormatCoverageResult, VaultStoreService } from "./core/vault-store.service";
 import type {
@@ -50,6 +51,7 @@ import type {
 import { ActivityLogPanelComponent } from "./features/activity-log-panel/activity-log-panel.component";
 import { AegisImportPanelComponent } from "./features/aegis-import-panel/aegis-import-panel.component";
 import { AiAssistantPanelComponent } from "./features/ai-assistant-panel/ai-assistant-panel.component";
+import { AssistantLauncherComponent } from "./features/ai-chat-assistant/assistant-launcher.component";
 import {
   BatchEditPanelComponent,
   type BatchEditRequest,
@@ -141,6 +143,7 @@ function isLosslessCoverage(result: FormatCoverageResult): boolean {
     SecurityPanelComponent,
     BatchEditPanelComponent,
     AiAssistantPanelComponent,
+    AssistantLauncherComponent,
     AegisImportPanelComponent,
     ActivityLogPanelComponent,
     ChangelogDialogComponent,
@@ -156,6 +159,7 @@ function isLosslessCoverage(result: FormatCoverageResult): boolean {
 })
 export class App {
   protected readonly store = inject(VaultStoreService);
+  protected readonly assistant = inject(VaultAssistantService);
   private readonly themeService = inject(ThemeService);
   private readonly changelogService = inject(ChangelogService);
   private readonly injector = inject(Injector);
@@ -358,6 +362,21 @@ export class App {
   });
 
   constructor() {
+    this.assistant.registerController({
+      activeTab: () => this.activeTab(),
+      navigateTab: (tab) => {
+        this.activateTab(tab);
+        this.scrollWorkspaceIntoView();
+      },
+      setExplorerFilter: (filter, query, type) => {
+        this.filterMode.set(filter);
+        if (query !== undefined) this.searchQuery.set(query);
+        if (type !== undefined) this.typeFilter.set(type);
+      },
+      openCoverage: () => this.openCoverage(),
+      openChangelog: () => this.changelogDialog().open(),
+      openEditItem: (index) => this.onEditItemByIndex(index),
+    });
     effect(() => {
       this.store.vaultGeneration();
       untracked(() => {

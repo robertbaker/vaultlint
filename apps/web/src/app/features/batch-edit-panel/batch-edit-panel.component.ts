@@ -86,9 +86,7 @@ export interface BatchEditRequest {
                 [value]="replacement()"
                 (input)="replacement.set($any($event.target).value)"
               />
-              <p class="text-muted-foreground text-[11px]">
-                Variables: <code>{{ varHint }}</code>
-              </p>
+              <p class="text-muted-foreground text-[11px]">Variables: <code>{{ varHint }}</code></p>
             </div>
 
             <div class="flex flex-wrap gap-1.5">

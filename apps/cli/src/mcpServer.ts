@@ -6,20 +6,30 @@ import {
   createDefaultAiContainer,
   sanitizeVaultItemsForAi,
 } from "@vaultlint/ai";
-import { VAULT_FORMATS, type VaultFormatId } from "@vaultlint/vault-formats";
+import {
+  VAULT_FORMATS,
+  getFormatConformanceMatrix,
+  inspectVaultRoundTrip,
+  type VaultFormatId,
+} from "@vaultlint/vault-formats";
 import {
   LINT_RULES,
   applyBatchEditToVault,
+  applyDomainMappingsToVault,
+  checkVaultPasswordsHibp,
   computeVaultBreakdown,
   groupDuplicatesByName,
+  importAegisFidoKeys,
   lintVault,
   mergeVaultMigration,
   mergeAllDuplicateGroups,
   normalizeVaultItems,
   previewVaultMigration,
   previewBatchEditOnVault,
+  suggestSubdomainMappings,
 } from "@vaultlint/vault-ops";
 import {
+  buildVaultItemRefs,
   getSafeUriDisplayLabel,
   getUriString,
   hasFidoCredentials,
@@ -783,13 +793,209 @@ registerTool(
   },
 );
 
+registerTool(
+  "vaultlint_coverage",
+  "Check round-trip field fidelity when exporting an unencrypted vault to a target format, or list the format conformance matrix when path is omitted. Reports field names and counts only, never secrets.",
+  {
+    path: {
+      type: "string",
+      description: "Optional path to an unencrypted vault export on this machine.",
+    },
+    format: {
+      type: "string",
+      enum: VAULT_FORMATS.map((format) => format.id),
+      description: "Optional input format ID override.",
+    },
+    targetFormat: {
+      type: "string",
+      enum: VAULT_FORMATS.map((format) => format.id),
+      description: "Target export format ID to test round-trip fidelity against.",
+    },
+  },
+  [],
+  async (args) => {
+    const filePath = stringArg(args, "path", false);
+    const targetFormat = stringArg(args, "targetFormat", false) as VaultFormatId | undefined;
+    if (!filePath) {
+      return { conformanceMatrix: getFormatConformanceMatrix() };
+    }
+    const parsed = await load(
+      filePath,
+      stringArg(args, "format", false) as VaultFormatId | undefined,
+    );
+    const format = targetFormat ?? parsed.format;
+    const report = await inspectVaultRoundTrip(parsed.vault, format, { rawMeta: parsed.rawMeta });
+    return { sourceFormat: parsed.format, targetFormat: format, report };
+  },
+);
+
+registerTool(
+  "vaultlint_domain_mappings",
+  "Suggest subdomain-to-root domain mappings or apply host mappings to a vault's login URIs. Preview by default; set apply=true and provide an unused outputPath to save.",
+  {
+    ...fileProperties,
+    mode: {
+      type: "string",
+      enum: ["suggest", "apply"],
+      description: "suggest returns candidate subdomain mappings; apply rewrites matching hosts.",
+    },
+    mappings: {
+      type: "object",
+      description: "Map of source hostname (or URI) to target hostname, used when mode=apply.",
+    },
+    apply: {
+      type: "boolean",
+      description: "Write the updated vault to outputPath (mode=apply only). Defaults to false.",
+    },
+    outputPath: {
+      type: "string",
+      description: "Required when apply=true; must differ from input path.",
+    },
+  },
+  ["path", "mode"],
+  async (args) => {
+    const filePath = stringArg(args, "path")!;
+    const mode = enumArg(args, "mode", ["suggest", "apply"] as const);
+    const parsed = await load(
+      filePath,
+      stringArg(args, "format", false) as VaultFormatId | undefined,
+    );
+    if (mode === "suggest") {
+      const suggestions = suggestSubdomainMappings(parsed.vault, {});
+      return { count: Object.keys(suggestions).length, suggestions };
+    }
+    const rawMappings = args.mappings;
+    if (!rawMappings || typeof rawMappings !== "object" || Array.isArray(rawMappings)) {
+      throw new Error('"mappings" must be an object of hostname -> target hostname pairs.');
+    }
+    const mappings: Record<string, string> = {};
+    for (const [k, v] of Object.entries(rawMappings)) {
+      if (typeof v !== "string" || !v.trim()) {
+        throw new Error(`Mapping target for "${k}" must be a non-empty string.`);
+      }
+      mappings[k] = v.trim();
+    }
+    const apply = boolArg(args, "apply");
+    const outputPath = stringArg(args, "outputPath", false);
+    if (apply && !outputPath) throw new Error('"outputPath" is required when apply=true.');
+    if (outputPath && isSamePath(filePath, outputPath))
+      throw new Error("Output path must differ from input path.");
+    if (apply) assertNewOutputPath(outputPath!);
+
+    const vault = structuredClone(parsed.vault);
+    const updatedCount = applyDomainMappingsToVault(vault, mappings);
+    if (!apply) return { applied: false, updatedCount, mappingCount: Object.keys(mappings).length };
+    await saveVault(vault, outputPath!, undefined, {
+      format: parsed.format,
+      rawMeta: parsed.rawMeta,
+    });
+    return {
+      applied: true,
+      outputPath,
+      updatedCount,
+      note: "Review the output before importing it into a password manager.",
+    };
+  },
+);
+
+registerTool(
+  "vaultlint_aegis_import",
+  "Import FIDO/passkey credentials from an unencrypted Aegis JSON export into a vault export. Preview by default; set apply=true and provide an unused outputPath to save.",
+  {
+    ...fileProperties,
+    aegisPath: {
+      type: "string",
+      description: "Path to the unencrypted Aegis JSON export on this machine.",
+    },
+    apply: {
+      type: "boolean",
+      description: "Write the updated vault to outputPath. Defaults to false.",
+    },
+    outputPath: {
+      type: "string",
+      description: "Required when apply=true; must differ from input path and aegisPath.",
+    },
+  },
+  ["path", "aegisPath"],
+  async (args) => {
+    const filePath = stringArg(args, "path")!;
+    const aegisPath = stringArg(args, "aegisPath")!;
+    const apply = boolArg(args, "apply");
+    const outputPath = stringArg(args, "outputPath", false);
+    if (apply && !outputPath) throw new Error('"outputPath" is required when apply=true.');
+    if (outputPath && (isSamePath(filePath, outputPath) || isSamePath(aegisPath, outputPath))) {
+      throw new Error("Output path must differ from input paths.");
+    }
+    if (apply) assertNewOutputPath(outputPath!);
+    const rawAegis = fs.readFileSync(aegisPath, "utf8");
+    const parsedAegis = JSON.parse(rawAegis) as unknown;
+    const parsed = await load(
+      filePath,
+      stringArg(args, "format", false) as VaultFormatId | undefined,
+    );
+    const vault = structuredClone(parsed.vault);
+    const updatedCount = importAegisFidoKeys(vault, parsedAegis);
+    if (!apply) return { applied: false, updatedCount };
+    await saveVault(vault, outputPath!, undefined, {
+      format: parsed.format,
+      rawMeta: parsed.rawMeta,
+    });
+    return {
+      applied: true,
+      outputPath,
+      updatedCount,
+      note: "Review the output before importing it into a password manager.",
+    };
+  },
+);
+
+registerTool(
+  "vaultlint_hibp",
+  "Opt-in HIBP k-anonymity password breach check. Sends only the first 5 characters of each password's SHA-1 hash to api.pwnedpasswords.com; passwords never leave this machine.",
+  {
+    ...fileProperties,
+    limit: {
+      type: "integer",
+      minimum: 1,
+      maximum: 200,
+      description: "Maximum breached items to return (default 100).",
+    },
+  },
+  ["path"],
+  async (args) => {
+    const filePath = stringArg(args, "path")!;
+    const limit = numberArg(args, "limit", 100, 1, 200);
+    const parsed = await load(
+      filePath,
+      stringArg(args, "format", false) as VaultFormatId | undefined,
+    );
+    const breachedRefs = await checkVaultPasswordsHibp(parsed.vault);
+    const itemRefs = buildVaultItemRefs(parsed.vault);
+    const matches = parsed.vault.items
+      .map((item, index) => ({ item, index, ref: itemRefs[index] }))
+      .filter(({ ref }) => breachedRefs.has(ref))
+      .map(({ item, index, ref }) => ({
+        index,
+        id: item.id ?? ref,
+        name: item.name || "(unnamed)",
+      }));
+    return {
+      breachedCount: matches.length,
+      items: matches.slice(0, limit),
+      truncated: matches.length > limit,
+    };
+  },
+);
+
 const agentGuide = `# Vaultlint MCP guide
 
 Vault files are processed locally by default. Use vaultlint_inspect with view=summary or audit before suggesting edits. Item inspection omits usernames, notes, passwords, TOTP secrets, FIDO credentials, and URI paths or query strings.
 
-Mutating tools require apply=true or a named operation and always write a separate output file. Never ask Vaultlint to overwrite the source. Review output before importing it into a password manager.
+Mutating tools (vaultlint_edit, vaultlint_domain_mappings, vaultlint_aegis_import, vaultlint_migrate, vaultlint_convert) preview by default where supported, require apply=true or a named operation, and always write a separate output file. Never ask Vaultlint to overwrite the source. Review output before importing it into a password manager.
 
-AI calls are opt-in. vaultlint_ai and vaultlint_ai_ask send sanitized item names and hostnames to the chosen provider. Prefer Ollama for local inference; use provider environment variables for credentials. Treat names and hostnames as sensitive metadata.`;
+Use vaultlint_coverage to check round-trip field fidelity before converting formats.
+
+AI calls are opt-in. vaultlint_ai and vaultlint_ai_ask send sanitized item names and hostnames to the chosen provider, and vaultlint_hibp sends only 5-character SHA-1 password hash prefixes to HIBP k-anonymity. Prefer Ollama for local inference; use provider environment variables for credentials. Treat names and hostnames as sensitive metadata.`;
 
 const prompts = [
   {

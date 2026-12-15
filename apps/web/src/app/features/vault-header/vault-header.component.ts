@@ -67,6 +67,18 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
+              class="sm:hidden"
+              aria-label="Open Vault AI Chat Assistant"
+              title="Vault AI Chat Assistant"
+              (click)="openAssistant.emit()"
+            >
+              <ng-icon name="matSmartToyRound" class="size-4" aria-hidden="true" />
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="sm"
               class="max-md:hidden"
               data-open-changelog
               (click)="openChangelog.emit()"
@@ -244,6 +256,18 @@ import type { ThemeMode } from "../../core/vault.models";
               <span class="text-[11px] font-semibold md:hidden" aria-hidden="true">
                 · {{ exportFormatShortLabel() }}
               </span>
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="sm:hidden"
+              aria-label="Open Vault AI Chat Assistant"
+              title="Vault AI Chat Assistant"
+              (click)="openAssistant.emit()"
+            >
+              <ng-icon name="matSmartToyRound" class="size-4" aria-hidden="true" />
             </button>
 
             @if (pushLabel()) {
@@ -521,6 +545,7 @@ export class VaultHeaderComponent {
   readonly compareFormats = output<void>();
   readonly themeChange = output<ThemeMode>();
   readonly openChangelog = output<void>();
+  readonly openAssistant = output<void>();
   readonly startTour = output<void>();
   readonly pushToVendor = output<void>();
 
