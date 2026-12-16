@@ -73,9 +73,21 @@ export interface BatchEditRequest {
                 hlmInput
                 id="batch-pattern"
                 placeholder="e.g. ^https?://www."
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                class="font-mono text-xs"
+                [forceInvalid]="Boolean(patternError())"
+                [attr.aria-describedby]="patternError() ? 'batch-pattern-error' : null"
                 [value]="pattern()"
                 (input)="pattern.set($any($event.target).value)"
+                (keydown.enter)="onPreview()"
               />
+              @if (patternError()) {
+                <p id="batch-pattern-error" class="text-destructive-readable text-xs" role="alert">
+                  Invalid regex: {{ patternError() }}
+                </p>
+              }
             </div>
             <div class="space-y-1.5">
               <label hlmLabel for="batch-replacement">Replacement</label>
@@ -120,7 +132,14 @@ export interface BatchEditRequest {
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
-              <button hlmBtn type="button" variant="outline" size="sm" (click)="onPreview()">
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="sm"
+                [disabled]="Boolean(patternError())"
+                (click)="onPreview()"
+              >
                 Preview Matches
               </button>
               <button
@@ -128,7 +147,7 @@ export interface BatchEditRequest {
                 type="button"
                 [variant]="canApply() ? 'default' : 'outline'"
                 size="sm"
-                [disabled]="!canApply()"
+                [disabled]="!canApply() || Boolean(patternError())"
                 (click)="onApply()"
               >
                 Apply Batch Edit
@@ -158,8 +177,20 @@ export interface BatchEditRequest {
               </div>
             }
 
+            @if (previewRan() && previewMatches().length === 0 && !previewError()) {
+              <p
+                class="text-muted-foreground rounded-md border border-dashed px-3 py-2.5 text-xs"
+                role="status"
+              >
+                No items match this pattern. Nothing would change.
+              </p>
+            }
+
             @if (previewMatches().length > 0) {
-              <div class="border-border bg-muted/40 space-y-2 rounded-md border p-2.5 text-xs">
+              <div
+                class="border-border bg-muted/40 max-h-72 space-y-2 overflow-y-auto rounded-md border p-2.5 text-xs"
+                role="status"
+              >
                 <p class="text-muted-foreground font-medium">
                   Showing {{ Math.min(15, previewMatches().length) }} of
                   {{ previewMatches().length }} match(es)
@@ -302,6 +333,7 @@ export interface BatchEditRequest {
 })
 export class BatchEditPanelComponent {
   protected readonly Math = Math;
+  protected readonly Boolean = Boolean;
 
   readonly mappings = input.required<Record<string, string>>();
   readonly previewFn =
@@ -343,6 +375,19 @@ export class BatchEditPanelComponent {
     return result.key === this.previewKey() ? result.matches : [];
   });
   protected readonly previewError = signal("");
+  /** True once a preview has run for the current inputs (distinguishes "no matches" from "not run"). */
+  protected readonly previewRan = computed(() => this.previewResult().key === this.previewKey());
+  /** Live regex syntax check so mistakes surface while typing, before a preview or apply. */
+  protected readonly patternError = computed(() => {
+    const p = this.pattern();
+    if (!p || p.includes("{{")) return "";
+    try {
+      new RegExp(p, "i");
+      return "";
+    } catch (err) {
+      return (err as Error).message.replace(/^Invalid regular expression:\s*/, "");
+    }
+  });
 
   protected readonly mapFrom = signal("");
   protected readonly mapTo = signal("");

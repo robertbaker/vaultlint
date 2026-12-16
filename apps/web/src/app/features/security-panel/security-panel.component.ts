@@ -26,6 +26,17 @@ import type {
   ],
   template: `
     <div class="@container space-y-5">
+      <p class="sr-only" role="status" aria-live="polite">
+        @if (checkingHibp()) {
+          Checking breaches.
+        }
+        @if (checkingLinks()) {
+          Checking links.
+        }
+        @if (checkingMobileUris()) {
+          Checking mobile app URIs.
+        }
+      </p>
       <!-- Top Overview: Password Health + Item Breakdown -->
       <div class="grid gap-4 @2xl:grid-cols-2">
         <section hlmCard size="sm" class="flex flex-col justify-between">
@@ -58,7 +69,19 @@ import type {
               @if (chartBreakdown(); as chart) {
                 <div class="min-w-0 flex-1 space-y-2.5">
                   @let denom = barDenom(chart);
-                  <div class="bg-muted flex h-2.5 w-full overflow-hidden rounded-full">
+                  <div
+                    class="bg-muted flex h-2.5 w-full overflow-hidden rounded-full"
+                    role="img"
+                    [attr.aria-label]="
+                      'Password strength: ' +
+                      chart.strongCount +
+                      ' strong, ' +
+                      chart.weakCount +
+                      ' weak, ' +
+                      chart.reusedCount +
+                      ' reused'
+                    "
+                  >
                     @if (chart.strongCount > 0) {
                       <div
                         class="bg-success h-full transition-all"
@@ -199,7 +222,8 @@ import type {
                 <span>Breach check (HIBP)</span>
               </div>
               <p class="text-muted-foreground text-xs">
-                Sends only the 5-character SHA-1 prefix (k-anonymity); passwords stay local.
+                Sends only the 5-character SHA-1 prefix (k-anonymity) to api.pwnedpasswords.com;
+                passwords stay local.
               </p>
             </div>
             <button
@@ -226,7 +250,8 @@ import type {
                 <span>Redirects &amp; dead links</span>
               </div>
               <p class="text-muted-foreground text-xs">
-                Checks whether saved HTTPS URLs redirect to a new location or fail to respond.
+                Contacts each saved HTTPS site directly from your browser to see whether it
+                redirects or fails. Site operators will see the request.
               </p>
             </div>
             <button
@@ -254,7 +279,7 @@ import type {
               </div>
               <p class="text-muted-foreground text-xs">
                 Validates <code>androidapp://</code> &amp; <code>iosapp://</code> IDs and suggests
-                official app links.
+                official app links. Looks up app IDs on the Apple App Store and Google Play.
               </p>
             </div>
             <button

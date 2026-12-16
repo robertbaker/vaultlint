@@ -68,6 +68,137 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
   ],
   template: `
     <div class="@container space-y-3 sm:space-y-4">
+      <!-- Summary header: status, severity breakdown (also filters) and primary fix actions -->
+      @if (lintResult(); as res) {
+        <section
+          hlmCard
+          size="sm"
+          aria-label="Vault check summary"
+          [class]="
+            'border-l-4 ' +
+            (status().tone === 'danger'
+              ? 'border-l-destructive'
+              : status().tone === 'warning'
+                ? 'border-l-warning'
+                : 'border-l-success')
+          "
+        >
+          <div hlmCardContent class="space-y-3.5 py-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <span
+                  class="flex size-11 shrink-0 items-center justify-center rounded-full"
+                  [class]="
+                    status().tone === 'danger'
+                      ? 'bg-destructive/12 text-destructive'
+                      : status().tone === 'warning'
+                        ? 'bg-warning/15 text-warning-readable'
+                        : 'bg-success/15 text-success-readable'
+                  "
+                  aria-hidden="true"
+                >
+                  <ng-icon [name]="status().icon" class="size-6" />
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-base leading-tight font-semibold">{{ status().title }}</h3>
+                  <p class="text-muted-foreground text-xs text-pretty">{{ status().detail }}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                @if (fixableTotal() > 0) {
+                  <button
+                    hlmBtn
+                    type="button"
+                    [variant]="res.counts.fixableSafe > 0 ? 'default' : 'outline'"
+                    size="sm"
+                    [disabled]="res.counts.fixableSafe === 0"
+                    (click)="autofixSafe.emit()"
+                  >
+                    <ng-icon name="matAutoFixHighRound" class="size-4" aria-hidden="true" />
+                    <span class="sm:hidden">Fix Safe ({{ res.counts.fixableSafe }})</span>
+                    <span class="hidden sm:inline"
+                      >Auto-Fix Safe ({{ res.counts.fixableSafe }})</span
+                    >
+                  </button>
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    class="border-warning/50 text-warning-readable hover:bg-warning/10"
+                    size="sm"
+                    (click)="autofixAll.emit()"
+                  >
+                    <span class="sm:hidden">Fix All ({{ fixableTotal() }})</span>
+                    <span class="hidden sm:inline"
+                      >Auto-Fix All incl. Unsafe ({{ fixableTotal() }})</span
+                    >
+                  </button>
+                } @else if (res.counts.total > 0) {
+                  <span class="text-muted-foreground text-xs">
+                    Nothing here can be fixed automatically. Open an item to edit it.
+                  </span>
+                }
+              </div>
+            </div>
+
+            @if (res.counts.total > 0) {
+              <div
+                class="bg-muted flex h-2 w-full overflow-hidden rounded-full"
+                role="img"
+                [attr.aria-label]="
+                  res.counts.error +
+                  ' errors, ' +
+                  res.counts.warning +
+                  ' warnings, ' +
+                  res.counts.hint +
+                  ' hints'
+                "
+              >
+                <div
+                  class="bg-destructive h-full transition-[width]"
+                  [style.width.%]="share(res.counts.error, res.counts.total)"
+                ></div>
+                <div
+                  class="bg-warning h-full transition-[width]"
+                  [style.width.%]="share(res.counts.warning, res.counts.total)"
+                ></div>
+                <div
+                  class="bg-muted-foreground/50 h-full transition-[width]"
+                  [style.width.%]="share(res.counts.hint, res.counts.total)"
+                ></div>
+              </div>
+            }
+
+            <div
+              class="grid grid-cols-2 gap-2 @lg:grid-cols-4"
+              role="group"
+              aria-label="Filter by severity"
+            >
+              @for (tile of severityTiles(res); track tile.id) {
+                <button
+                  type="button"
+                  class="focus-visible:ring-ring/50 flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+                  [class]="
+                    severityFilter() === tile.id
+                      ? tile.activeClass
+                      : 'border-border bg-background hover:bg-muted/60'
+                  "
+                  [attr.aria-pressed]="severityFilter() === tile.id"
+                  (click)="severityFilter.set(tile.id)"
+                >
+                  <span class="flex items-center gap-2 text-xs font-medium">
+                    <span class="size-2 shrink-0 rounded-full" [class]="tile.dotClass"></span>
+                    {{ tile.label }}
+                  </span>
+                  <span class="text-lg font-semibold tabular-nums">({{ tile.count }})</span>
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
       <!-- Compact Primary Toolbar -->
       <section hlmCard size="sm">
         <div
@@ -127,49 +258,6 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   {{ overrideCount() }}
                 </span>
               }
-            </button>
-          </div>
-
-          <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-            <button
-              hlmBtn
-              type="button"
-              [variant]="(lintResult()?.counts?.fixableSafe ?? 0) > 0 ? 'default' : 'outline'"
-              size="sm"
-              class="min-w-0"
-              [disabled]="(lintResult()?.counts?.fixableSafe ?? 0) === 0"
-              (click)="autofixSafe.emit()"
-            >
-              <span class="sm:hidden">Fix Safe ({{ lintResult()?.counts?.fixableSafe ?? 0 }})</span>
-              <span class="hidden sm:inline"
-                >Auto-Fix Safe ({{ lintResult()?.counts?.fixableSafe ?? 0 }})</span
-              >
-            </button>
-            <button
-              hlmBtn
-              type="button"
-              variant="outline"
-              class="border-warning/50 text-warning-readable hover:bg-warning/10 min-w-0"
-              size="sm"
-              [disabled]="
-                (lintResult()?.counts?.fixableSafe ?? 0) +
-                  (lintResult()?.counts?.fixableUnsafe ?? 0) ===
-                0
-              "
-              (click)="autofixAll.emit()"
-            >
-              <span class="sm:hidden"
-                >Fix All ({{
-                  (lintResult()?.counts?.fixableSafe ?? 0) +
-                  (lintResult()?.counts?.fixableUnsafe ?? 0)
-                }})</span
-              >
-              <span class="hidden sm:inline"
-                >Auto-Fix All incl. Unsafe ({{
-                  (lintResult()?.counts?.fixableSafe ?? 0) +
-                  (lintResult()?.counts?.fixableUnsafe ?? 0)
-                }})</span
-              >
             </button>
           </div>
         </div>
@@ -315,52 +403,9 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
       <!-- Summary Chips, Severity Filter & View Mode -->
       @if (lintResult(); as res) {
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="scroll-fade-x flex max-w-full flex-nowrap items-center gap-2 py-0.5">
-            <button
-              hlmBtn
-              type="button"
-              class="shrink-0 tabular-nums"
-              [variant]="severityFilter() === 'all' ? 'default' : 'outline'"
-              [attr.aria-pressed]="severityFilter() === 'all'"
-              size="sm"
-              (click)="severityFilter.set('all')"
-            >
-              All ({{ res.counts.total }})
-            </button>
-            <button
-              hlmBtn
-              type="button"
-              class="shrink-0 tabular-nums"
-              [variant]="severityFilter() === 'error' ? 'destructive' : 'outline'"
-              [attr.aria-pressed]="severityFilter() === 'error'"
-              size="sm"
-              (click)="severityFilter.set('error')"
-            >
-              Errors ({{ res.counts.error }})
-            </button>
-            <button
-              hlmBtn
-              type="button"
-              class="shrink-0 tabular-nums"
-              [variant]="severityFilter() === 'warning' ? 'default' : 'outline'"
-              [attr.aria-pressed]="severityFilter() === 'warning'"
-              size="sm"
-              (click)="severityFilter.set('warning')"
-            >
-              Warnings ({{ res.counts.warning }})
-            </button>
-            <button
-              hlmBtn
-              type="button"
-              class="shrink-0 tabular-nums"
-              [variant]="severityFilter() === 'hint' ? 'default' : 'outline'"
-              [attr.aria-pressed]="severityFilter() === 'hint'"
-              size="sm"
-              (click)="severityFilter.set('hint')"
-            >
-              Hints ({{ res.counts.hint }})
-            </button>
-          </div>
+          <p class="text-muted-foreground text-xs tabular-nums" role="status" aria-live="polite">
+            Showing {{ filteredFindings().length }} of {{ res.counts.total }} findings
+          </p>
 
           <hlm-button-group aria-label="Findings view mode">
             <button
@@ -386,6 +431,38 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
           </hlm-button-group>
         </div>
 
+        @if (ruleOptions().length > 1) {
+          <div
+            class="scroll-fade-x flex max-w-full flex-nowrap items-center gap-1.5 py-0.5"
+            role="group"
+            aria-label="Filter by rule"
+          >
+            <button
+              hlmBtn
+              type="button"
+              size="xs"
+              class="shrink-0"
+              [variant]="ruleFilter() === 'all' ? 'secondary' : 'outline'"
+              [attr.aria-pressed]="ruleFilter() === 'all'"
+              (click)="ruleFilter.set('all')"
+            >
+              Any rule
+            </button>
+            @for (opt of ruleOptions(); track opt.ruleId) {
+              <button
+                hlmBtn
+                type="button"
+                size="xs"
+                class="shrink-0 font-mono tabular-nums"
+                [variant]="ruleFilter() === opt.ruleId ? 'secondary' : 'outline'"
+                [attr.aria-pressed]="ruleFilter() === opt.ruleId"
+                (click)="ruleFilter.set(opt.ruleId)"
+              >
+                {{ opt.ruleId }} · {{ opt.count }}
+              </button>
+            }
+          </div>
+        }
         <!-- Findings Presentation -->
         @if (filteredFindings().length === 0) {
           <hlm-empty class="border">
@@ -393,29 +470,52 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               <div hlmEmptyMedia variant="icon">
                 <ng-icon name="matCheckCircleRound" class="text-success-readable size-5" />
               </div>
-              <div hlmEmptyTitle>No lint findings</div>
-              <div hlmEmptyDescription>No lint findings match the current filter and ruleset.</div>
+              @if (res.counts.total === 0) {
+                <div hlmEmptyTitle>All clear</div>
+                <div hlmEmptyDescription>
+                  No lint findings for the {{ res.ruleset }} ruleset. Your vault passes every active
+                  check.
+                </div>
+              } @else {
+                <div hlmEmptyTitle>No lint findings</div>
+                <div hlmEmptyDescription>
+                  No lint findings match the current filter and ruleset.
+                </div>
+              }
             </div>
-            @if (severityFilter() !== "all") {
-              <div hlmEmptyContent>
+            <div hlmEmptyContent>
+              @if (res.counts.total > 0) {
                 <button
                   hlmBtn
                   type="button"
                   variant="outline"
                   size="sm"
-                  (click)="severityFilter.set('all')"
+                  (click)="severityFilter.set('all'); ruleFilter.set('all')"
                 >
                   Show all findings
                 </button>
-              </div>
-            }
+              } @else if (res.ruleset !== "strict") {
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  (click)="onRulesetChange('strict')"
+                >
+                  Try the Strict ruleset
+                </button>
+              }
+            </div>
           </hlm-empty>
         } @else if (viewMode() === "grouped") {
           <div class="space-y-2.5">
             @for (group of groupedFindings(); track group.ruleId; let i = $index) {
               <details
-                class="animated-details group border-border bg-card rounded-lg border"
-                [open]="i < 3"
+                class="animated-details group border-border bg-card overflow-hidden rounded-lg border border-l-4"
+                [class.border-l-destructive]="group.severity === 'error'"
+                [class.border-l-warning]="group.severity === 'warning'"
+                [class.border-l-muted-foreground]="group.severity === 'hint'"
+                [open]="i < 2"
               >
                 <summary
                   class="hover:bg-muted/40 flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden"
@@ -448,18 +548,19 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         {{ group.fixable }} autofix
                       </span>
                     }
-                    <span class="text-muted-foreground hidden text-xs sm:inline">
-                      {{ group.description }}
-                    </span>
                   </div>
+                  <p class="text-muted-foreground w-full pl-6 text-xs text-pretty">
+                    {{ group.description }}
+                  </p>
                   @if (group.fixable === "safe") {
                     <button
                       hlmBtn
                       type="button"
-                      variant="outline"
+                      variant="default"
                       size="xs"
                       (click)="onFixRuleClick($event, group.ruleId)"
                     >
+                      <ng-icon name="matAutoFixHighRound" class="size-3.5" aria-hidden="true" />
                       Fix all ({{ group.findings.length }})
                     </button>
                   }
@@ -581,6 +682,7 @@ export class LintPanelComponent implements OnInit {
   protected readonly showRulesConfig = signal(false);
   protected readonly viewMode = signal<"grouped" | "flat">("grouped");
   protected readonly severityFilter = signal<"all" | ActiveLintSeverity>("all");
+  protected readonly ruleFilter = signal<"all" | LintRuleId>("all");
   protected readonly profiles = signal<NamedLintProfile[]>(this.savedProfiles.profiles);
   protected readonly selectedProfileId = signal(this.savedProfiles.selectedId);
   protected readonly newProfileName = signal("");
@@ -601,8 +703,93 @@ export class LintPanelComponent implements OnInit {
     const res = this.lintResult();
     if (!res) return [];
     const filter = this.severityFilter();
-    return filter === "all" ? res.findings : res.findings.filter((f) => f.severity === filter);
+    const rule = this.ruleFilter();
+    return res.findings.filter(
+      (f) => (filter === "all" || f.severity === filter) && (rule === "all" || f.ruleId === rule),
+    );
   });
+
+  protected readonly fixableTotal = computed(() => {
+    const counts = this.lintResult()?.counts;
+    return (counts?.fixableSafe ?? 0) + (counts?.fixableUnsafe ?? 0);
+  });
+
+  protected readonly status = computed<{
+    tone: "success" | "warning" | "danger";
+    icon: string;
+    title: string;
+    detail: string;
+  }>(() => {
+    const counts = this.lintResult()?.counts;
+    if (!counts || counts.total === 0) {
+      return {
+        tone: "success",
+        icon: "matCheckCircleRound",
+        title: "All checks passed",
+        detail: "No findings under the current ruleset.",
+      };
+    }
+    const fixable = this.fixableTotal();
+    const detail = `${counts.total} ${counts.total === 1 ? "finding" : "findings"}${
+      fixable > 0 ? `, ${fixable} can be fixed automatically` : ""
+    }.`;
+    if (counts.error > 0) {
+      return { tone: "danger", icon: "matErrorRound", title: "Needs attention", detail };
+    }
+    if (counts.warning > 0) {
+      return { tone: "warning", icon: "matWarningRound", title: "Worth a review", detail };
+    }
+    return { tone: "success", icon: "matCheckCircleRound", title: "Looking good", detail };
+  });
+
+  protected readonly ruleOptions = computed(() => {
+    const res = this.lintResult();
+    if (!res) return [];
+    const filter = this.severityFilter();
+    const counts = new Map<LintRuleId, number>();
+    for (const f of res.findings) {
+      if (filter !== "all" && f.severity !== filter) continue;
+      counts.set(f.ruleId, (counts.get(f.ruleId) ?? 0) + 1);
+    }
+    return [...counts].map(([ruleId, count]) => ({ ruleId, count }));
+  });
+
+  protected severityTiles(res: LintResult) {
+    return [
+      {
+        id: "all" as const,
+        label: "All",
+        count: res.counts.total,
+        dotClass: "bg-foreground/60",
+        activeClass: "border-primary bg-primary/10",
+      },
+      {
+        id: "error" as const,
+        label: "Errors",
+        count: res.counts.error,
+        dotClass: "bg-destructive",
+        activeClass: "border-destructive bg-destructive/10",
+      },
+      {
+        id: "warning" as const,
+        label: "Warnings",
+        count: res.counts.warning,
+        dotClass: "bg-warning",
+        activeClass: "border-warning bg-warning/10",
+      },
+      {
+        id: "hint" as const,
+        label: "Hints",
+        count: res.counts.hint,
+        dotClass: "bg-muted-foreground/60",
+        activeClass: "border-foreground/40 bg-muted",
+      },
+    ];
+  }
+
+  protected share(part: number, total: number): number {
+    return total > 0 ? (part / total) * 100 : 0;
+  }
 
   protected readonly groupedFindings = computed<GroupedLintRule[]>(() => {
     const groups = new Map<LintRuleId, GroupedLintRule>();

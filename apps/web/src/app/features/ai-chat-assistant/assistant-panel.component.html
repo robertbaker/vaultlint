@@ -144,7 +144,13 @@
   </section>
 }
 
-<div #scroller class="min-h-0 flex-1 space-y-3 overflow-y-auto p-3" aria-label="Conversation">
+<div
+  #scroller
+  class="min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
+  role="log"
+  aria-live="polite"
+  aria-label="Conversation"
+>
   @if (!assistant.hasConversation()) {
     <div class="space-y-3 py-2">
       <p class="text-muted-foreground text-xs leading-relaxed">
@@ -190,7 +196,7 @@
             type="button"
             variant="ghost"
             size="sm"
-            class="text-muted-foreground h-5 px-1.5 text-[10px] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+            class="text-muted-foreground h-5 px-1.5 text-[10px] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
             [attr.aria-label]="copiedEntryId() === entry.id ? 'Copied' : 'Copy response'"
             (click)="copyMessage(entry.id, entry.text)"
           >
@@ -325,8 +331,18 @@
   }
 
   @if (assistant.thinking()) {
-    <div class="text-muted-foreground flex items-center gap-2 text-xs">
-      <span class="bg-primary inline-block size-2 animate-ping rounded-full"></span>
+    <div class="text-muted-foreground flex items-center gap-2 text-xs" role="status">
+      <span class="flex items-center gap-1" aria-hidden="true">
+        <span
+          class="bg-primary size-1.5 animate-bounce rounded-full motion-reduce:animate-none"
+        ></span>
+        <span
+          class="bg-primary size-1.5 animate-bounce rounded-full [animation-delay:150ms] motion-reduce:animate-none"
+        ></span>
+        <span
+          class="bg-primary size-1.5 animate-bounce rounded-full [animation-delay:300ms] motion-reduce:animate-none"
+        ></span>
+      </span>
       Thinking…
     </div>
   }

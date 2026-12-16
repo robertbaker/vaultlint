@@ -21,9 +21,15 @@ import type { ToastItem } from "../../core/vault.models";
     >
       @for (t of toasts(); track t.id) {
         <div
-          class="toast-entry border-border bg-card pointer-events-auto flex max-w-full items-center gap-3 rounded-lg border px-4 py-2.5 text-sm shadow-lg sm:max-w-md"
+          class="toast-entry border-border bg-card text-card-foreground border-s-primary pointer-events-auto flex max-w-full items-center gap-3 rounded-xl border border-s-4 px-4 py-3 text-sm shadow-lg sm:max-w-md"
+          [attr.data-tone]="isError(t.message) ? 'error' : 'info'"
         >
-          <span class="min-w-0 break-words">{{ t.message }}</span>
+          <ng-icon
+            [name]="isError(t.message) ? 'matWarningRound' : 'matCheckCircleRound'"
+            class="toast-icon size-5 shrink-0"
+            aria-hidden="true"
+          />
+          <span class="min-w-0 leading-snug break-words">{{ t.message }}</span>
           <button
             hlmBtn
             variant="ghost"
@@ -47,6 +53,10 @@ export class ToastRegionComponent {
   private readonly toastContainer = viewChild<ElementRef<HTMLElement>>("toastContainer");
   private pointerInside = false;
   private focusInside = false;
+
+  protected isError(message: string): boolean {
+    return /\b(fail(ed|ure)?|error|could not|unable|invalid|rejected|too large)\b/i.test(message);
+  }
 
   protected setPointerInside(inside: boolean): void {
     const wasPaused = this.pointerInside || this.focusInside;

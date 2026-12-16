@@ -30,7 +30,11 @@ import { parseErrorMessage } from "../../core/parse-error";
       <section
         hlmCard
         size="sm"
-        [class]="dragOver() ? 'border-primary bg-muted/30 transition-colors' : 'transition-colors'"
+        [class]="
+          dragOver()
+            ? 'border-primary bg-primary/5 ring-primary/30 ring-2 transition-colors'
+            : 'transition-colors'
+        "
         (dragover)="onDragOver($event)"
         (dragleave)="dragOver.set(false)"
         (drop)="onDrop($event)"
@@ -47,7 +51,9 @@ import { parseErrorMessage } from "../../core/parse-error";
             class="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-3.5"
           >
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="text-muted-foreground">Supported exports:</span>
+              <span class="text-muted-foreground">
+                {{ dragOver() ? "Release to compare" : "Supported exports (processed locally):" }}
+              </span>
               <span hlmBadge variant="secondary" size="sm">.json</span>
               <span hlmBadge variant="secondary" size="sm">.csv</span>
               <span hlmBadge variant="secondary" size="sm">.xml</span>
@@ -66,7 +72,12 @@ import { parseErrorMessage } from "../../core/parse-error";
           </div>
 
           @if (error()) {
-            <p class="text-destructive text-sm" role="alert">{{ error() }}</p>
+            <p
+              class="border-destructive/40 bg-destructive/5 text-destructive rounded-md border p-2.5 text-sm"
+              role="alert"
+            >
+              {{ error() }}
+            </p>
           }
 
           @if (preview(); as result) {

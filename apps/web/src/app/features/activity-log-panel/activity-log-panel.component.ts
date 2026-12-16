@@ -60,7 +60,11 @@ import type { AuditLogEntry } from "../../core/vault.models";
             (search)="query.set($event)"
           />
           @if (query().trim()) {
-            <span class="text-muted-foreground text-xs tabular-nums" aria-live="polite">
+            <span
+              class="text-muted-foreground text-xs tabular-nums"
+              role="status"
+              aria-live="polite"
+            >
               Showing {{ filteredEntries().length }} of {{ entries().length }}
             </span>
           }
@@ -90,9 +94,13 @@ import type { AuditLogEntry } from "../../core/vault.models";
         </hlm-empty>
       } @else {
         <section hlmCard size="sm">
-          <div hlmCardContent class="divide-border divide-y py-1">
+          <ol
+            hlmCardContent
+            class="divide-border max-h-[32rem] divide-y overflow-y-auto py-1"
+            aria-label="Session activity entries, newest first as recorded"
+          >
             @for (entry of filteredEntries(); track entry.id) {
-              <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+              <li class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
                 <div class="flex min-w-0 flex-1 items-center gap-2.5">
                   <span
                     class="bg-primary/60 size-1.5 shrink-0 rounded-full"
@@ -108,9 +116,9 @@ import type { AuditLogEntry } from "../../core/vault.models";
                 >
                   {{ entry.timestamp }}
                 </span>
-              </div>
+              </li>
             }
-          </div>
+          </ol>
         </section>
       }
     </div>

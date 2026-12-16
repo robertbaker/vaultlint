@@ -211,7 +211,7 @@ export interface EditItemResult {
               </div>
             </div>
             @if (password()) {
-              <div class="space-y-1.5 pt-1 text-xs">
+              <div class="space-y-1.5 pt-1 text-xs" role="status" aria-live="polite">
                 <div class="grid grid-cols-3 gap-1.5" aria-hidden="true">
                   <div
                     class="h-1.5 rounded-full transition-colors"
@@ -273,9 +273,19 @@ export interface EditItemResult {
               autocorrect="off"
               spellcheck="false"
               aria-describedby="edit-uris-hint"
+              [attr.aria-invalid]="uriWarnings().length > 0 ? 'true' : null"
               [value]="uris()"
               (input)="uris.set($any($event.target).value)"
             ></textarea>
+            @if (uriWarnings().length > 0) {
+              <p class="text-warning-readable text-xs" role="status">
+                {{
+                  uriWarnings().length === 1 ? "1 line has" : uriWarnings().length + " lines have"
+                }}
+                no scheme (e.g. <code>{{ uriWarnings()[0] }}</code>). Add <code>https://</code> so
+                it matches reliably.
+              </p>
+            }
             <p id="edit-uris-hint" class="text-muted-foreground text-[11px]">
               Include <code>https://</code> (or <code>androidapp://</code> / <code>iosapp://</code>
               for mobile apps).
@@ -332,6 +342,13 @@ export class EditItemDialogComponent {
         .filter((u) => u.trim()).length,
   );
   protected readonly notes = signal("");
+  /** Non-blocking hint: URI lines without a `scheme:` prefix. */
+  protected readonly uriWarnings = computed(() =>
+    this.uris()
+      .split(/\r?\n/)
+      .map((u) => u.trim())
+      .filter((u) => u && !/^[a-z][a-z0-9+.-]*:/i.test(u)),
+  );
 
   protected readonly passwordStrength = computed(() => {
     const pw = this.password();

@@ -13,7 +13,11 @@ import { parseErrorMessage } from "../../core/parse-error";
     <section
       hlmCard
       size="sm"
-      [class]="dragOver() ? 'border-primary bg-muted/30 transition-colors' : 'transition-colors'"
+      [class]="
+        dragOver()
+          ? 'border-primary bg-primary/5 ring-primary/30 ring-2 transition-colors'
+          : 'transition-colors'
+      "
       (dragover)="onDragOver($event)"
       (dragleave)="dragOver.set(false)"
       (drop)="onDrop($event)"
@@ -26,11 +30,17 @@ import { parseErrorMessage } from "../../core/parse-error";
         </p>
       </div>
       <div hlmCardContent class="space-y-3">
+        <p class="text-muted-foreground text-xs">
+          Processed locally in your browser. Nothing is uploaded.
+        </p>
         <div
+          [class.border-primary]="dragOver()"
           class="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-3.5"
         >
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-muted-foreground">Recognized arrays:</span>
+            <span class="text-muted-foreground">
+              {{ dragOver() ? "Release to import" : "Recognized arrays:" }}
+            </span>
             <span hlmBadge variant="secondary" size="sm">fidoKeys</span>
             <span hlmBadge variant="secondary" size="sm">fido2Credentials</span>
             <span hlmBadge variant="secondary" size="sm">credentials</span>
@@ -49,7 +59,18 @@ import { parseErrorMessage } from "../../core/parse-error";
         </div>
 
         @if (statusMessage()) {
-          <p class="text-muted-foreground text-sm" role="status">{{ statusMessage() }}</p>
+          <p
+            class="text-foreground bg-muted/40 flex items-start gap-2 rounded-md border p-2.5 text-sm"
+            role="status"
+            aria-live="polite"
+          >
+            <ng-icon
+              name="matCheckCircleRound"
+              class="text-primary mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{{ statusMessage() }}</span>
+          </p>
         }
       </div>
     </section>
