@@ -103,6 +103,31 @@
     overflow-wrap: break-word;
   }
 
+  html {
+    scroll-padding-block-start: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  :where(button, [role="button"], a, summary, label, select, input):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   ::selection {
     background: color-mix(in oklch, var(--primary) 24%, transparent);
     color: var(--foreground);
@@ -601,4 +626,224 @@ progress.progress-ring::-moz-progress-bar {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* ---- Vault health dashboard (app-vault-stats) ---- */
+.health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.6rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tone-text);
+  background: color-mix(in oklch, var(--tone) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--tone) 35%, transparent);
+
+  &::before {
+    content: "";
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+
+  &[data-tone="success"] {
+    --tone: var(--success);
+    --tone-text: var(--success-text);
+  }
+
+  &[data-tone="warning"] {
+    --tone: var(--warning);
+    --tone-text: var(--warning-text);
+  }
+
+  &[data-tone="danger"] {
+    --tone: var(--destructive);
+    --tone-text: var(--destructive-text);
+  }
+}
+
+.stat-card {
+  --tone: var(--muted-foreground);
+  --tone-text: var(--foreground);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-block-size: 4.5rem;
+  min-inline-size: 7.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--background) 60%, var(--card));
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color var(--vl-motion-fast) var(--vl-easing),
+    background-color var(--vl-motion-fast) var(--vl-easing),
+    box-shadow var(--vl-motion-fast) var(--vl-easing),
+    translate var(--vl-motion-fast) var(--vl-easing);
+
+  &[data-tone="warning"] {
+    --tone: var(--warning);
+    --tone-text: var(--warning-text);
+  }
+
+  &[data-tone="danger"] {
+    --tone: var(--destructive);
+    --tone-text: var(--destructive-text);
+  }
+
+  &[data-tone="info"] {
+    --tone: var(--info);
+    --tone-text: var(--info-text);
+  }
+
+  &:not([data-tone="neutral"]) {
+    border-color: color-mix(in oklch, var(--tone) 40%, transparent);
+    background: color-mix(in oklch, var(--tone) 9%, var(--card));
+  }
+
+  &:hover {
+    border-color: color-mix(in oklch, var(--tone) 60%, var(--border));
+    box-shadow: var(--av-ui-shadow-sm, 0 2px 6px oklch(0 0 0 / 0.08));
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--ring);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: stat-card-in 360ms var(--vl-easing) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+
+    &:hover {
+      translate: 0 -1px;
+    }
+  }
+}
+
+.stat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stat-card-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--tone-text);
+}
+
+.stat-card[data-tone="neutral"] .stat-card-label {
+  color: var(--muted-foreground);
+}
+
+.stat-card-icon {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  color: var(--tone);
+  opacity: 0.85;
+}
+
+.stat-card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-text);
+}
+
+.stat-card[data-tone="neutral"] .stat-card-value {
+  color: var(--foreground);
+}
+
+@keyframes stat-card-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ---- Skeleton / loading placeholders ---- */
+.skeleton {
+  border-radius: var(--radius-md);
+  background: var(--muted);
+
+  @media (prefers-reduced-motion: no-preference) {
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in oklch, var(--foreground) 7%, transparent) 50%,
+        transparent 70%
+      )
+      var(--muted);
+    background-size: 220% 100%;
+    animation: skeleton-shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -90% 0;
+  }
+}
+
+/* ---- Toast variants ---- */
+.toast-entry[data-tone="error"] {
+  border-inline-start-color: var(--destructive);
+}
+
+.toast-entry[data-tone="error"] .toast-icon {
+  color: var(--destructive-text);
+}
+
+.toast-entry .toast-icon {
+  color: var(--success-text);
+}
+
+.mobile-health-chip {
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-readable, var(--primary));
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+}
+
+.landing-trust-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+
+  & li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  & ng-icon {
+    color: var(--success-text);
+    font-size: 0.95rem;
+  }
 }

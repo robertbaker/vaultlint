@@ -206,7 +206,10 @@
           }} weak
         </span>
       </span>
-      <span aria-hidden="true">{{ summaryOpen() ? "Hide" : "Show" }}</span>
+      <span class="flex items-center gap-2" aria-hidden="true">
+        <span class="mobile-health-chip">{{ store.passwordHealthScore() }}%</span>
+        {{ summaryOpen() ? "Hide" : "Show" }}
+      </span>
     </button>
     <div id="upload-vault">
       <app-vault-upload
@@ -300,6 +303,25 @@
       [lintCount]="store.lintResult()?.counts?.total ?? 0"
       (jumpTo)="onJumpTo($event)"
     />
+    } @placeholder {
+    <div
+      class="border-border bg-card flex items-center gap-4 rounded-xl border p-4"
+      role="status"
+      aria-label="Loading vault summary"
+    >
+      <div class="skeleton size-[4.75rem] shrink-0 rounded-full"></div>
+      <div class="flex-1 space-y-2">
+        <div class="skeleton h-4 w-24 rounded-full"></div>
+        <div class="skeleton h-4 w-2/3"></div>
+        <div class="skeleton h-3 w-1/2"></div>
+      </div>
+      <div class="hidden gap-2.5 sm:grid sm:grid-cols-4">
+        <div class="skeleton h-[4.5rem] w-28"></div>
+        <div class="skeleton h-[4.5rem] w-28"></div>
+        <div class="skeleton h-[4.5rem] w-28"></div>
+        <div class="skeleton h-[4.5rem] w-28"></div>
+      </div>
+    </div>
 
     @if (store.exportWarnings().length > 0) {
     <section hlmAlert class="border-warning/40 bg-warning/5" aria-live="polite">

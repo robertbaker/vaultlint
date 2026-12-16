@@ -1597,3 +1597,54 @@ h3,
     display: none;
   }
 }
+
+/* First-run entrance: staggered fade-up, off when the user prefers reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-copy,
+  .landing-upload-slot,
+  .landing-recovery-panel,
+  .landing-format-rail,
+  .feature-item {
+    animation: landing-rise 520ms var(--vl-easing) both;
+  }
+
+  .landing-upload-slot {
+    animation-delay: 80ms;
+  }
+
+  .landing-recovery-panel,
+  .landing-format-rail {
+    animation-delay: 160ms;
+  }
+
+  .feature-item:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .feature-item:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .feature-item:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .landing-upload-icon-badge {
+    animation: landing-float 4s ease-in-out infinite;
+  }
+
+  @keyframes landing-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  @keyframes landing-float {
+    50% {
+      translate: 0 -3px;
+    }
+  }
+}
+
+.workspace-nav-btn.is-active .workspace-nav-icon {
+  color: var(--primary);
+}
