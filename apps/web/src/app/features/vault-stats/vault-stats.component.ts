@@ -1,4 +1,5 @@
-import { Component, input, output } from "@angular/core";
+import { Component, computed, input, output } from "@angular/core";
+import { NgIcon } from "@ng-icons/core";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 
 import type { ExplorerFilterMode, VaultTabId } from "../../core/vault.models";
@@ -8,20 +9,29 @@ export interface StatJumpEvent {
   filter?: ExplorerFilterMode;
 }
 
+interface StatCard {
+  id: string;
+  label: string;
+  value: number;
+  icon: string;
+  tone: "neutral" | "warning" | "danger" | "info";
+  jump: StatJumpEvent;
+}
+
 @Component({
   selector: "app-vault-stats",
-  imports: [...HlmButtonImports],
+  imports: [NgIcon, ...HlmButtonImports],
   template: `
     <section
-      class="border-border bg-card @container rounded-xl border p-2.5 shadow-2xs sm:px-4 sm:py-2.5"
+      class="border-border bg-card stats-panel @container rounded-xl border p-3 shadow-xs sm:p-4"
       aria-label="Vault health summary"
     >
-      <div class="flex flex-col gap-2.5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
-        <div class="flex min-w-0 items-start gap-3 sm:items-center">
+      <div class="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+        <div class="flex min-w-0 items-start gap-4 sm:items-center">
           <div class="progress-ring-wrapper">
             <progress
               class="progress-ring"
-              style="--size: 3.5rem; --thickness: 5px"
+              style="--size: 4.75rem; --thickness: 7px"
               [value]="healthScore()"
               max="100"
               aria-label="Password health score"
@@ -39,14 +49,15 @@ export interface StatJumpEvent {
               class="progress-ring-content flex flex-col items-center leading-none"
               aria-hidden="true"
             >
-              <span class="text-xs font-bold">{{ healthScore() }}%</span>
-              <span class="text-muted-foreground text-[9px] font-semibold">Health</span>
+              <span class="text-lg font-bold">{{ healthScore() }}%</span>
+              <span class="text-muted-foreground text-[10px] font-semibold">Health</span>
             </span>
           </div>
 
-          <div class="min-w-0 flex-1 space-y-1">
+          <div class="min-w-0 flex-1 space-y-2">
             <div>
-              <h2 class="text-sm leading-snug font-semibold">
+              <span class="health-pill" [attr.data-tone]="tier().tone">{{ tier().label }}</span>
+              <h2 class="mt-1 text-base leading-snug font-semibold">
                 @if (duplicateCount() + weakCount() > 0) {
                   Review items that need attention
                 } @else {
@@ -124,65 +135,22 @@ export interface StatJumpEvent {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 @lg:grid-cols-4 @3xl:shrink-0">
-          <button
-            type="button"
-            class="border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50 focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2"
-            (click)="jumpTo.emit({ tab: 'explorer', filter: 'all' })"
-          >
-            <span class="text-muted-foreground text-xs font-medium">Total Items</span>
-            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
-              totalItems()
-            }}</strong>
-          </button>
-
-          <button
-            type="button"
-            [class]="
-              'focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
-              (duplicateCount() > 0
-                ? 'border-warning/40 bg-warning/10 text-warning-readable hover:bg-warning/15'
-                : 'border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50')
-            "
-            (click)="jumpTo.emit({ tab: 'duplicates' })"
-          >
-            <span class="text-xs font-medium">Duplicate Groups</span>
-            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
-              duplicateCount()
-            }}</strong>
-          </button>
-
-          <button
-            type="button"
-            [class]="
-              'focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
-              (weakCount() > 0
-                ? 'border-destructive/40 bg-destructive/10 text-destructive-readable hover:bg-destructive/15'
-                : 'border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50')
-            "
-            (click)="jumpTo.emit({ tab: 'security' })"
-          >
-            <span class="text-xs font-medium">Weak Passwords</span>
-            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
-              weakCount()
-            }}</strong>
-          </button>
-
-          <button
-            type="button"
-            [class]="
-              'focus-visible:ring-ring flex min-h-11 cursor-pointer flex-col items-start justify-between gap-0.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors outline-none hover:shadow-2xs focus-visible:ring-2 ' +
-              (fidoCount() > 0
-                ? 'border-info/40 bg-info/10 text-info-text hover:bg-info/15'
-                : 'border-border bg-background/60 hover:border-foreground/30 hover:bg-muted/50')
-            "
-            (click)="jumpTo.emit({ tab: 'explorer', filter: 'fido' })"
-          >
-            <span class="text-xs font-medium">FIDO2 Keys</span>
-            <strong class="text-base leading-tight font-bold tabular-nums sm:text-lg">{{
-              fidoCount()
-            }}</strong>
-          </button>
+        <div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 @3xl:shrink-0">
+          @for (card of cards(); track card.id; let i = $index) {
+            <button
+              type="button"
+              class="stat-card"
+              [attr.data-tone]="card.tone"
+              [style.--i]="i"
+              (click)="jumpTo.emit(card.jump)"
+            >
+              <span class="stat-card-head">
+                <span class="stat-card-label">{{ card.label }}</span>
+                <ng-icon [name]="card.icon" class="stat-card-icon" aria-hidden="true" />
+              </span>
+              <strong class="stat-card-value">{{ card.value }}</strong>
+            </button>
+          }
         </div>
       </div>
     </section>
@@ -197,4 +165,46 @@ export class VaultStatsComponent {
   readonly lintCount = input<number>(0);
 
   readonly jumpTo = output<StatJumpEvent>();
+
+  protected readonly cards = computed<StatCard[]>(() => [
+    {
+      id: "total",
+      label: "Total Items",
+      value: this.totalItems(),
+      icon: "matListAltRound",
+      tone: "neutral",
+      jump: { tab: "explorer", filter: "all" },
+    },
+    {
+      id: "duplicates",
+      label: "Duplicate Groups",
+      value: this.duplicateCount(),
+      icon: "matMergeRound",
+      tone: this.duplicateCount() > 0 ? "warning" : "neutral",
+      jump: { tab: "duplicates" },
+    },
+    {
+      id: "weak",
+      label: "Weak Passwords",
+      value: this.weakCount(),
+      icon: "matWarningRound",
+      tone: this.weakCount() > 0 ? "danger" : "neutral",
+      jump: { tab: "security" },
+    },
+    {
+      id: "fido",
+      label: "FIDO2 Keys",
+      value: this.fidoCount(),
+      icon: "matKeyRound",
+      tone: this.fidoCount() > 0 ? "info" : "neutral",
+      jump: { tab: "explorer", filter: "fido" },
+    },
+  ]);
+
+  protected readonly tier = computed(() => {
+    const score = this.healthScore();
+    if (score >= 80) return { label: "Healthy", tone: "success" };
+    if (score >= 50) return { label: "Needs attention", tone: "warning" };
+    return { label: "At risk", tone: "danger" };
+  });
 }

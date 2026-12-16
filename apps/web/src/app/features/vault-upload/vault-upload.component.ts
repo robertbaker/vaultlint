@@ -29,7 +29,7 @@ export interface VaultFilePayload {
             : 'transition-colors'
         "
         (dragover)="onDragOver($event)"
-        (dragleave)="dragOver.set(false)"
+        (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
         aria-label="Session and vault file controls"
       >
@@ -55,11 +55,12 @@ export interface VaultFilePayload {
               aria-hidden="true"
               (change)="onFileSelected($event)"
             />
-            <button hlmBtn variant="outline" size="xs" (click)="loadSample.emit()">
+            <button hlmBtn variant="outline" size="xs" type="button" (click)="loadSample.emit()">
               Reload sample
             </button>
             <button
               hlmBtn
+              type="button"
               variant="outline"
               size="xs"
               class="hover:text-destructive-readable"
@@ -80,21 +81,24 @@ export interface VaultFilePayload {
             : 'landing-dropzone border-2 border-dashed transition-colors'
         "
         (dragover)="onDragOver($event)"
-        (dragleave)="dragOver.set(false)"
+        (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
         aria-label="Load password manager vault"
       >
-        <div hlmCardContent class="flex flex-col items-center gap-3 py-8 text-center">
+        <div hlmCardContent class="flex flex-col items-center gap-3 px-4 py-8 text-center sm:py-10">
           <div class="landing-upload-icon-badge" aria-hidden="true">
             <ng-icon name="matUploadFileRound" class="landing-upload-icon" />
           </div>
           <div>
             <h2 class="text-base font-semibold">Start with a vault export</h2>
-            <p class="text-muted-foreground text-sm">
+            <p class="text-muted-foreground mx-auto mt-1 max-w-prose text-sm text-pretty">
               Drop a file or choose one. It is read in this browser; optional AI and network checks
               only run when you start them.
             </p>
           </div>
+          @if (dragOver()) {
+            <p class="text-primary text-sm font-medium" role="status">Release to load this file</p>
+          }
           <div class="flex flex-wrap justify-center gap-2">
             <label [class]="fileButtonClasses">
               Choose an export
@@ -105,7 +109,7 @@ export interface VaultFilePayload {
                 (change)="onFileSelected($event)"
               />
             </label>
-            <button hlmBtn variant="outline" (click)="loadSample.emit()">
+            <button hlmBtn type="button" variant="outline" (click)="loadSample.emit()">
               Try the sample vault
             </button>
           </div>
@@ -113,6 +117,13 @@ export interface VaultFilePayload {
             JSON, CSV, XML, and 1PUX supported. Encrypted exports are rejected; export CSV or XML
             from KeePass first.
           </p>
+          <ul class="landing-trust-list" aria-label="Privacy guarantees">
+            <li><ng-icon name="matLockRound" aria-hidden="true" /> Stays in your browser</li>
+            <li><ng-icon name="matShieldRound" aria-hidden="true" /> No account needed</li>
+            <li>
+              <ng-icon name="matCheckCircleRound" aria-hidden="true" /> Original file untouched
+            </li>
+          </ul>
           @if (readableProviders().length > 0) {
             <details class="landing-cli-import animated-details">
               <summary>
@@ -123,6 +134,7 @@ export interface VaultFilePayload {
                 @for (p of readableProviders(); track p.id) {
                   <button
                     hlmBtn
+                    type="button"
                     variant="outline"
                     size="xs"
                     [disabled]="vendorBusy()"
@@ -167,6 +179,13 @@ export class VaultUploadComponent {
   protected onDragOver(event: DragEvent): void {
     event.preventDefault();
     this.dragOver.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    // Ignore leave events fired when moving between child elements of the drop zone.
+    const next = event.relatedTarget as Node | null;
+    if (next && (event.currentTarget as HTMLElement).contains(next)) return;
+    this.dragOver.set(false);
   }
 
   protected async onDrop(event: DragEvent): Promise<void> {

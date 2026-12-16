@@ -88,6 +88,31 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
   host: {
     "(document:keydown)": "onKeydown($event)",
   },
+  styles: `
+    .vl-avatar {
+      --vl-hue: 250;
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.625rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1;
+      background: light-dark(oklch(0.93 0.045 var(--vl-hue)), oklch(0.33 0.07 var(--vl-hue)));
+      color: light-dark(oklch(0.42 0.12 var(--vl-hue)), oklch(0.9 0.08 var(--vl-hue)));
+    }
+    .vl-avatar-sm {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.4rem;
+      font-size: 0.7rem;
+    }
+    .vl-compact td {
+      padding-block: 0.25rem;
+    }
+  `,
   template: `
     <div class="@container space-y-3.5">
       <!-- Primary search & filter toolbar -->
@@ -127,6 +152,29 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               [ngTemplateOutlet]="filterControls"
               [ngTemplateOutletContext]="{ mobile: false }"
             />
+            <hlm-native-select
+              [value]="mobileSortValue()"
+              (valueChange)="onMobileSortChange($event)"
+              aria-label="Sort vault items"
+            >
+              <option hlmNativeSelectOption value="default">Sort: Default</option>
+              <option hlmNativeSelectOption value="name-asc">Sort: Name (A–Z)</option>
+              <option hlmNativeSelectOption value="name-desc">Sort: Name (Z–A)</option>
+              <option hlmNativeSelectOption value="username-asc">Sort: Username</option>
+              <option hlmNativeSelectOption value="status-desc">Sort: Issues first</option>
+            </hlm-native-select>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              [attr.aria-pressed]="compact()"
+              [attr.aria-label]="compact() ? 'Use comfortable rows' : 'Use compact rows'"
+              [title]="compact() ? 'Comfortable rows' : 'Compact rows'"
+              (click)="compact.set(!compact())"
+            >
+              <ng-icon name="matTuneRound" class="size-4" aria-hidden="true" />
+            </button>
           </div>
 
           @if (hasActiveFilters()) {
@@ -175,6 +223,24 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           </div>
         }
       </search>
+
+      @if (filterMode() === "all" && quickChips().length > 0) {
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick filters">
+          <span class="text-muted-foreground text-xs">Needs attention:</span>
+          @for (chip of quickChips(); track chip.mode) {
+            <button
+              type="button"
+              class="border-border bg-card hover:bg-muted focus-visible:ring-ring/50 inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
+              [attr.aria-label]="'Show ' + chip.label.toLowerCase() + ' only (' + chip.count + ')'"
+              (click)="filterMode.set(chip.mode)"
+            >
+              <span class="size-1.5 rounded-full" [class]="chip.dot" aria-hidden="true"></span>
+              {{ chip.short }}
+              <span class="text-muted-foreground tabular-nums">{{ chip.count }}</span>
+            </button>
+          }
+        </div>
+      }
 
       <!-- Summary, active filter chips & mobile select-all -->
       <div class="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -267,9 +333,11 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       <!-- Bulk action bar -->
       @if (selectedIndices().length > 0) {
         <div
-          class="border-primary/30 bg-primary/5 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs"
+          role="region"
+          aria-label="Bulk actions for selected items"
+          class="border-primary/30 bg-primary/5 sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
         >
-          <span class="font-medium">
+          <span class="font-medium" aria-live="polite">
             {{ selectedIndices().length }}
             {{ selectedIndices().length === 1 ? "item" : "items" }} selected
           </span>
@@ -308,6 +376,13 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       @if (table.getRowModel().rows.length === 0) {
         <hlm-empty class="border">
           <div hlmEmptyHeader>
+            <div hlmEmptyMedia variant="icon">
+              <ng-icon
+                [name]="hasActiveFilters() ? 'matSearchRound' : 'matLockRound'"
+                class="size-5"
+                aria-hidden="true"
+              />
+            </div>
             <div hlmEmptyTitle>
               {{ hasActiveFilters() ? "No vault items match" : "No vault items yet" }}
             </div>
@@ -372,6 +447,12 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   </button>
                 </div>
 
+                <span
+                  class="vl-avatar mt-0.5"
+                  [style.--vl-hue]="avatarHue(row.original.name)"
+                  aria-hidden="true"
+                  >{{ avatarInitial(row.original.name) }}</span
+                >
                 <div class="min-w-0 flex-1 space-y-1 pt-0.5">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h3 class="min-w-0 flex-1 text-sm leading-snug font-semibold">
@@ -566,9 +647,9 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   <button
                     hlmBtn
                     type="button"
-                    variant="danger"
+                    variant="outline"
                     size="xs"
-                    class="min-h-9"
+                    class="hover:bg-destructive/10 hover:text-destructive-readable hover:border-destructive/40 min-h-9"
                     (click)="deleteRow.emit(row.original)"
                     [attr.aria-label]="'Delete ' + row.original.name"
                   >
@@ -587,7 +668,8 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           tabindex="0"
           role="region"
           aria-label="Vault items table"
-          class="border-border scroll-shadow-y hidden max-h-[560px] [scrollbar-gutter:stable] overscroll-contain rounded-md border @[44rem]:block"
+          [class.vl-compact]="compact()"
+          class="border-border scroll-shadow-y hidden max-h-[640px] [scrollbar-gutter:stable] overscroll-contain rounded-md border @[44rem]:block"
         >
           <table hlmTable>
             <thead hlmTHead class="bg-card/95 sticky top-0 z-10 backdrop-blur">
@@ -644,7 +726,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               @for (row of table.getRowModel().rows; track row.original.key) {
                 <tr
                   hlmTr
-                  class="content-auto"
+                  class="content-auto group/row"
                   [attr.data-state]="row.getIsSelected() ? 'selected' : null"
                 >
                   @for (cell of row.getAllCells(); track cell.id) {
@@ -667,8 +749,9 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           class="text-muted-foreground flex flex-wrap items-center justify-between gap-3 text-xs"
         >
           <span class="tabular-nums">
-            Page {{ pagination().pageIndex + 1 }} of {{ table.getPageCount() }} ·
-            {{ rows().length }} {{ rows().length === 1 ? "item" : "items" }}
+            Showing {{ pageRangeStart() }}–{{ pageRangeEnd() }} of {{ rows().length }}
+            {{ rows().length === 1 ? "item" : "items" }} · Page {{ pagination().pageIndex + 1 }} of
+            {{ table.getPageCount() }}
           </span>
           <div class="flex items-center gap-2">
             <hlm-native-select
@@ -843,44 +926,73 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     </ng-template>
 
     <ng-template #nameCell let-context>
-      <div class="flex min-w-0 flex-nowrap items-center gap-1.5">
-        <button
-          type="button"
-          class="touch-target inline-flex size-6 shrink-0 items-center justify-center rounded text-sm leading-none transition-colors hover:scale-110"
-          [class]="context.row.original.isFavorite ? 'text-warning' : 'text-muted-foreground/50'"
-          (click)="toggleFavorite.emit(context.row.original.index)"
-          [attr.aria-pressed]="context.row.original.isFavorite"
-          [attr.aria-label]="
-            context.row.original.isFavorite
-              ? 'Unstar ' + context.row.original.name
-              : 'Favorite ' + context.row.original.name
-          "
+      <div class="flex min-w-0 flex-nowrap items-center gap-2.5">
+        <span
+          class="vl-avatar"
+          [class.vl-avatar-sm]="compact()"
+          [style.--vl-hue]="avatarHue(context.row.original.name)"
+          aria-hidden="true"
+          >{{ avatarInitial(context.row.original.name) }}</span
         >
-          {{ context.row.original.isFavorite ? "★" : "☆" }}
-        </button>
-        <button
-          type="button"
-          class="min-h-6 max-w-44 truncate text-left hover:underline"
-          [title]="context.row.original.name"
-          (click)="editRow.emit(context.row.original)"
-        >
-          <span class="font-medium">{{ context.row.original.name }}</span>
-        </button>
-        @if (context.row.original.itemType !== 1 || context.row.original.isMobileApp) {
-          <span hlmBadge variant="secondary" size="sm" class="shrink-0">
-            {{ itemTypeLabel(context.row.original) }}
-          </span>
-        }
-        @if (context.row.original.folderName) {
-          <span
-            hlmBadge
-            variant="outline"
-            size="sm"
-            class="max-w-28 shrink-0 truncate"
-            [title]="context.row.original.folderName"
-            >{{ context.row.original.folderName }}</span
-          >
-        }
+        <div class="min-w-0">
+          <div class="flex min-w-0 items-center gap-1">
+            <button
+              type="button"
+              class="min-h-6 max-w-56 truncate text-left hover:underline"
+              [title]="context.row.original.name"
+              (click)="editRow.emit(context.row.original)"
+            >
+              <span class="font-medium">{{ context.row.original.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="touch-target inline-flex size-6 shrink-0 items-center justify-center rounded text-sm leading-none transition-colors hover:scale-110"
+              [class]="
+                context.row.original.isFavorite ? 'text-warning' : 'text-muted-foreground/40'
+              "
+              (click)="toggleFavorite.emit(context.row.original.index)"
+              [attr.aria-pressed]="context.row.original.isFavorite"
+              [attr.aria-label]="
+                context.row.original.isFavorite
+                  ? 'Unstar ' + context.row.original.name
+                  : 'Favorite ' + context.row.original.name
+              "
+            >
+              {{ context.row.original.isFavorite ? "★" : "☆" }}
+            </button>
+          </div>
+          @if (!compact()) {
+            <div class="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
+              @if (context.row.original.uris.length > 0) {
+                <span class="max-w-48 truncate" [title]="context.row.original.uris.join(', ')">{{
+                  domainOf(context.row.original.uris[0])
+                }}</span>
+                @if (extraUriCount(context.row.original.uris) > 0) {
+                  <span hlmBadge variant="outline" size="sm" class="shrink-0 tabular-nums">
+                    +{{ extraUriCount(context.row.original.uris) }}
+                  </span>
+                }
+              } @else {
+                <span>No website</span>
+              }
+              @if (context.row.original.itemType !== 1 || context.row.original.isMobileApp) {
+                <span hlmBadge variant="secondary" size="sm" class="shrink-0">
+                  {{ itemTypeLabel(context.row.original) }}
+                </span>
+              }
+              @if (context.row.original.folderName) {
+                <span
+                  hlmBadge
+                  variant="outline"
+                  size="sm"
+                  class="max-w-28 shrink-0 truncate"
+                  [title]="context.row.original.folderName"
+                  >{{ context.row.original.folderName }}</span
+                >
+              }
+            </div>
+          }
+        </div>
       </div>
     </ng-template>
 
@@ -975,26 +1087,6 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       </div>
     </ng-template>
 
-    <ng-template #urisCell let-context>
-      @if (context.row.original.uris.length > 0) {
-        <div class="flex max-w-52 items-center gap-1.5 text-xs">
-          <span
-            class="text-muted-foreground min-w-0 truncate"
-            [title]="context.row.original.uris.join(', ')"
-          >
-            {{ context.row.original.uris[0] }}
-          </span>
-          @if (extraUriCount(context.row.original.uris) > 0) {
-            <span hlmBadge variant="outline" size="sm" class="shrink-0 tabular-nums">
-              +{{ extraUriCount(context.row.original.uris) }}
-            </span>
-          }
-        </div>
-      } @else {
-        <span class="text-muted-foreground text-xs">—</span>
-      }
-    </ng-template>
-
     <ng-template #statusCell let-context>
       <ng-container
         [ngTemplateOutlet]="statusBadges"
@@ -1003,26 +1095,29 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     </ng-template>
 
     <ng-template #actionsCell let-context>
-      <div class="inline-flex gap-1.5">
+      <div
+        class="inline-flex gap-1 opacity-100 transition-opacity [@media(hover:hover)]:opacity-50 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100"
+      >
         <button
           hlmBtn
-          variant="outline"
-          size="xs"
+          variant="ghost"
+          size="icon-sm"
           [attr.aria-label]="'Edit ' + context.row.original.name"
+          [title]="'Edit ' + context.row.original.name"
           (click)="editRow.emit(context.row.original)"
         >
-          <ng-icon name="matEditRound" class="size-3.5" aria-hidden="true" />
-          Edit
+          <ng-icon name="matEditRound" class="size-4" aria-hidden="true" />
         </button>
         <button
           hlmBtn
-          variant="danger"
-          size="xs"
+          variant="ghost"
+          size="icon-sm"
+          class="hover:bg-destructive/10 hover:text-destructive-readable"
           [attr.aria-label]="'Delete ' + context.row.original.name"
+          [title]="'Delete ' + context.row.original.name"
           (click)="deleteRow.emit(context.row.original)"
         >
-          <ng-icon name="matDeleteRound" class="size-3.5" aria-hidden="true" />
-          Delete
+          <ng-icon name="matDeleteRound" class="size-4" aria-hidden="true" />
         </button>
       </div>
     </ng-template>
@@ -1030,6 +1125,48 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
 })
 export class VaultExplorerComponent {
   protected readonly String = String;
+  protected readonly compact = signal(false);
+
+  protected readonly quickChips = computed(() => {
+    const rows = this.rows();
+    const defs: Array<{
+      mode: ExplorerFilterMode;
+      short: string;
+      label: string;
+      dot: string;
+      count: number;
+    }> = [
+      {
+        mode: "weak",
+        short: "Weak",
+        label: FILTER_MODE_LABELS.weak,
+        dot: "bg-destructive",
+        count: rows.filter((r) => r.isWeak).length,
+      },
+      {
+        mode: "reused",
+        short: "Reused",
+        label: FILTER_MODE_LABELS.reused,
+        dot: "bg-warning",
+        count: rows.filter((r) => r.isReused).length,
+      },
+      {
+        mode: "duplicate",
+        short: "Duplicates",
+        label: FILTER_MODE_LABELS.duplicate,
+        dot: "bg-warning",
+        count: rows.filter((r) => r.isDup).length,
+      },
+      {
+        mode: "favorite",
+        short: "Favorites",
+        label: FILTER_MODE_LABELS.favorite,
+        dot: "bg-primary",
+        count: rows.filter((r) => r.isFavorite).length,
+      },
+    ];
+    return defs.filter((d) => d.count > 0);
+  });
 
   readonly rows = input.required<ExplorerRow[]>();
   /** Changes whenever the open vault is replaced or cleared; drops selection from the old vault. */
@@ -1058,12 +1195,17 @@ export class VaultExplorerComponent {
   private readonly nameCell = viewChild.required<TemplateRef<unknown>>("nameCell");
   private readonly usernameCell = viewChild.required<TemplateRef<unknown>>("usernameCell");
   private readonly passwordCell = viewChild.required<TemplateRef<unknown>>("passwordCell");
-  private readonly urisCell = viewChild.required<TemplateRef<unknown>>("urisCell");
   private readonly statusCell = viewChild.required<TemplateRef<unknown>>("statusCell");
   private readonly actionsCell = viewChild.required<TemplateRef<unknown>>("actionsCell");
 
   protected readonly sorting = signal<SortingState>([]);
   protected readonly pagination = signal<PaginationState>({ pageIndex: 0, pageSize: 10 });
+  protected readonly pageRangeStart = computed(() =>
+    this.rows().length === 0 ? 0 : this.pagination().pageIndex * this.pagination().pageSize + 1,
+  );
+  protected readonly pageRangeEnd = computed(() =>
+    Math.min(this.rows().length, (this.pagination().pageIndex + 1) * this.pagination().pageSize),
+  );
   protected readonly rowSelection = signal<RowSelectionState>({});
   protected readonly bulkFolderTarget = signal("");
   protected readonly mobileFiltersOpen = signal(false);
@@ -1116,11 +1258,6 @@ export class VaultExplorerComponent {
       id: "password",
       header: "Password",
       cell: () => this.passwordCell(),
-    }),
-    columnHelper.display({
-      id: "uris",
-      header: "URIs",
-      cell: () => this.urisCell(),
     }),
     columnHelper.accessor(
       (row) =>
@@ -1256,6 +1393,27 @@ export class VaultExplorerComponent {
         if (changed) this.rowSelection.set(next);
       });
     });
+  }
+
+  protected avatarInitial(name: string): string {
+    const ch = [...name.trim()][0];
+    return ch ? ch.toUpperCase() : "?";
+  }
+
+  /** Stable 0-359 hue per name (case-insensitive) so the same site always gets the same colour. */
+  protected avatarHue(name: string): number {
+    let h = 0;
+    for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.codePointAt(0)!) % 360;
+    return h;
+  }
+
+  protected domainOf(uri: string): string {
+    try {
+      const u = new URL(uri);
+      return u.hostname || uri;
+    } catch {
+      return uri;
+    }
   }
 
   protected itemTypeLabel(row: ExplorerRow): string {
