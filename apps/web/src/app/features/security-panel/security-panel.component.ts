@@ -3,6 +3,7 @@ import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
+import { HlmLabelImports } from "@spartan-ng/helm/label";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
 import { HlmProgressImports } from "@spartan-ng/helm/progress";
 
@@ -23,6 +24,7 @@ import type {
     ...HlmBadgeImports,
     ...HlmButtonImports,
     ...HlmCardImports,
+    ...HlmLabelImports,
     ...HlmNativeSelectImports,
     ...HlmProgressImports,
   ],
@@ -95,6 +97,7 @@ import type {
                 type="button"
                 class="focus-visible:ring-ring/50 hover:bg-muted/60 flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
                 [class]="tile.count > 0 ? tile.alertClass : 'border-border bg-background'"
+                [attr.aria-pressed]="findingFilter() === tile.id"
                 [disabled]="tile.id === 'network' && tile.count === 0"
                 (click)="findingFilter.set(tile.id)"
               >
@@ -211,10 +214,13 @@ import type {
           </div>
 
           <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2">
-            <label class="flex items-center gap-2 text-xs font-medium">
-              <span class="text-muted-foreground">Length</span>
+            <div class="flex items-center gap-2">
+              <label hlmLabel for="security-pw-length" class="text-muted-foreground text-xs">
+                Length
+              </label>
               <hlm-native-select
                 size="sm"
+                selectId="security-pw-length"
                 [value]="String(passwordLength())"
                 (valueChange)="onLengthChange($event)"
                 aria-label="Generated password length"
@@ -224,7 +230,7 @@ import type {
                 <option hlmNativeSelectOption value="24">24 chars</option>
                 <option hlmNativeSelectOption value="32">32 chars</option>
               </hlm-native-select>
-            </label>
+            </div>
             <button
               hlmBtn
               type="button"

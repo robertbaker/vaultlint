@@ -354,7 +354,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         <div
           role="region"
           aria-label="Bulk actions for selected items"
-          class="border-primary/30 bg-primary/5 sticky top-16 z-10 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
+          class="border-primary/30 bg-primary/5 sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
         >
           <span class="font-medium" aria-live="polite">
             {{ selectedIndices().length }}
@@ -697,7 +697,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           class="border-border scroll-shadow-y hidden max-h-[640px] [scrollbar-gutter:stable] overscroll-contain rounded-md border @[44rem]:block"
         >
           <table hlmTable>
-            <thead hlmTHead class="bg-card/95 sticky top-0 z-10 backdrop-blur">
+            <thead hlmTHead class="bg-card sticky top-0 z-[5]">
               @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
                 <tr hlmTr>
                   @for (header of headerGroup.headers; track header.id) {
@@ -705,11 +705,13 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                       hlmTh
                       scope="col"
                       [attr.aria-sort]="
-                        header.column.getIsSorted() === 'asc'
-                          ? 'ascending'
-                          : header.column.getIsSorted() === 'desc'
-                            ? 'descending'
-                            : null
+                        header.column.getCanSort()
+                          ? header.column.getIsSorted() === 'asc'
+                            ? 'ascending'
+                            : header.column.getIsSorted() === 'desc'
+                              ? 'descending'
+                              : 'none'
+                          : null
                       "
                       [class]="header.id === 'actions' ? 'text-right' : ''"
                     >
@@ -717,7 +719,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                         @if (header.column.getCanSort()) {
                           <button
                             type="button"
-                            class="group hover:text-foreground inline-flex min-h-6 items-center gap-1 font-medium"
+                            class="group hover:text-foreground inline-flex min-h-9 items-center gap-1 font-medium"
                             (click)="header.column.getToggleSortingHandler()?.($event)"
                           >
                             <ng-container *flexRenderHeader="header; let text">
@@ -738,7 +740,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                             } @else {
                               <ng-icon
                                 name="matSwapVertRound"
-                                class="text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60 [@media(hover:none)]:opacity-50"
+                                class="text-muted-foreground size-3.5 shrink-0 opacity-40 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                                 aria-hidden="true"
                               />
                             }
@@ -933,7 +935,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     </ng-template>
 
     <ng-template #selectHeader>
-      <label class="inline-flex size-6 cursor-pointer items-center justify-center">
+      <label class="touch-target inline-flex size-6 cursor-pointer items-center justify-center">
         <input
           type="checkbox"
           class="accent-primary size-4"
@@ -946,7 +948,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     </ng-template>
 
     <ng-template #selectCell let-context>
-      <label class="inline-flex size-6 cursor-pointer items-center justify-center">
+      <label class="touch-target inline-flex size-6 cursor-pointer items-center justify-center">
         <input
           type="checkbox"
           class="accent-primary size-4"
@@ -1040,6 +1042,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             hlmBtn
             variant="ghost"
             size="icon-xs"
+            class="touch-target"
             (click)="
               onCopyField(context.row.original.key, 'username', context.row.original.username)
             "
@@ -1079,6 +1082,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             hlmBtn
             variant="ghost"
             size="icon-xs"
+            class="touch-target"
             (click)="toggleReveal.emit(context.row.original.key)"
             [attr.aria-label]="
               (revealedIds().has(context.row.original.key) ? 'Hide' : 'Show') +
@@ -1100,6 +1104,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             hlmBtn
             variant="ghost"
             size="icon-xs"
+            class="touch-target"
             (click)="
               onCopyField(context.row.original.key, 'password', context.row.original.password)
             "
@@ -1132,7 +1137,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
 
     <ng-template #actionsCell let-context>
       <div
-        class="inline-flex gap-1 opacity-100 transition-opacity [@media(hover:hover)]:opacity-50 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100"
+        class="inline-flex gap-1 opacity-100 transition-opacity [@media(hover:hover)]:opacity-75 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100"
       >
         <button
           hlmBtn

@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -86,12 +87,17 @@ const STARTER_PROMPTS_NO_VAULT = [
     role: "dialog",
     "aria-label": "Vault Assistant",
     "(keydown.escape)": "closed.emit()",
+    "(keydown)": "onHostKeydown($event)",
   },
   templateUrl: "./assistant-panel.component.html",
 })
 export class AssistantPanelComponent {
   protected readonly assistant = inject(VaultAssistantService);
   private readonly store = inject(VaultStoreService);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly previouslyFocused =
+    typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
 
   readonly closed = output<void>();
 
@@ -99,6 +105,7 @@ export class AssistantPanelComponent {
   protected readonly draft = signal("");
   protected readonly copiedEntryId = signal<string | null>(null);
   private readonly scroller = viewChild<ElementRef<HTMLElement>>("scroller");
+  private readonly composer = viewChild<ElementRef<HTMLTextAreaElement>>("composer");
 
   protected readonly providers = Object.values(AI_PROVIDER_REGISTRY);
   protected readonly selectedProviderMeta = computed(
@@ -112,6 +119,18 @@ export class AssistantPanelComponent {
   );
 
   constructor() {
+    queueMicrotask(() => {
+      const target =
+        this.composer()?.nativeElement ?? this.getFocusableElements()[0] ?? this.host.nativeElement;
+      target?.focus?.();
+    });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.previouslyFocused?.isConnected) {
+        this.previouslyFocused.focus();
+      }
+    });
+
     effect(() => {
       // Re-run whenever entries or thinking state updates to keep the latest message visible.
       this.assistant.entries();
@@ -121,6 +140,33 @@ export class AssistantPanelComponent {
         if (el) el.scrollTop = el.scrollHeight;
       });
     });
+  }
+
+  protected onHostKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Tab") return;
+    const focusables = this.getFocusableElements();
+    if (focusables.length === 0) return;
+    const first = focusables[0]!;
+    const last = focusables[focusables.length - 1]!;
+    const active = document.activeElement as HTMLElement | null;
+
+    if (event.shiftKey) {
+      if (active === first || !this.host.nativeElement.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !this.host.nativeElement.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  private getFocusableElements(): HTMLElement[] {
+    const selector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(selector)).filter(
+      (el) => el.offsetParent !== null || el === document.activeElement,
+    );
   }
 
   protected onProviderChange(value: string | null | undefined): void {

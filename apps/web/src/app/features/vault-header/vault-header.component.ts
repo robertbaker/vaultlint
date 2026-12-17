@@ -333,7 +333,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     hlmBtn
                     variant="outline"
                     size="sm"
-                    class="w-full justify-start sm:hidden"
+                    class="touch-target w-full justify-start sm:hidden"
                     [disabled]="vendorBusy()"
                     (click)="onPushToVendorClick()"
                   >
@@ -379,7 +379,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="justify-start"
+                    class="touch-target justify-start"
                     (click)="onCompareFormatsClick()"
                   >
                     <ng-icon name="matCompareArrowsRound" class="size-4" aria-hidden="true" />
@@ -390,7 +390,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="justify-start"
+                    class="touch-target justify-start"
                     (click)="onExportReportClick()"
                   >
                     <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
@@ -401,7 +401,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="justify-start"
+                    class="touch-target justify-start"
                     aria-haspopup="dialog"
                     (click)="onStartTourClick()"
                   >
@@ -413,7 +413,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="justify-between"
+                    class="touch-target justify-between"
                     data-open-changelog
                     (click)="onOpenChangelogClick()"
                   >
@@ -434,7 +434,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     hlmBtn
                     variant="ghost"
                     size="sm"
-                    class="justify-start"
+                    class="touch-target justify-start"
                     [href]="docsUrl"
                     target="_blank"
                     rel="noopener"
@@ -446,7 +446,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     hlmBtn
                     variant="ghost"
                     size="sm"
-                    class="justify-start"
+                    class="touch-target justify-start"
                     [href]="bugReportUrl"
                     target="_blank"
                     rel="noopener noreferrer"

@@ -445,7 +445,7 @@
                   >
                   }
                 </td>
-                <td class="py-2 sm:text-right">
+                <td class="py-2 sm:text-right" data-label="Target">
                   @if (result.ok) { @if (store.exportFormat() === result.report.format) {
                   <span hlmBadge variant="default" size="sm">Selected</span>
                   } @else {
@@ -459,6 +459,12 @@
                     Use format
                   </button>
                   } }
+                </td>
+              </tr>
+              } @empty {
+              <tr class="border-t">
+                <td colspan="3" class="text-muted-foreground py-4 text-center text-xs">
+                  No export formats match the selected filter.
                 </td>
               </tr>
               }

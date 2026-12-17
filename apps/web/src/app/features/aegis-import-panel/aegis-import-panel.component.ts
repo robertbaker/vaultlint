@@ -51,6 +51,7 @@ import { parseErrorMessage } from "../../core/parse-error";
         </p>
         <div
           [class.border-primary]="dragOver()"
+          [attr.aria-busy]="importing()"
           class="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-3.5"
         >
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -73,6 +74,21 @@ import { parseErrorMessage } from "../../core/parse-error";
             />
           </label>
         </div>
+
+        @if (importing()) {
+          <p class="text-muted-foreground text-xs" role="status" aria-live="polite">
+            Importing FIDO export…
+          </p>
+        }
+
+        @if (errorMessage()) {
+          <p
+            class="border-destructive/40 bg-destructive/5 text-destructive rounded-md border p-2.5 text-sm"
+            role="alert"
+          >
+            {{ errorMessage() }}
+          </p>
+        }
 
         @if (statusMessage()) {
           <p
@@ -106,6 +122,8 @@ export class AegisImportPanelComponent {
     { title: "Review and undo", detail: "Changes appear in Activity and support Undo." },
   ];
   protected readonly statusMessage = signal("");
+  protected readonly errorMessage = signal("");
+  protected readonly importing = signal(false);
   protected readonly dragOver = signal(false);
 
   setStatus(message: string): void {
@@ -133,11 +151,17 @@ export class AegisImportPanelComponent {
   }
 
   private async readFile(file: File): Promise<void> {
+    this.importing.set(true);
+    this.errorMessage.set("");
     try {
       const parsed: unknown = JSON.parse(await file.text());
       this.aegisLoaded.emit(parsed);
     } catch (err) {
-      this.parseError.emit(parseErrorMessage(err));
+      const msg = parseErrorMessage(err);
+      this.errorMessage.set(msg);
+      this.parseError.emit(msg);
+    } finally {
+      this.importing.set(false);
     }
   }
 }

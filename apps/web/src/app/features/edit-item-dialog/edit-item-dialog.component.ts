@@ -200,6 +200,7 @@ export interface EditItemResult {
                 autocomplete="off"
                 spellcheck="false"
                 [type]="showPassword() ? 'text' : 'password'"
+                [attr.aria-describedby]="password() ? 'edit-password-strength' : null"
                 [value]="password()"
                 (input)="password.set($any($event.target).value)"
               />
@@ -243,7 +244,12 @@ export interface EditItemResult {
               </div>
             </div>
             @if (password()) {
-              <div class="space-y-1.5 pt-1 text-xs" role="status" aria-live="polite">
+              <div
+                id="edit-password-strength"
+                class="space-y-1.5 pt-1 text-xs"
+                role="status"
+                aria-live="polite"
+              >
                 <div class="grid grid-cols-3 gap-1.5" aria-hidden="true">
                   <div
                     class="h-1.5 rounded-full transition-colors"
@@ -410,6 +416,7 @@ export class EditItemDialogComponent {
     this.uris.set("");
     this.notes.set("");
     this.modal().open();
+    queueMicrotask(() => this.nameInput()?.nativeElement.focus());
   }
 
   open(row: ExplorerRow): void {
@@ -426,6 +433,7 @@ export class EditItemDialogComponent {
     this.uris.set(row.uris.join("\n"));
     this.notes.set(row.item.notes || "");
     this.modal().open();
+    queueMicrotask(() => this.nameInput()?.nativeElement.focus());
   }
 
   setPassword(nextPassword: string): void {

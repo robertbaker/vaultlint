@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from "@angular/core";
+import { Component, computed, effect, input, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
@@ -107,9 +107,11 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                   hlmInput
                   id="ai-tab-api-key"
                   type="password"
+                  autocomplete="off"
                   autocapitalize="none"
                   autocorrect="off"
                   spellcheck="false"
+                  aria-describedby="ai-tab-privacy-note"
                   placeholder="Enter provider API key"
                   [value]="aiApiKey()"
                   (input)="aiApiKey.set($any($event.target).value)"
@@ -131,21 +133,23 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             </div>
           </div>
 
-          @if (isNonLocalEndpoint()) {
-            <div hlmWarningBox color="warning" compact="true">
-              <strong>Non-Local (Cloud) AI Disclaimer:</strong> Running actions with
-              <strong>{{ selectedProviderMeta().displayName }}</strong> sends item names and
-              hostnames over the network, subject to that provider's privacy terms. Secrets and item
-              IDs stay in this browser. Select <strong>Ollama (Local)</strong> on
-              <code>127.0.0.1</code> to keep requests offline.
-            </div>
-          } @else {
-            <p class="text-muted-foreground text-xs">
-              Running locally at
-              <code>{{ aiBaseUrl().trim() || selectedProviderMeta().defaultBaseUrl }}</code>. No
-              vault metadata leaves your machine. All edits support Undo / Redo.
-            </p>
-          }
+          <div id="ai-tab-privacy-note">
+            @if (isNonLocalEndpoint()) {
+              <div hlmWarningBox color="warning" compact="true">
+                <strong>Non-Local (Cloud) AI Disclaimer:</strong> Running actions with
+                <strong>{{ selectedProviderMeta().displayName }}</strong> sends item names and
+                hostnames over the network, subject to that provider's privacy terms. Secrets and
+                item IDs stay in this browser. Select <strong>Ollama (Local)</strong> on
+                <code>127.0.0.1</code> to keep requests offline.
+              </div>
+            } @else {
+              <p class="text-muted-foreground text-xs">
+                Running locally at
+                <code>{{ aiBaseUrl().trim() || selectedProviderMeta().defaultBaseUrl }}</code>. No
+                vault metadata leaves your machine. All edits support Undo / Redo.
+              </p>
+            }
+          </div>
         </div>
       </section>
 
@@ -176,6 +180,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 variant="default"
                 size="sm"
                 [disabled]="aiRunning()"
+                [attr.aria-busy]="aiRunning()"
                 (click)="organizeAi.emit(buildConfig())"
               >
                 {{
@@ -187,6 +192,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 variant="outline"
                 size="sm"
                 [disabled]="aiRunning()"
+                [attr.aria-busy]="aiRunning()"
                 (click)="categorizeAi.emit(buildConfig())"
               >
                 {{
@@ -219,6 +225,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 variant="outline"
                 size="sm"
                 [disabled]="aiRunning()"
+                [attr.aria-busy]="aiRunning()"
                 (click)="suggestUrisAi.emit(buildConfig())"
               >
                 {{ aiActiveTask() === "suggest-uris" ? "Scanning..." : "Suggest Missing URIs" }}
@@ -245,6 +252,13 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                   </div>
                 }
               </div>
+            } @else if (completedTasks().has("suggest-uris") && !aiRunning()) {
+              <p
+                class="text-muted-foreground rounded-md border border-dashed p-2.5 text-xs"
+                role="status"
+              >
+                No missing URI suggestions found.
+              </p>
             }
           </div>
         </section>
@@ -264,6 +278,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             variant="outline"
             size="sm"
             [disabled]="aiRunning()"
+            [attr.aria-busy]="aiRunning()"
             (click)="detectDuplicatesAi.emit(buildConfig())"
           >
             {{ aiActiveTask() === "duplicates" ? "Checking..." : "Find Possible Duplicates" }}
@@ -327,6 +342,15 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
               </div>
             }
           </div>
+        } @else if (completedTasks().has("duplicates") && !aiRunning()) {
+          <div hlmCardContent class="pt-0">
+            <p
+              class="text-muted-foreground rounded-md border border-dashed p-3 text-xs"
+              role="status"
+            >
+              No possible duplicate groups found.
+            </p>
+          </div>
         }
       </section>
 
@@ -341,6 +365,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             variant="outline"
             size="sm"
             [disabled]="aiRunning()"
+            [attr.aria-busy]="aiRunning()"
             (click)="analyzeHygieneAi.emit(buildConfig())"
           >
             {{ aiActiveTask() === "hygiene" ? "Checking..." : "Review Vault Patterns" }}
@@ -354,8 +379,13 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
           @if (hygieneFindings().length === 0 && aiActiveTask() !== "hygiene") {
             <p
               class="text-muted-foreground border-border rounded-md border border-dashed p-3 text-xs"
+              role="status"
             >
-              No review has run yet. Choose Review Vault Patterns to get suggestions.
+              {{
+                completedTasks().has("hygiene")
+                  ? "Review complete: no naming, folder, or domain issues found."
+                  : "No review has run yet. Choose Review Vault Patterns to get suggestions."
+              }}
             </p>
           }
           @if (hygieneFindings().length > 0) {
@@ -422,6 +452,22 @@ export class AiAssistantPanelComponent {
   protected readonly aiModel = signal("");
   protected readonly aiApiKey = signal("");
   protected readonly aiBaseUrl = signal("");
+  protected readonly completedTasks = signal<Set<string>>(new Set());
+  private activeTaskSnapshot: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const running = this.aiRunning();
+      const task = this.aiActiveTask();
+      if (running && task) {
+        this.activeTaskSnapshot = task;
+      } else if (!running && this.activeTaskSnapshot) {
+        const finished = this.activeTaskSnapshot;
+        this.activeTaskSnapshot = null;
+        this.completedTasks.update((prev) => new Set([...prev, finished]));
+      }
+    });
+  }
   protected readonly selectedProviderMeta = computed(() => AI_PROVIDER_REGISTRY[this.aiProvider()]);
   protected readonly isNonLocalEndpoint = computed(() =>
     isNonLocalAiEndpoint(this.aiProvider(), this.aiBaseUrl()),

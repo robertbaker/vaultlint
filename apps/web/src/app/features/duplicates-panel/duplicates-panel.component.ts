@@ -111,7 +111,8 @@ import type { DuplicateGroup } from "../../core/vault.models";
               </div>
             }
             <div
-              class="-mx-1 flex snap-x snap-mandatory [scrollbar-gutter:stable] gap-2.5 overflow-x-auto px-1 pb-1"
+              class="scroll-fade-x -mx-1 flex snap-x snap-mandatory [scrollbar-gutter:stable] gap-2.5 overflow-x-auto px-1 pb-1"
+              tabindex="0"
               role="group"
               [attr.aria-label]="'Compare ' + group.items.length + ' entries named ' + group.name"
             >

@@ -74,7 +74,7 @@ export interface BatchEditRequest {
           <div hlmCardContent class="space-y-4">
             <form class="space-y-4" (submit)="$event.preventDefault(); onPreview()">
               <div class="vl-step-title"><span class="vl-step-n">1</span>Choose what to edit</div>
-              <div class="grid gap-3 sm:grid-cols-2">
+              <div class="grid gap-3 @lg:grid-cols-2">
                 <div class="space-y-1.5">
                   <label hlmLabel for="batch-field">Target Field</label>
                   <hlm-native-select
@@ -136,11 +136,12 @@ export interface BatchEditRequest {
                 <input
                   hlmInput
                   id="batch-replacement"
+                  aria-describedby="batch-replacement-hint"
                   [placeholder]="replacementPlaceholder"
                   [value]="replacement()"
                   (input)="replacement.set($any($event.target).value)"
                 />
-                <p class="text-muted-foreground text-[11px]">
+                <p id="batch-replacement-hint" class="text-muted-foreground text-[11px]">
                   Variables: <code>{{ varHint }}</code>
                 </p>
               </div>
@@ -279,16 +280,20 @@ export interface BatchEditRequest {
             <div
               class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content]"
             >
+              <label for="batch-map-from" class="sr-only">Source domain</label>
               <input
                 hlmInput
+                id="batch-map-from"
                 class="min-w-0"
                 placeholder="From (mail.google.com)"
                 [value]="mapFrom()"
                 (input)="mapFrom.set($any($event.target).value)"
                 aria-label="Source domain"
               />
+              <label for="batch-map-to" class="sr-only">Target domain</label>
               <input
                 hlmInput
+                id="batch-map-to"
                 class="min-w-0"
                 placeholder="To (google.com)"
                 [value]="mapTo()"

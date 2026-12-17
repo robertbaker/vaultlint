@@ -56,7 +56,7 @@
     class="bg-muted/40 border-border flex flex-col gap-2.5 border-b px-3 py-3 text-xs"
     aria-label="Assistant settings"
   >
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <div class="space-y-1">
         <label hlmLabel for="chat-provider" class="text-xs">Provider</label>
         <hlm-native-select
@@ -94,9 +94,11 @@
           id="chat-api-key"
           type="password"
           class="h-8 text-xs"
+          autocomplete="off"
           autocapitalize="none"
           autocorrect="off"
           spellcheck="false"
+          aria-describedby="chat-privacy-note"
           placeholder="Enter provider API key"
           [value]="assistant.apiKey()"
           (input)="assistant.apiKey.set($any($event.target).value)"
@@ -119,7 +121,7 @@
       />
     </div>
 
-    <p class="text-muted-foreground text-[11px] leading-relaxed">
+    <p id="chat-privacy-note" class="text-muted-foreground text-[11px] leading-relaxed">
       @if (isNonLocalEndpoint()) {
         Cloud provider: item names and hostnames are sent over the network. Secrets never are.
       } @else {
@@ -333,12 +335,12 @@
               CSV
             </button>
           </div>
-          <div class="max-h-48 overflow-auto">
+          <div class="max-h-48 overflow-auto" tabindex="0" role="region" aria-label="Results table">
             <table class="w-full text-left text-[11px]">
-              <thead class="bg-muted/60 sticky top-0">
+              <thead class="bg-muted sticky top-0">
                 <tr>
                   @for (col of entry.table.columns; track col) {
-                    <th class="px-2 py-1 font-medium">{{ col }}</th>
+                    <th scope="col" class="px-2 py-1 font-medium">{{ col }}</th>
                   }
                 </tr>
               </thead>
@@ -405,6 +407,7 @@
   (submit)="$event.preventDefault(); submit()"
 >
   <textarea
+    #composer
     hlmTextarea
     rows="2"
     class="max-h-28 min-h-[2.5rem] flex-1 resize-none text-xs"

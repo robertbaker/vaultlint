@@ -4,6 +4,7 @@ import { matArrowForwardRound } from "@ng-icons/material-symbols/round";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
+import { HlmLabelImports } from "@spartan-ng/helm/label";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
 import { parseVaultAsync, VAULT_FORMATS } from "@vaultlint/vault-formats";
 import {
@@ -35,6 +36,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
     ...HlmBadgeImports,
     ...HlmButtonImports,
     ...HlmCardImports,
+    ...HlmLabelImports,
     ...HlmNativeSelectImports,
   ],
   template: `
@@ -61,6 +63,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
         <div hlmCardContent class="space-y-4">
           <div
             class="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-3.5"
+            [attr.aria-busy]="parsing()"
           >
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
               <span class="text-muted-foreground">
@@ -83,7 +86,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
             </label>
           </div>
 
-          <details class="border-border group rounded-lg border">
+          <details class="animated-details border-border group rounded-lg border">
             <summary
               class="hover:bg-muted/40 flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-medium [&::-webkit-details-marker]:hidden"
             >
@@ -110,6 +113,12 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
               }
             </div>
           </details>
+
+          @if (parsing()) {
+            <p class="text-muted-foreground text-xs" role="status" aria-live="polite">
+              Parsing vault export…
+            </p>
+          }
 
           @if (error()) {
             <p
@@ -214,10 +223,17 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                         </p>
                       </div>
                       @for (field of match.conflicts; track field) {
-                        <label class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span class="font-medium">{{ field }}</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <label
+                            hlmLabel
+                            [for]="'match-' + match.incomingIndex + '-' + field"
+                            class="text-xs font-medium"
+                          >
+                            {{ field }}
+                          </label>
                           <hlm-native-select
                             size="sm"
+                            [selectId]="'match-' + match.incomingIndex + '-' + field"
                             [value]="fieldChoice(match.incomingIndex, field)"
                             (valueChange)="setFieldChoiceValue(match.incomingIndex, field, $event)"
                             [attr.aria-label]="field + ' choice for ' + match.currentName"
@@ -225,7 +241,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                             <option hlmNativeSelectOption value="current">Keep current</option>
                             <option hlmNativeSelectOption value="incoming">Use incoming</option>
                           </hlm-native-select>
-                        </label>
+                        </div>
                       }
                     </div>
                   }
@@ -267,12 +283,19 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                       }
                       @if (candidateSelected(candidate.incomingIndex)) {
                         @for (field of candidate.conflicts; track field) {
-                          <label
+                          <div
                             class="ml-6 flex flex-wrap items-center justify-between gap-2 text-xs"
                           >
-                            <span class="font-medium">{{ field }}</span>
+                            <label
+                              hlmLabel
+                              [for]="'cand-' + candidate.incomingIndex + '-' + field"
+                              class="text-xs font-medium"
+                            >
+                              {{ field }}
+                            </label>
                             <hlm-native-select
                               size="sm"
+                              [selectId]="'cand-' + candidate.incomingIndex + '-' + field"
                               [value]="fieldChoice(candidate.incomingIndex, field)"
                               (valueChange)="
                                 setFieldChoiceValue(candidate.incomingIndex, field, $event)
@@ -282,7 +305,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                               <option hlmNativeSelectOption value="current">Keep current</option>
                               <option hlmNativeSelectOption value="incoming">Use incoming</option>
                             </hlm-native-select>
-                          </label>
+                          </div>
                         }
                       }
                     </div>
@@ -334,6 +357,7 @@ export class MigrationPanelComponent {
   protected readonly preview = signal<ReturnType<typeof previewVaultMigration> | null>(null);
   protected readonly error = signal("");
   protected readonly dragOver = signal(false);
+  protected readonly parsing = signal(false);
   protected readonly incomingLabel = signal("");
   protected readonly currentCount = computed(() => this.current()?.items.length ?? 0);
   protected readonly formatMatrix = buildFormatMatrix();
@@ -496,6 +520,7 @@ export class MigrationPanelComponent {
 
   private async readIncomingFile(file: File): Promise<void> {
     const revision = ++this.fileReadRevision;
+    this.parsing.set(true);
     try {
       const parsed = await parseVaultAsync(new Uint8Array(await file.arrayBuffer()), {
         fileName: file.name,
@@ -514,6 +539,8 @@ export class MigrationPanelComponent {
       this.incoming.set(null);
       this.preview.set(null);
       this.error.set(parseErrorMessage(err));
+    } finally {
+      if (revision === this.fileReadRevision) this.parsing.set(false);
     }
   }
 }

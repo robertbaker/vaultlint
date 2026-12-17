@@ -210,12 +210,11 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
           <div
             class="grid w-full grid-cols-2 items-center gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-3"
           >
-            <label
-              class="flex min-w-0 flex-col gap-1 text-xs font-medium sm:flex-row sm:items-center sm:gap-2"
-            >
-              <span>Ruleset</span>
+            <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <label hlmLabel for="lint-ruleset" class="text-xs">Ruleset</label>
               <hlm-native-select
                 size="sm"
+                selectId="lint-ruleset"
                 class="w-full sm:w-auto"
                 [value]="ruleset()"
                 (valueChange)="onRulesetChange($event)"
@@ -225,14 +224,13 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                 <option hlmNativeSelectOption value="strict">Strict</option>
                 <option hlmNativeSelectOption value="minimal">Minimal</option>
               </hlm-native-select>
-            </label>
+            </div>
 
-            <label
-              class="flex min-w-0 flex-col gap-1 text-xs font-medium sm:flex-row sm:items-center sm:gap-2"
-            >
-              <span>Profile</span>
+            <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <label hlmLabel for="lint-profile" class="text-xs">Profile</label>
               <hlm-native-select
                 size="sm"
+                selectId="lint-profile"
                 class="w-full sm:w-auto"
                 [value]="selectedProfileId()"
                 (valueChange)="selectProfile($event)"
@@ -242,7 +240,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   <option hlmNativeSelectOption [value]="profile.id">{{ profile.name }}</option>
                 }
               </hlm-native-select>
-            </label>
+            </div>
 
             <button
               hlmBtn
@@ -277,7 +275,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
           </div>
           <div hlmCardContent class="space-y-4">
             <div class="border-border bg-muted/20 space-y-3 rounded-lg border p-3">
-              <div class="grid gap-3 sm:grid-cols-2">
+              <div class="grid gap-3 @lg:grid-cols-2">
                 <div class="space-y-1">
                   <label hlmLabel for="lint-new-profile" class="text-xs">Save as new profile</label>
                   <div class="flex gap-2">
@@ -366,7 +364,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               </div>
             </div>
 
-            <div class="grid gap-2 sm:grid-cols-2">
+            <div class="grid gap-2 @lg:grid-cols-2">
               @for (rule of allRules; track rule.id) {
                 <div
                   class="border-border flex items-center justify-between gap-3 rounded-md border px-3 py-2"
@@ -554,22 +552,28 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   <p class="text-muted-foreground w-full pl-6 text-xs text-pretty">
                     {{ group.description }}
                   </p>
-                  @if (group.fixable === "safe") {
-                    <button
-                      hlmBtn
-                      type="button"
-                      variant="default"
-                      size="xs"
-                      (click)="onFixRuleClick($event, group.ruleId)"
-                    >
-                      <ng-icon name="matBuildRound" class="size-3.5" aria-hidden="true" />
-                      Fix all ({{ group.findings.length }})
-                    </button>
-                  }
                 </summary>
 
                 <div class="border-border divide-border divide-y border-t px-3.5">
-                  @for (finding of group.findings; track $index) {
+                  @if (group.fixable === "safe") {
+                    <div class="flex items-center justify-between gap-2 py-2">
+                      <span class="text-muted-foreground text-xs">
+                        Safe to fix automatically for all {{ group.findings.length }} matching
+                        item{{ group.findings.length === 1 ? "" : "s" }}.
+                      </span>
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="default"
+                        size="xs"
+                        (click)="autofixRule.emit(group.ruleId)"
+                      >
+                        <ng-icon name="matBuildRound" class="size-3.5" aria-hidden="true" />
+                        Fix all ({{ group.findings.length }})
+                      </button>
+                    </div>
+                  }
+                  @for (finding of group.findings; track finding.ruleId + ":" + finding.itemIndex) {
                     <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
                       <div class="min-w-0 flex-1 space-y-0.5">
                         <div class="text-sm font-medium">{{ finding.itemName }}</div>
@@ -595,7 +599,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
         } @else {
           <section hlmCard size="sm">
             <div hlmCardContent class="divide-border divide-y py-1">
-              @for (finding of filteredFindings(); track $index) {
+              @for (finding of filteredFindings(); track finding.ruleId + ":" + finding.itemIndex) {
                 <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
                   <div class="min-w-0 flex-1 space-y-0.5">
                     <div class="flex flex-wrap items-center gap-2">
@@ -825,12 +829,6 @@ export class LintPanelComponent implements OnInit {
 
   protected effectiveSeverity(ruleId: LintRuleId): LintSeverity {
     return this.lintResult()?.effectiveRules[ruleId] ?? "off";
-  }
-
-  protected onFixRuleClick(event: Event, ruleId: LintRuleId): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.autofixRule.emit(ruleId);
   }
 
   protected onRulesetChange(value: string | null | undefined): void {
