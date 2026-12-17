@@ -7,10 +7,12 @@ import { withPalette, type PaletteProps } from "../../lib/palette";
 
 type Props = (Omit<HTMLAttributes<"div">, "role" | "aria-orientation"> & VariantProps<typeof separator> & {
   "data-slot"?: string;
+  decorative?: boolean;
 }) & PaletteProps;
 
 const {
   orientation = "horizontal",
+  decorative = false,
   "data-slot": dataSlot = "separator",
   class: className,
   ...rest
@@ -20,8 +22,9 @@ const {
 <div
   {...withPalette(rest)}
   data-sw-separator
-  role="separator"
-  aria-orientation={orientation}
+  role={decorative ? "none" : "separator"}
+  aria-orientation={decorative ? undefined : orientation}
+  aria-hidden={decorative ? "true" : undefined}
   data-orientation={orientation}
   class={separator({ orientation, class: className })}
   data-slot={dataSlot}

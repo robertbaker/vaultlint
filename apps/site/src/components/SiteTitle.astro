@@ -56,7 +56,12 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
         if (currentY <= 80 || delta < -5) {
           header.classList.remove("is-scroll-hidden");
-        } else if (delta > 5 && !header.contains(document.activeElement)) {
+        } else if (
+          delta > 5 &&
+          !header.contains(document.activeElement) &&
+          !document.body.hasAttribute("data-mobile-menu-expanded") &&
+          !document.querySelector("dialog[open]")
+        ) {
           header.classList.add("is-scroll-hidden");
         }
 

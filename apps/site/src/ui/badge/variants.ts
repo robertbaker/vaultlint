@@ -2,7 +2,7 @@ import { tv } from "tailwind-variants";
 
 export const badge = tv({
   base: [
-    "inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap",
+    "inline-flex w-fit justify-self-start items-center gap-1.5 rounded-full font-medium whitespace-nowrap",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     "transition-all outline-none focus-visible:ring-3",
     "aria-invalid:border-error aria-invalid:focus-visible:ring-error/40",
@@ -299,8 +299,7 @@ export const badge = tv({
     {
       tone: "primary-accent",
       appearance: "solid",
-      className:
-        "bg-primary-accent text-[contrast-color(var(--primary-accent))] focus-visible:ring-primary-accent/50",
+      className: "bg-primary-accent text-primary-foreground focus-visible:ring-primary-accent/50",
     },
     {
       tone: "secondary",
@@ -310,8 +309,7 @@ export const badge = tv({
     {
       tone: "secondary-accent",
       appearance: "solid",
-      className:
-        "bg-secondary-accent text-[contrast-color(var(--secondary-accent))] focus-visible:ring-secondary-accent/50",
+      className: "bg-secondary-accent text-foreground focus-visible:ring-secondary-accent/50",
     },
     {
       tone: "info",

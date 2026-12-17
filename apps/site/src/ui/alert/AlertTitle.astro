@@ -3,11 +3,15 @@ import type { HTMLAttributes } from "astro/types";
 
 import { alertTitle } from "./variants";
 
-type Props = HTMLAttributes<"h2">;
+type AlertTitleTag = "p" | "div" | "span" | "h2" | "h3" | "h4" | "h5" | "h6";
 
-const { class: className, ...rest } = Astro.props;
+type Props = HTMLAttributes<"p"> & {
+  as?: AlertTitleTag;
+};
+
+const { as: Tag = "p", class: className, ...rest } = Astro.props;
 ---
 
-<h2 {...rest} data-sw-alert-title class={alertTitle({ class: className })} data-slot="alert-title">
+<Tag {...rest} data-sw-alert-title class={alertTitle({ class: className })} data-slot="alert-title">
   <slot />
-</h2>
+</Tag>

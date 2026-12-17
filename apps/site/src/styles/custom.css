@@ -112,6 +112,10 @@
   text-wrap: pretty;
 }
 
+.sl-markdown-content :is(h2, h3, h4, h5)[id] {
+  scroll-margin-top: calc(var(--sl-nav-height, 3.5rem) + 3.5rem);
+}
+
 /* On narrow screens, wrap table content (long CLI flags included) instead of scrolling sideways:
    no keyboard-unreachable scroll regions (WCAG 2.1.1) and nothing hidden off-screen (1.4.10). */
 @media (max-width: 50rem) {
@@ -119,10 +123,22 @@
     display: table;
     width: 100%;
     overflow: visible;
+    font-size: 0.85rem;
   }
 
   .sl-markdown-content :where(th, td) {
+    padding: 0.45rem 0.55rem;
     overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 50.01rem) {
+  .sl-markdown-content :where(th, td) {
+    vertical-align: top;
+  }
+
+  .sl-markdown-content td:first-child code {
+    white-space: nowrap;
   }
 }
 
@@ -262,6 +278,8 @@
 .vl-cli-card pre {
   margin: auto 0 0;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 0.85rem;
@@ -284,7 +302,7 @@
   gap: 0.75rem;
 }
 
-.vl-doc-card h3 {
+.vl-doc-card :where(h3, h4) {
   margin: 0;
   font-size: 1rem;
   line-height: 1.35;

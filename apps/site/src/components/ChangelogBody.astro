@@ -98,6 +98,24 @@ function parseChangelog(markdown: string): ChangelogRelease[] {
   return releases;
 }
 
+function splitInlineCode(text: string): Array<{ type: "text" | "code"; value: string }> {
+  const parts: Array<{ type: "text" | "code"; value: string }> = [];
+  const regex = /`([^`]+)`/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push({ type: "text", value: text.slice(lastIndex, match.index) });
+    }
+    parts.push({ type: "code", value: match[1] });
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < text.length) {
+    parts.push({ type: "text", value: text.slice(lastIndex) });
+  }
+  return parts;
+}
+
 const releases = parseChangelog(rawChangelog);
 ---
 
@@ -114,48 +132,64 @@ const releases = parseChangelog(rawChangelog);
       <a href="https://github.com/robertbaker/vaultlint/commits/main">GitHub</a>.
     </p>
   ) : (
-    releases.map((release) => (
-      <section>
-        <h2 id={`v${release.version}`}>
-          {release.url ? <a href={release.url}>{release.version}</a> : release.version}
-          {release.date && <span class="vl-release-date"> ({release.date})</span>}
-        </h2>
-        {release.sections.map((sec) => (
-          <div>
-            <h3>{sec.title}</h3>
-            <ul>
-              {sec.items.map((item) => (
-                <li>
-                  {item.scope && <strong>{item.scope}: </strong>}
-                  {item.text}
-                  {item.commits.length > 0 && (
-                    <span>
-                      {" "}
-                      (
-                      {item.commits.map((c, idx) => (
-                        <>
-                          {idx > 0 && ", "}
-                          {c.url ? <a href={c.url}>{c.hash}</a> : <code>{c.hash}</code>}
-                        </>
-                      ))}
-                      )
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+    <>
+      <nav class="vl-home-nav" aria-label="Release versions">
+        <span class="vl-home-nav-label">Releases</span>
+        {releases.map((release) => (
+          <a href={`#v${release.version}`}>{release.version}</a>
         ))}
-      </section>
-    ))
+      </nav>
+      {releases.map((release) => (
+        <section class="vl-release">
+          <h2 id={`v${release.version}`}>
+            {release.url ? <a href={release.url}>{release.version}</a> : release.version}
+            {release.date && <span class="vl-release-date"> ({release.date})</span>}
+          </h2>
+          {release.sections.map((sec) => (
+            <div>
+              <h3>{sec.title}</h3>
+              <ul>
+                {sec.items.map((item) => (
+                  <li>
+                    {item.scope && <strong>{item.scope}: </strong>}
+                    {splitInlineCode(item.text).map((part) =>
+                      part.type === "code" ? <code>{part.value}</code> : part.value,
+                    )}
+                    {item.commits.length > 0 && (
+                      <span>
+                        {" "}
+                        (
+                        {item.commits.map((c, idx) => (
+                          <>
+                            {idx > 0 && ", "}
+                            {c.url ? <a href={c.url}>{c.hash}</a> : <code>{c.hash}</code>}
+                          </>
+                        ))}
+                        )
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
+    </>
   )
 }
 
 <style>
+  .vl-release + .vl-release {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
   .vl-release-date {
     font-weight: 400;
     font-size: 0.85em;
-    color: var(--sl-color-gray-3);
+    color: var(--muted-foreground);
   }
 
   /* The version link shares its line with the date, so colour alone must not mark it (WCAG 1.4.1). */

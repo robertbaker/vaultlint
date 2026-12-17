@@ -85,7 +85,7 @@ bun start -- -i vault.json -o vault-clean.json \
 
 ## Common workflows
 
-<div class="not-content vl-feature-grid">
+<div class="not-content vl-feature-grid vl-steps">
   <article class="vl-cli-card">
     <span class="vl-cli-step">Inspect</span>
     <h3>Find weak passwords</h3>
@@ -110,10 +110,10 @@ bun start -- -i vault.json -o vault-clean.json \
       output.
     </p>
     <pre tabindex="0">
-      <code>
-        bun start -- -i vault.json -o updated.json \ --batch-edit --field uri \ --pattern '^http://'
-        --replacement 'https://' \ --dry-run
-      </code>
+      <code>{`bun start -- -i vault.json -o updated.json \\
+  --batch-edit --field uri \\
+  --pattern '^http://' --replacement 'https://' \\
+  --dry-run`}</code>
     </pre>
   </article>
 </div>

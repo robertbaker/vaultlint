@@ -4,13 +4,13 @@ export const alert = tv({
   base: "text-foreground relative w-full rounded-lg border p-4",
   variants: {
     variant: {
-      default: "bg-field-surface [&>h5>svg]:text-foreground",
-      primary: "border-primary bg-primary/7 [&>h5>svg]:text-primary-text",
-      secondary: "border-secondary bg-secondary/7 [&>h5>svg]:text-secondary",
-      info: "border-info bg-info/7 [&>h5>svg]:text-info-text",
-      success: "border-success bg-success/7 [&>h5>svg]:text-success-text",
-      warning: "border-warning bg-warning/7 [&>h5>svg]:text-warning-text",
-      error: "border-error bg-error/7 [&>h5>svg]:text-error-text",
+      default: "bg-field-surface [&_[data-slot=alert-title]>svg]:text-foreground",
+      primary: "border-primary bg-primary/7 [&_[data-slot=alert-title]>svg]:text-primary-text",
+      secondary: "border-secondary bg-secondary/7 [&_[data-slot=alert-title]>svg]:text-secondary",
+      info: "border-info bg-info/7 [&_[data-slot=alert-title]>svg]:text-info-text",
+      success: "border-success bg-success/7 [&_[data-slot=alert-title]>svg]:text-success-text",
+      warning: "border-warning bg-warning/7 [&_[data-slot=alert-title]>svg]:text-warning-text",
+      error: "border-error bg-error/7 [&_[data-slot=alert-title]>svg]:text-error-text",
     },
   },
   defaultVariants: {

@@ -4,6 +4,7 @@ description: Walkthrough of the vaultlint Web UI tabs and workflows.
 ---
 
 import { Badge, Card, CardContent, CardHeader } from "../../../ui";
+import { Kbd, KbdGroup } from "../../../ui/kbd";
 
 The hosted Web App runs in your browser. You can also run the same interface locally with `vaultlint --ui`.
 
@@ -97,9 +98,9 @@ Each section opens with a heading that names it and summarizes what it does. The
 
 ## Undo, Redo & Export
 
-Use **Undo** (`Ctrl+Z`) or **Redo** (`Ctrl+Y`) to review edits. Choose an export format in the header and click **Export** to download the updated vault.
+Use **Undo** (<KbdGroup><Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd></KbdGroup>) or **Redo** (<KbdGroup><Kbd>Ctrl</Kbd>+<Kbd>Y</Kbd></KbdGroup>) to review edits. Choose an export format in the header and click **Export** to download the updated vault.
 
-Press `/` to jump to search in the Items section. Known export data-loss warnings appear before a download, and **Compare all supported export formats** shows what each format would keep or drop without exposing vault values.
+Press <Kbd>/</Kbd> to jump to search in the Items section. Known export data-loss warnings appear before a download, and **Compare all supported export formats** shows what each format would keep or drop without exposing vault values.
 
 ## Keeping Work Across a Refresh
 
