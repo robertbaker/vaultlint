@@ -87,7 +87,7 @@ export interface ConfirmDialogData {
     <hlm-alert-dialog [state]="data() ? 'open' : 'closed'" (closed)="onDialogClosed()">
       <hlm-alert-dialog-content
         *hlmAlertDialogPortal
-        class="confirm-dialog w-full max-w-md gap-4 border p-6 shadow-lg ring-0 backdrop-blur-xl"
+        class="confirm-dialog max-h-[85dvh] w-full max-w-[min(28rem,calc(100dvw-1.5rem))] gap-4 overflow-y-auto border p-6 shadow-lg ring-0 backdrop-blur-xl"
         [class]="contentClass()"
         [style.max-width]="maxWidthValue()"
         [style.--r5-confirm-bg]="confirmValue()"

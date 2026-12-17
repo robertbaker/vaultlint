@@ -25,7 +25,7 @@ import { cva, type VariantProps } from "class-variance-authority";
  * `shape="circle"` rounds the button fully; sizes run `lg` / `default` / `sm` / `xs` / `2xs`.
  */
 export const iconButtonVariants = cva(
-  "font-medium inline-flex shrink-0 items-center justify-center transition-all duration-150 ease-out outline-none select-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 hover:scale-105 active:scale-95 active:translate-y-px [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 [&_ng-icon]:transition-transform [&_ng-icon]:duration-150 hover:[&_ng-icon]:scale-110 active:[&_ng-icon]:scale-90",
+  "font-medium inline-flex shrink-0 items-center justify-center transition-all duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-transparent select-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 hover:scale-105 active:scale-95 active:translate-y-px [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 [&_ng-icon]:transition-transform [&_ng-icon]:duration-150 hover:[&_ng-icon]:scale-110 active:[&_ng-icon]:scale-90",
   {
     variants: {
       variant: {

@@ -14,7 +14,7 @@ import type { ClassValue } from "clsx";
 import { injectBrnButtonConfig } from "./hlm-button.token";
 
 export const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-lg border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px data-[matches-spartan-invalid=true]:ring-3 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all duration-[var(--av-ui-motion-fast)] ease-[var(--av-ui-easing)] outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 [&_ng-icon]:transition-transform [&_ng-icon]:duration-[var(--av-ui-motion-fast)] group-hover/button:[&_ng-icon]:scale-105 group-active/button:[&_ng-icon]:scale-95",
+  "focus-visible:border-ring focus-visible:ring-ring data-[matches-spartan-invalid=true]:ring-destructive data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-lg border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px data-[matches-spartan-invalid=true]:ring-3 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all duration-[var(--av-ui-motion-fast)] ease-[var(--av-ui-easing)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-transparent select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 [&_ng-icon]:transition-transform [&_ng-icon]:duration-[var(--av-ui-motion-fast)] group-hover/button:[&_ng-icon]:scale-105 group-active/button:[&_ng-icon]:scale-95",
   {
     variants: {
       variant: {
@@ -63,7 +63,7 @@ export const buttonVariants = cva(
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)]",
         compact:
           "h-[var(--av-ui-control-compact)] gap-1 rounded-[var(--av-ui-radius-sm)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)]",
-        chip: "h-5 gap-1 rounded-[var(--av-ui-radius-sm)] px-1.5 text-3xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(2.5)]",
+        chip: "min-h-6 [@media(pointer:coarse)]:min-h-9 gap-1 rounded-[var(--av-ui-radius-sm)] px-1.5 text-3xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(2.5)]",
         lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-3 has-data-[icon=inline-start]:ps-3",
         icon: "size-8 hover:scale-105 active:scale-95 group-hover/button:[&_ng-icon]:scale-110 group-active/button:[&_ng-icon]:scale-90",
         "icon-xs":
@@ -73,7 +73,7 @@ export const buttonVariants = cva(
         "icon-lg":
           "size-9 hover:scale-105 active:scale-95 group-hover/button:[&_ng-icon]:scale-110 group-active/button:[&_ng-icon]:scale-90",
         "icon-2xs":
-          "size-5 rounded-[min(var(--radius-sm),6px)] in-data-[slot=button-group]:rounded-sm [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(2.5)] hover:scale-105 active:scale-95 group-hover/button:[&_ng-icon]:scale-110 group-active/button:[&_ng-icon]:scale-90",
+          "size-6 rounded-[min(var(--radius-sm),6px)] in-data-[slot=button-group]:rounded-sm [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(2.5)] hover:scale-105 active:scale-95 group-hover/button:[&_ng-icon]:scale-110 group-active/button:[&_ng-icon]:scale-90",
       },
     },
     defaultVariants: {

@@ -99,6 +99,10 @@
     overflow-wrap: break-word;
   }
 
+  body:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   html {
     scroll-padding-block-start: 5rem;
     -webkit-text-size-adjust: 100%;
@@ -121,6 +125,11 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
+    }
+
+    .animated-details::details-content,
+    .transition-transform {
+      transition-duration: 0.01ms !important;
     }
   }
 

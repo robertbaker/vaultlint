@@ -3,7 +3,7 @@ import { classes } from "@spartan-ng/helm/utils";
 import { type VariantProps, cva } from "class-variance-authority";
 
 const badgeVariants = cva(
-  "border border-transparent font-medium transition-all duration-[var(--av-ui-motion-fast)] ease-[var(--av-ui-easing)] hover:scale-105 active:scale-95 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-[3px] [&>ng-icon]:pointer-events-none [&>ng-icon]:transition-transform [&>ng-icon]:duration-[var(--av-ui-motion-fast)] group-hover/badge:[&>ng-icon]:scale-110",
+  "border border-transparent forced-colors:border-[CanvasText] font-medium transition-all duration-[var(--av-ui-motion-fast)] ease-[var(--av-ui-easing)] hover:scale-105 active:scale-95 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-transparent [&>ng-icon]:pointer-events-none [&>ng-icon]:transition-transform [&>ng-icon]:duration-[var(--av-ui-motion-fast)] group-hover/badge:[&>ng-icon]:scale-110",
   {
     variants: {
       variant: {
