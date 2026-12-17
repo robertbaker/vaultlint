@@ -4,27 +4,24 @@ export const button = tv({
   base: [
     "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-    "transition-all outline-none focus-visible:ring-3",
+    "transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:pointer-events-none disabled:opacity-50",
     "data-disabled:pointer-events-none data-disabled:opacity-50",
-    "aria-invalid:border-error aria-invalid:focus-visible:ring-error/40",
+    "aria-invalid:border-error aria-invalid:focus-visible:outline-error",
   ],
   variants: {
     variant: {
-      default: "bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-outline/50",
-      primary:
-        "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary/50",
+      default: "bg-foreground text-background hover:bg-foreground/90",
+      primary: "bg-primary text-primary-foreground hover:bg-primary/90",
       secondary:
-        "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] focus-visible:ring-secondary/50",
+        "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
       outline:
-        "dark:border-input focus-visible:ring-outline/50 bg-field-surface focus-visible:border-outline hover:bg-field-hover hover:text-foreground border shadow-xs",
-      ghost: "hover:bg-muted hover:text-foreground focus-visible:ring-outline/50",
-      info: "bg-info text-info-foreground hover:bg-info/90 focus-visible:ring-info/50",
-      success:
-        "bg-success text-success-foreground hover:bg-success/90 focus-visible:ring-success/50",
-      warning:
-        "bg-warning text-warning-foreground hover:bg-warning/90 focus-visible:ring-warning/50",
-      error: "bg-error text-error-foreground hover:bg-error/90 focus-visible:ring-error/50",
+        "dark:border-input bg-field-surface focus-visible:border-outline hover:bg-field-hover hover:text-foreground border shadow-xs",
+      ghost: "hover:bg-muted hover:text-foreground",
+      info: "bg-info text-info-foreground hover:bg-info/90",
+      success: "bg-success text-success-foreground hover:bg-success/90",
+      warning: "bg-warning text-warning-foreground hover:bg-warning/90",
+      error: "bg-error text-error-foreground hover:bg-error/90",
     },
     size: {
       xs: "h-7 px-2.5 text-xs has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",

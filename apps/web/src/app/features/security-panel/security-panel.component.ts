@@ -4,6 +4,7 @@ import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
+import { HlmProgressImports } from "@spartan-ng/helm/progress";
 
 import type {
   InvalidUriInfo,
@@ -23,6 +24,7 @@ import type {
     ...HlmButtonImports,
     ...HlmCardImports,
     ...HlmNativeSelectImports,
+    ...HlmProgressImports,
   ],
   template: `
     <div class="@container space-y-5">
@@ -37,6 +39,73 @@ import type {
           Checking mobile app URIs.
         }
       </p>
+      <!-- Summary header -->
+      <section
+        hlmCard
+        size="sm"
+        aria-label="Security summary"
+        [class]="
+          'border-l-4 ' +
+          (issueTotal() === 0
+            ? 'border-l-success'
+            : weakItems().length > 0
+              ? 'border-l-destructive'
+              : 'border-l-warning')
+        "
+      >
+        <div hlmCardContent class="space-y-3 py-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-11 shrink-0 flex-col items-center justify-center rounded-full text-sm leading-none font-bold tabular-nums"
+                [class]="
+                  healthScore() >= 80
+                    ? 'bg-success/15 text-success-readable'
+                    : healthScore() >= 50
+                      ? 'bg-warning/15 text-warning-readable'
+                      : 'bg-destructive/12 text-destructive-readable'
+                "
+                [attr.aria-label]="'Password health ' + healthScore() + ' percent'"
+              >
+                {{ healthScore() }}
+                <span class="text-[9px] font-medium">%</span>
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-base leading-tight font-semibold">
+                  {{
+                    issueTotal() === 0
+                      ? "No security issues found"
+                      : issueTotal() +
+                        (issueTotal() === 1 ? " issue to review" : " issues to review")
+                  }}
+                </h3>
+                <p class="text-muted-foreground text-xs text-pretty">
+                  Checked locally. Network checks below only run when you start them.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-2 gap-2 @lg:grid-cols-4"
+            role="group"
+            aria-label="Jump to findings"
+          >
+            @for (tile of summaryTiles(); track tile.id) {
+              <button
+                type="button"
+                class="focus-visible:ring-ring/50 hover:bg-muted/60 flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+                [class]="tile.count > 0 ? tile.alertClass : 'border-border bg-background'"
+                [disabled]="tile.id === 'network' && tile.count === 0"
+                (click)="findingFilter.set(tile.id)"
+              >
+                <span class="text-xs font-medium">{{ tile.label }}</span>
+                <span class="text-lg font-semibold tabular-nums">{{ tile.count }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
       <!-- Top Overview: Password Health + Item Breakdown -->
       <div class="grid gap-4 @2xl:grid-cols-2">
         <section hlmCard size="sm" class="flex flex-col justify-between">
@@ -239,6 +308,11 @@ import type {
               <ng-icon name="matSecurityRound" class="size-4" aria-hidden="true" />
               {{ checkingHibp() ? "Checking HIBP..." : "Check Breaches (HIBP)" }}
             </button>
+            @if (checkingHibp()) {
+              <hlm-progress size="sm" aria-label="Check in progress">
+                <hlm-progress-indicator />
+              </hlm-progress>
+            }
           </div>
 
           <div
@@ -267,6 +341,11 @@ import type {
               <ng-icon name="matLinkRound" class="size-4" aria-hidden="true" />
               {{ checkingLinks() ? "Checking Links..." : "Check Redirects / Dead Links" }}
             </button>
+            @if (checkingLinks()) {
+              <hlm-progress size="sm" aria-label="Check in progress">
+                <hlm-progress-indicator />
+              </hlm-progress>
+            }
           </div>
 
           <div
@@ -295,6 +374,11 @@ import type {
               <ng-icon name="matDevicesRound" class="size-4" aria-hidden="true" />
               {{ checkingMobileUris() ? "Checking Apps..." : "Validate Mobile App URIs" }}
             </button>
+            @if (checkingMobileUris()) {
+              <hlm-progress size="sm" aria-label="Check in progress">
+                <hlm-progress-indicator />
+              </hlm-progress>
+            }
           </div>
         </div>
       </section>
@@ -751,6 +835,40 @@ export class SecurityPanelComponent {
       this.deadLinkFindings().length +
       this.mobileUriFindings().length,
   );
+
+  protected readonly issueTotal = computed(
+    () =>
+      this.weakItems().length +
+      this.reusedGroups().length +
+      this.invalidUriItems().length +
+      this.networkFindingsCount(),
+  );
+
+  protected readonly summaryTiles = computed(() => {
+    const alert = "border-warning/40 bg-warning/10";
+    const danger = "border-destructive/40 bg-destructive/10";
+    return [
+      { id: "weak" as const, label: "Weak", count: this.weakItems().length, alertClass: danger },
+      {
+        id: "reused" as const,
+        label: "Reused groups",
+        count: this.reusedGroups().length,
+        alertClass: alert,
+      },
+      {
+        id: "uris" as const,
+        label: "Invalid URIs",
+        count: this.invalidUriItems().length,
+        alertClass: alert,
+      },
+      {
+        id: "network" as const,
+        label: "Links & apps",
+        count: this.networkFindingsCount(),
+        alertClass: alert,
+      },
+    ];
+  });
 
   protected readonly typeBars = computed(() => {
     const c = this.chartBreakdown();

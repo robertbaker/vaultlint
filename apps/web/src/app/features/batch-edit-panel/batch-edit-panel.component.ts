@@ -28,6 +28,41 @@ export interface BatchEditRequest {
     ...HlmLabelImports,
     ...HlmNativeSelectImports,
   ],
+  styles: `
+    .vl-step-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .vl-step-n {
+      display: inline-grid;
+      place-items: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .vl-diff-row {
+      display: grid;
+      grid-template-columns: 1rem 1fr;
+      gap: 0.25rem;
+      border-radius: 0.25rem;
+      padding: 0.125rem 0.375rem;
+    }
+    .vl-diff-del {
+      background: color-mix(in oklab, var(--destructive) 12%, transparent);
+      color: var(--muted-foreground);
+      text-decoration: line-through;
+    }
+    .vl-diff-add {
+      background: color-mix(in oklab, var(--success, green) 16%, transparent);
+      font-weight: 500;
+    }
+  `,
   template: `
     <div class="@container space-y-4">
       <div class="grid gap-4 @2xl:grid-cols-2">
@@ -36,123 +71,138 @@ export interface BatchEditRequest {
             <h3 hlmCardTitle>Regex Batch Edit</h3>
             <p hlmCardDescription>Preview regex replacements before applying them.</p>
           </div>
-          <div hlmCardContent class="space-y-3">
-            <div class="grid gap-3 sm:grid-cols-2">
+          <div hlmCardContent class="space-y-4">
+            <form class="space-y-4" (submit)="$event.preventDefault(); onPreview()">
+              <div class="vl-step-title"><span class="vl-step-n">1</span>Choose what to edit</div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="space-y-1.5">
+                  <label hlmLabel for="batch-field">Target Field</label>
+                  <hlm-native-select
+                    class="w-full"
+                    selectId="batch-field"
+                    [value]="field()"
+                    (valueChange)="field.set($event || 'name')"
+                  >
+                    <option hlmNativeSelectOption value="name">Name</option>
+                    <option hlmNativeSelectOption value="uri">URI</option>
+                    <option hlmNativeSelectOption value="username">Username</option>
+                    <option hlmNativeSelectOption value="notes">Notes</option>
+                  </hlm-native-select>
+                </div>
+                <div class="space-y-1.5">
+                  <label hlmLabel for="batch-target-mode">Target Mode</label>
+                  <hlm-native-select
+                    class="w-full"
+                    selectId="batch-target-mode"
+                    [value]="targetMode()"
+                    (valueChange)="onTargetModeChange($event)"
+                  >
+                    <option hlmNativeSelectOption value="all">All values</option>
+                    <option hlmNativeSelectOption value="non-empty">Non-empty only</option>
+                    <option hlmNativeSelectOption value="empty">Empty only</option>
+                    <option hlmNativeSelectOption value="clear">Clear matching</option>
+                  </hlm-native-select>
+                </div>
+              </div>
+              <p class="text-muted-foreground -mt-1 text-xs">{{ targetModeHint() }}</p>
+              <div class="vl-step-title"><span class="vl-step-n">2</span>Describe the change</div>
               <div class="space-y-1.5">
-                <label hlmLabel for="batch-field">Target Field</label>
-                <hlm-native-select
-                  class="w-full"
-                  selectId="batch-field"
-                  [value]="field()"
-                  (valueChange)="field.set($event || 'name')"
-                >
-                  <option hlmNativeSelectOption value="name">Name</option>
-                  <option hlmNativeSelectOption value="uri">URI</option>
-                  <option hlmNativeSelectOption value="username">Username</option>
-                  <option hlmNativeSelectOption value="notes">Notes</option>
-                </hlm-native-select>
+                <label hlmLabel for="batch-pattern">Regex Pattern</label>
+                <input
+                  hlmInput
+                  id="batch-pattern"
+                  placeholder="e.g. ^https?://www."
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  class="font-mono text-xs"
+                  [forceInvalid]="Boolean(patternError())"
+                  [attr.aria-describedby]="patternError() ? 'batch-pattern-error' : null"
+                  [value]="pattern()"
+                  (input)="pattern.set($any($event.target).value)"
+                />
+                @if (patternError()) {
+                  <p
+                    id="batch-pattern-error"
+                    class="text-destructive-readable text-xs"
+                    role="alert"
+                  >
+                    Invalid regex: {{ patternError() }}
+                  </p>
+                }
               </div>
               <div class="space-y-1.5">
-                <label hlmLabel for="batch-target-mode">Target Mode</label>
-                <hlm-native-select
-                  class="w-full"
-                  selectId="batch-target-mode"
-                  [value]="targetMode()"
-                  (valueChange)="onTargetModeChange($event)"
-                >
-                  <option hlmNativeSelectOption value="all">All values</option>
-                  <option hlmNativeSelectOption value="non-empty">Non-empty only</option>
-                  <option hlmNativeSelectOption value="empty">Empty only</option>
-                  <option hlmNativeSelectOption value="clear">Clear matching</option>
-                </hlm-native-select>
-              </div>
-            </div>
-            <div class="space-y-1.5">
-              <label hlmLabel for="batch-pattern">Regex Pattern</label>
-              <input
-                hlmInput
-                id="batch-pattern"
-                placeholder="e.g. ^https?://www."
-                autocomplete="off"
-                autocapitalize="none"
-                spellcheck="false"
-                class="font-mono text-xs"
-                [forceInvalid]="Boolean(patternError())"
-                [attr.aria-describedby]="patternError() ? 'batch-pattern-error' : null"
-                [value]="pattern()"
-                (input)="pattern.set($any($event.target).value)"
-                (keydown.enter)="onPreview()"
-              />
-              @if (patternError()) {
-                <p id="batch-pattern-error" class="text-destructive-readable text-xs" role="alert">
-                  Invalid regex: {{ patternError() }}
+                <label hlmLabel for="batch-replacement">Replacement</label>
+                <input
+                  hlmInput
+                  id="batch-replacement"
+                  [placeholder]="replacementPlaceholder"
+                  [value]="replacement()"
+                  (input)="replacement.set($any($event.target).value)"
+                />
+                <p class="text-muted-foreground text-[11px]">
+                  Variables: <code>{{ varHint }}</code>
                 </p>
-              }
-            </div>
-            <div class="space-y-1.5">
-              <label hlmLabel for="batch-replacement">Replacement</label>
-              <input
-                hlmInput
-                id="batch-replacement"
-                [placeholder]="replacementPlaceholder"
-                [value]="replacement()"
-                (input)="replacement.set($any($event.target).value)"
-              />
-              <p class="text-muted-foreground text-[11px]">Variables: <code>{{ varHint }}</code></p>
-            </div>
+              </div>
 
-            <div class="flex flex-wrap gap-1.5">
-              <button
-                hlmBtn
-                type="button"
-                variant="outline"
-                size="xs"
-                (click)="applyPreset('uri', '^http://', 'https://')"
-              >
-                Preset: HTTP &rarr; HTTPS
-              </button>
-              <button
-                hlmBtn
-                type="button"
-                variant="outline"
-                size="xs"
-                (click)="applyPreset('uri', '^(https?://)www\\\\.', '$1')"
-              >
-                Preset: Strip www.
-              </button>
-              <button
-                hlmBtn
-                type="button"
-                variant="outline"
-                size="xs"
-                (click)="applyPreset('uri', '\\\\?.*$', '')"
-              >
-                Preset: Strip Query Params
-              </button>
-            </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  (click)="applyPreset('uri', '^http://', 'https://')"
+                >
+                  Preset: HTTP &rarr; HTTPS
+                </button>
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  (click)="applyPreset('uri', '^(https?://)www\\\\.', '$1')"
+                >
+                  Preset: Strip www.
+                </button>
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  (click)="applyPreset('uri', '\\\\?.*$', '')"
+                >
+                  Preset: Strip Query Params
+                </button>
+              </div>
 
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button
-                hlmBtn
-                type="button"
-                variant="outline"
-                size="sm"
-                [disabled]="Boolean(patternError())"
-                (click)="onPreview()"
-              >
-                Preview Matches
-              </button>
-              <button
-                hlmBtn
-                type="button"
-                [variant]="canApply() ? 'default' : 'outline'"
-                size="sm"
-                [disabled]="!canApply() || Boolean(patternError())"
-                (click)="onApply()"
-              >
-                Apply Batch Edit
-              </button>
-            </div>
+              <div class="vl-step-title"><span class="vl-step-n">3</span>Preview, then apply</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  hlmBtn
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  [disabled]="Boolean(patternError())"
+                >
+                  Preview Matches
+                </button>
+                <button
+                  hlmBtn
+                  type="button"
+                  [variant]="canApply() ? 'default' : 'outline'"
+                  size="sm"
+                  [disabled]="!canApply() || Boolean(patternError())"
+                  (click)="onApply()"
+                >
+                  Apply Batch Edit
+                </button>
+                @if (canApply() && !previewRan()) {
+                  <span class="text-muted-foreground text-xs"
+                    >Preview first to review changes.</span
+                  >
+                }
+              </div>
+            </form>
 
             <div
               class="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3"
@@ -197,16 +247,17 @@ export interface BatchEditRequest {
                 </p>
                 <ul class="divide-border divide-y">
                   @for (m of previewMatches().slice(0, 15); track $index) {
-                    <li class="py-1.5 first:pt-0 last:pb-0">
-                      <div class="font-medium">{{ m.label }}</div>
-                      <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono">
-                        <span class="text-muted-foreground break-all line-through">{{
-                          m.before || "(empty)"
-                        }}</span>
-                        <span aria-hidden="true">&rarr;</span>
-                        <span class="text-primary-readable font-medium break-all">{{
-                          m.after || "(empty)"
-                        }}</span>
+                    <li class="py-2 first:pt-0 last:pb-0">
+                      <div class="mb-1 font-medium">{{ m.label }}</div>
+                      <div class="grid gap-1 font-mono">
+                        <div class="vl-diff-row vl-diff-del">
+                          <span aria-hidden="true">−</span>
+                          <span class="break-all">{{ m.before || "(empty)" }}</span>
+                        </div>
+                        <div class="vl-diff-row vl-diff-add">
+                          <span aria-hidden="true">+</span>
+                          <span class="break-all">{{ m.after || "(empty)" }}</span>
+                        </div>
                       </div>
                     </li>
                   }
@@ -400,6 +451,19 @@ export class BatchEditPanelComponent {
   );
 
   protected readonly mappingEntries = computed(() => Object.entries(this.mappings()));
+
+  protected readonly targetModeHint = computed(() => {
+    switch (this.targetMode()) {
+      case "non-empty":
+        return "Only items that already have a value are changed.";
+      case "empty":
+        return "Only items with an empty value are changed (fills blanks).";
+      case "clear":
+        return "Matching values are cleared to empty.";
+      default:
+        return "Every item is checked against the pattern.";
+    }
+  });
 
   protected onTargetModeChange(value: string | null | undefined): void {
     const mode = value as BatchEditTargetMode;

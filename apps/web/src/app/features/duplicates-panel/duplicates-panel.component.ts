@@ -19,6 +19,35 @@ import type { DuplicateGroup } from "../../core/vault.models";
     ...HlmCardImports,
     ...HlmEmptyImports,
   ],
+  styles: `
+    .vl-dt {
+      color: var(--muted-foreground);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .vl-cell {
+      border-radius: 0.375rem;
+      padding: 0.25rem 0.375rem;
+      margin-inline: -0.375rem;
+    }
+    .vl-diff {
+      background: color-mix(in oklab, var(--warning, orange) 18%, transparent);
+      box-shadow: inset 2px 0 0 var(--warning, orange);
+    }
+    .vl-dup-avatar {
+      display: inline-grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: color-mix(in oklab, var(--primary) 14%, transparent);
+      color: var(--primary-readable, var(--primary));
+    }
+  `,
   template: `
     <div class="@container space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -50,9 +79,11 @@ import type { DuplicateGroup } from "../../core/vault.models";
 
       @for (group of groups(); track group.groupKey ?? group.key) {
         @let keeperIndex = newestIndex(group);
+        @let keeper = keeperEntry(group);
         <section hlmCard size="sm">
           <div hlmCardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
             <div class="flex min-w-0 flex-wrap items-center gap-2">
+              <span class="vl-dup-avatar" aria-hidden="true">{{ initial(group.name) }}</span>
               <h4 hlmCardTitle>{{ group.name }}</h4>
               <span hlmBadge variant="warning" size="sm">{{ group.items.length }} entries</span>
               @if (group.conflicts.hasDifferentUsernames) {
@@ -64,89 +95,112 @@ import type { DuplicateGroup } from "../../core/vault.models";
               @if (group.conflicts.hasDifferentSubdomains) {
                 <span hlmBadge variant="secondary" size="sm">Different subdomains</span>
               }
+              @if (!hasConflict(group)) {
+                <span hlmBadge variant="success" size="sm">Safe to merge</span>
+              }
             </div>
             <button hlmBtn variant="outline" size="sm" (click)="mergeGroup.emit(group)">
+              <ng-icon name="matMergeRound" class="size-4" aria-hidden="true" />
               Merge Group
             </button>
           </div>
-          <div hlmCardContent class="space-y-2.5 pt-2">
-            @if (
-              group.conflicts.hasDifferentUsernames ||
-              group.conflicts.hasDifferentPasswords ||
-              group.conflicts.hasDifferentSubdomains
-            ) {
+          <div hlmCardContent class="space-y-3 pt-2">
+            @if (hasConflict(group)) {
               <div hlmWarningBox color="warning" compact="true">
                 {{ conflictMessage(group) }}
               </div>
             }
-            <div class="grid gap-2 @lg:grid-cols-2">
-              @for (entry of group.items; track entry.index) {
-                <div
+            <div
+              class="-mx-1 flex snap-x snap-mandatory [scrollbar-gutter:stable] gap-2.5 overflow-x-auto px-1 pb-1"
+              role="group"
+              [attr.aria-label]="'Compare ' + group.items.length + ' entries named ' + group.name"
+            >
+              @for (entry of group.items; track entry.index; let n = $index) {
+                @let isKeeper = entry.index === keeperIndex;
+                <article
                   [class]="
-                    'min-w-0 rounded-md border p-2.5 text-xs ' +
-                    (entry.index === keeperIndex
-                      ? 'border-primary/45 bg-primary/5'
-                      : 'border-border bg-muted/30')
+                    'min-w-60 flex-1 snap-start rounded-lg border p-3 text-xs ' +
+                    (isKeeper ? 'border-primary/50 bg-primary/5' : 'border-border bg-muted/30')
                   "
                 >
-                  <div class="flex flex-wrap items-center justify-between gap-2 font-medium">
-                    <div class="flex min-w-0 items-center gap-1.5">
-                      <span class="truncate">{{
-                        entry.item.login?.username || "(no username)"
-                      }}</span>
-                      @if (entry.index === keeperIndex) {
-                        <span hlmBadge variant="success" size="sm">Newest · kept</span>
-                      }
+                  <header class="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-muted-foreground font-semibold tracking-wide uppercase">
+                      Entry {{ n + 1 }}
+                    </span>
+                    @if (isKeeper) {
+                      <span hlmBadge variant="success" size="sm">Newest · kept</span>
+                    } @else {
+                      <span hlmBadge variant="outline" size="sm">Merged in</span>
+                    }
+                  </header>
+                  <dl class="space-y-2">
+                    <div [class]="cell(differs(group, entry, 'username'))">
+                      <dt class="vl-dt">Username</dt>
+                      <dd class="truncate font-medium" [title]="entry.item.login?.username || ''">
+                        {{ entry.item.login?.username || "(no username)" }}
+                      </dd>
                     </div>
-                    <time
-                      class="text-muted-foreground shrink-0 tabular-nums"
-                      [attr.datetime]="entry.item.lastModified || entry.item.revisionDate || null"
-                    >
-                      {{ formatTimestamp(entry.item.lastModified || entry.item.revisionDate) }}
-                    </time>
-                  </div>
-                  <p class="text-muted-foreground mt-1 break-all">
-                    {{ formatUris(entry.item.login?.uris) }}
-                  </p>
-                  @if (entry.item.login?.password; as pw) {
-                    <div
-                      class="text-muted-foreground mt-1 flex flex-wrap items-center gap-1.5 font-mono"
-                    >
-                      <span>
-                        Password:
-                        {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
-                        ({{ pw.length }} chars)
-                      </span>
-                      <button
-                        hlmBtn
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        class="touch-target"
-                        [attr.aria-label]="
-                          (isRevealed(entry.index) ? 'Hide' : 'Show') +
-                          ' password for ' +
-                          (entry.item.login?.username || group.name)
-                        "
-                        (click)="toggleReveal(entry.index)"
-                      >
-                        <ng-icon
-                          [name]="
-                            isRevealed(entry.index) ? 'matVisibilityOffRound' : 'matVisibilityRound'
+                    <div [class]="cell(differs(group, entry, 'password'))">
+                      <dt class="vl-dt">Password</dt>
+                      <dd class="flex flex-wrap items-center gap-1.5 font-mono">
+                        @if (entry.item.login?.password; as pw) {
+                          <span class="break-all">
+                            {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
+                          </span>
+                          <span class="text-muted-foreground">({{ pw.length }} chars)</span>
+                          <button
+                            hlmBtn
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            class="touch-target"
+                            [attr.aria-label]="
+                              (isRevealed(entry.index) ? 'Hide' : 'Show') +
+                              ' password for ' +
+                              (entry.item.login?.username || group.name)
+                            "
+                            (click)="toggleReveal(entry.index)"
+                          >
+                            <ng-icon
+                              [name]="
+                                isRevealed(entry.index)
+                                  ? 'matVisibilityOffRound'
+                                  : 'matVisibilityRound'
+                              "
+                              class="size-3.5"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        } @else {
+                          <span class="text-muted-foreground">None</span>
+                        }
+                      </dd>
+                    </div>
+                    <div [class]="cell(differs(group, entry, 'uris'))">
+                      <dt class="vl-dt">Websites</dt>
+                      <dd class="break-all">{{ formatUris(entry.item.login?.uris) }}</dd>
+                    </div>
+                    <div class="vl-cell">
+                      <dt class="vl-dt">Modified</dt>
+                      <dd>
+                        <time
+                          class="tabular-nums"
+                          [attr.datetime]="
+                            entry.item.lastModified || entry.item.revisionDate || null
                           "
-                          class="size-3.5"
-                          aria-hidden="true"
-                        />
-                      </button>
+                        >
+                          {{ formatTimestamp(entry.item.lastModified || entry.item.revisionDate) }}
+                        </time>
+                      </dd>
                     </div>
-                  }
+                  </dl>
                   @if (
                     entry.item.login?.totp ||
                     (entry.item.login?.fido2Credentials?.length ?? 0) > 0 ||
                     entry.item.notes?.trim() ||
                     ((entry.item.type === 1 || entry.item.login) && !entry.item.login?.password)
                   ) {
-                    <div class="mt-1.5 flex flex-wrap gap-1">
+                    <div class="mt-2 flex flex-wrap gap-1">
                       @if (entry.item.login?.totp) {
                         <span hlmBadge variant="info" size="sm">TOTP</span>
                       }
@@ -163,9 +217,28 @@ import type { DuplicateGroup } from "../../core/vault.models";
                       }
                     </div>
                   }
-                </div>
+                </article>
               }
             </div>
+            <p
+              class="border-border bg-muted/30 text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-3 py-2 text-xs"
+            >
+              <ng-icon
+                name="matMergeRound"
+                class="text-primary size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                <strong class="text-foreground">Result:</strong>
+                1 entry keeping
+                <strong class="text-foreground">{{
+                  keeper?.item?.login?.username || "no username"
+                }}</strong>
+                with {{ group.uris.length }} unique
+                {{ group.uris.length === 1 ? "website" : "websites" }}; {{ group.items.length - 1 }}
+                {{ group.items.length === 2 ? "entry is" : "entries are" }} removed.
+              </span>
+            </p>
           </div>
         </section>
       } @empty {
@@ -239,6 +312,63 @@ export class DuplicatesPanelComponent {
       }
     }
     return bestIndex;
+  }
+
+  protected initial(name: string): string {
+    const ch = [...name.trim()][0];
+    return ch ? ch.toUpperCase() : "?";
+  }
+
+  protected hasConflict(group: DuplicateGroup): boolean {
+    return (
+      group.conflicts.hasDifferentUsernames ||
+      group.conflicts.hasDifferentPasswords ||
+      group.conflicts.hasDifferentSubdomains
+    );
+  }
+
+  protected keeperEntry(group: DuplicateGroup) {
+    const idx = this.newestIndex(group);
+    return group.items.find((e) => e.index === idx);
+  }
+
+  protected cell(diff: boolean): string {
+    return diff ? "vl-cell vl-diff" : "vl-cell";
+  }
+
+  /** True when this entry's field differs from the kept (newest) entry's, i.e. a conflict. */
+  protected differs(
+    group: DuplicateGroup,
+    entry: { item: DuplicateGroup["items"][number]["item"]; index: number },
+    field: "username" | "password" | "uris",
+  ): boolean {
+    const keeper = this.keeperEntry(group);
+    if (!keeper || keeper.index === entry.index) {
+      // Highlight the keeper too when any sibling disagrees, so both sides of a conflict show.
+      return group.items.some(
+        (other) =>
+          other.index !== entry.index &&
+          this.fieldKey(other.item, field) !== this.fieldKey(entry.item, field),
+      );
+    }
+    return this.fieldKey(entry.item, field) !== this.fieldKey(keeper.item, field);
+  }
+
+  private fieldKey(
+    item: DuplicateGroup["items"][number]["item"],
+    field: "username" | "password" | "uris",
+  ): string {
+    if (field === "uris") {
+      const uris = item.login?.uris;
+      return Array.isArray(uris)
+        ? uris
+            .map((u) => getUriString(u))
+            .filter(Boolean)
+            .sort()
+            .join("\n")
+        : "";
+    }
+    return item.login?.[field] ?? "";
   }
 
   protected conflictMessage(group: DuplicateGroup): string {

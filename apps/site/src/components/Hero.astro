@@ -33,12 +33,12 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
     </ul>
   </div>
 
-  <figure class="vl-terminal" aria-label="Example vaultlint audit output">
-    <div class="vl-terminal-bar">
-      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-      <figcaption>vaultlint — audit</figcaption>
+  <figure class="vl-terminal" aria-describedby="vl-terminal-note">
+    <div class="vl-terminal-bar" aria-hidden="true">
+      <span></span><span></span><span></span>
     </div>
-<pre tabindex="0" aria-label="Sample terminal output"><code><span class="t-dim">$</span> vaultlint -i vault.json --audit --dry-run
+    <figcaption id="vl-terminal-caption">vaultlint — audit</figcaption>
+<pre tabindex="0" aria-labelledby="vl-terminal-caption" aria-describedby="vl-terminal-note"><code><span class="t-dim">$</span> vaultlint -i vault.json --audit --dry-run
 
 <span class="t-ok">✔</span> Detected <b>Bitwarden</b> (unencrypted JSON)
 <span class="t-ok">✔</span> 1,284 items · 0 network requests
@@ -50,7 +50,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 
 <span class="t-dim">example.com  •••••••••••• (masked)</span>
 <span class="t-ok">✔</span> Dry run complete. Nothing was written.<span class="t-cursor"></span></code></pre>
-    <p class="vl-terminal-note">Illustrative output. Passwords are always masked.</p>
+    <p id="vl-terminal-note" class="vl-terminal-note">Illustrative output. Passwords are always masked.</p>
   </figure>
 
   <div class="vl-works">
@@ -97,7 +97,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
   }
 
   .vl-works-label {
-    color: var(--sl-color-accent);
+    color: var(--primary-text);
     font-family: var(--vl-font-mono);
     font-size: 0.75rem;
     font-weight: 600;
@@ -259,12 +259,14 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 
   .vl-proof li::before {
     margin-inline-end: 0.4rem;
-    color: var(--sl-color-accent);
+    color: var(--primary-text);
     content: "✓";
     font-weight: 700;
   }
 
   .vl-terminal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0;
     overflow: hidden;
     border: 1px solid color-mix(in oklch, var(--sl-color-accent) 28%, var(--vl-ink-line));
@@ -276,9 +278,11 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
   }
 
   .vl-terminal-bar {
+    grid-area: 1 / 1;
     display: flex;
     align-items: center;
     gap: 0.4rem;
+    min-height: 2.4rem;
     padding: 0.7rem 1rem;
     border-bottom: 1px solid var(--vl-ink-line);
     background: oklch(1 0 0 / 3%);
@@ -292,11 +296,14 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
   }
 
   figcaption {
-    margin-inline: auto;
-    padding-inline-end: 2.4rem;
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: center;
+    padding-inline: 4rem;
     color: oklch(0.7 0.02 255);
     font-family: var(--vl-font-mono);
     font-size: 0.75rem;
+    pointer-events: none;
   }
 
   pre {

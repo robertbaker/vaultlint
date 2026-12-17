@@ -97,7 +97,9 @@ export interface VaultFilePayload {
             </p>
           </div>
           @if (dragOver()) {
-            <p class="text-primary text-sm font-medium" role="status">Release to load this file</p>
+            <p class="text-primary-readable text-sm font-medium" role="status">
+              Release to load this file
+            </p>
           }
           <div class="flex flex-wrap justify-center gap-2">
             <label [class]="fileButtonClasses">

@@ -1,10 +1,12 @@
 import { Component, computed, input, output, signal } from "@angular/core";
+import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmInputImports } from "@spartan-ng/helm/input";
 import { HlmLabelImports } from "@spartan-ng/helm/label";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
+import { HlmProgressImports } from "@spartan-ng/helm/progress";
 import { HlmWarningBox } from "@ui/components/warning-box";
 import {
   AI_PROVIDER_REGISTRY,
@@ -22,7 +24,9 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
 @Component({
   selector: "app-ai-assistant-panel",
   imports: [
+    NgIcon,
     HlmWarningBox,
+    ...HlmProgressImports,
     ...HlmBadgeImports,
     ...HlmButtonImports,
     ...HlmCardImports,
@@ -47,11 +51,26 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
               Open Chat Assistant (Alt+A)
             </button>
           </div>
-          <p hlmCardDescription>
-            Sends only item names and hostnames to your chosen provider or local Ollama. Passwords,
-            usernames, TOTP secrets, FIDO keys, notes, folder names, and item IDs are never sent;
-            API keys stay in memory only.
-          </p>
+          <p hlmCardDescription>Opt-in. Nothing is sent until you run an action below.</p>
+          <div class="grid gap-2 pt-1 text-xs @xl:grid-cols-2" aria-label="Privacy summary">
+            <div class="border-success/30 bg-success/8 rounded-lg border p-2.5">
+              <div class="text-success-readable mb-0.5 flex items-center gap-1.5 font-semibold">
+                <ng-icon name="matCheckCircleRound" class="size-4" aria-hidden="true" />
+                Sent to the provider
+              </div>
+              <p class="text-muted-foreground">Item names and hostnames only.</p>
+            </div>
+            <div class="border-border bg-muted/30 rounded-lg border p-2.5">
+              <div class="mb-0.5 flex items-center gap-1.5 font-semibold">
+                <ng-icon name="matLockRound" class="size-4" aria-hidden="true" />
+                Never sent
+              </div>
+              <p class="text-muted-foreground">
+                Passwords, usernames, TOTP secrets, FIDO keys, notes, folder names, and item IDs.
+                API keys stay in memory only.
+              </p>
+            </div>
+          </div>
         </div>
         <div hlmCardContent class="space-y-2.5 pt-0">
           <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))] gap-2.5">
@@ -129,6 +148,17 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
           }
         </div>
       </section>
+
+      @if (aiRunning()) {
+        <div class="space-y-1" role="status" aria-live="polite">
+          <hlm-progress size="sm" aria-label="AI task running">
+            <hlm-progress-indicator />
+          </hlm-progress>
+          <p class="text-muted-foreground text-xs">
+            Waiting for {{ selectedProviderMeta().displayName }}. Only names and hostnames are sent.
+          </p>
+        </div>
+      }
 
       <div class="grid gap-3 @2xl:grid-cols-2">
         <section hlmCard size="sm" class="flex flex-col">
@@ -321,6 +351,13 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             AI output can be inaccurate. Review suggestions before acting; current service status
             and security claims are not verified.
           </p>
+          @if (hygieneFindings().length === 0 && aiActiveTask() !== "hygiene") {
+            <p
+              class="text-muted-foreground border-border rounded-md border border-dashed p-3 text-xs"
+            >
+              No review has run yet. Choose Review Vault Patterns to get suggestions.
+            </p>
+          }
           @if (hygieneFindings().length > 0) {
             <div class="space-y-2.5">
               @for (finding of hygieneFindings(); track $index) {

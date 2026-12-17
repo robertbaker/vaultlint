@@ -14,7 +14,14 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { NgIcon } from "@ng-icons/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import {
+  matArrowDownwardRound,
+  matArrowUpwardRound,
+  matStarFillRound,
+  matStarRound,
+  matSwapVertRound,
+} from "@ng-icons/material-symbols/round";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmEmptyImports } from "@spartan-ng/helm/empty";
@@ -72,6 +79,15 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
 
 @Component({
   selector: "app-vault-explorer",
+  providers: [
+    provideIcons({
+      matArrowDownwardRound,
+      matArrowUpwardRound,
+      matStarFillRound,
+      matStarRound,
+      matSwapVertRound,
+    }),
+  ],
   imports: [
     NgIcon,
     NgTemplateOutlet,
@@ -118,7 +134,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       <!-- Primary search & filter toolbar -->
       <search aria-label="Filter vault items" class="block space-y-2.5">
         <div class="flex flex-wrap items-center gap-2">
-          <div #searchContainer class="min-w-0 basis-full @[44rem]:flex-1 @[44rem]:basis-0">
+          <div
+            #searchContainer
+            class="min-w-0 basis-full @[44rem]:min-w-48 @[44rem]:flex-1 @[44rem]:basis-0"
+          >
             <app-search-box
               #searchBox
               class="w-full"
@@ -231,7 +250,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             <button
               type="button"
               class="border-border bg-card hover:bg-muted focus-visible:ring-ring/50 inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
-              [attr.aria-label]="'Show ' + chip.label.toLowerCase() + ' only (' + chip.count + ')'"
+              [title]="'Show ' + chip.label.toLowerCase() + ' only'"
               (click)="filterMode.set(chip.mode)"
             >
               <span class="size-1.5 rounded-full" [class]="chip.dot" aria-hidden="true"></span>
@@ -335,7 +354,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         <div
           role="region"
           aria-label="Bulk actions for selected items"
-          class="border-primary/30 bg-primary/5 sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
+          class="border-primary/30 bg-primary/5 sticky top-16 z-10 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
         >
           <span class="font-medium" aria-live="polite">
             {{ selectedIndices().length }}
@@ -443,7 +462,11 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                         : 'Favorite ' + row.original.name
                     "
                   >
-                    {{ row.original.isFavorite ? "★" : "☆" }}
+                    <ng-icon
+                      [name]="row.original.isFavorite ? 'matStarFillRound' : 'matStarRound'"
+                      class="size-5"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
 
@@ -464,9 +487,11 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                         {{ row.original.name }}
                       </button>
                     </h3>
-                    <span hlmBadge variant="secondary" size="sm" class="shrink-0">
-                      {{ itemTypeLabel(row.original) }}
-                    </span>
+                    @if (row.original.itemType !== 1 || row.original.isMobileApp) {
+                      <span hlmBadge variant="secondary" size="sm" class="shrink-0">
+                        {{ itemTypeLabel(row.original) }}
+                      </span>
+                    }
                     @if (row.original.folderName) {
                       <span hlmBadge variant="outline" size="sm" class="shrink-0">
                         {{ row.original.folderName }}
@@ -699,16 +724,23 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                               {{ text }}
                             </ng-container>
                             @if (header.column.getIsSorted() === "asc") {
-                              <span aria-hidden="true">↑</span>
-                            } @else if (header.column.getIsSorted() === "desc") {
-                              <span aria-hidden="true">↓</span>
-                            } @else {
-                              <span
-                                class="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60 [@media(hover:none)]:opacity-50"
+                              <ng-icon
+                                name="matArrowUpwardRound"
+                                class="size-3.5 shrink-0"
                                 aria-hidden="true"
-                              >
-                                ↕
-                              </span>
+                              />
+                            } @else if (header.column.getIsSorted() === "desc") {
+                              <ng-icon
+                                name="matArrowDownwardRound"
+                                class="size-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                            } @else {
+                              <ng-icon
+                                name="matSwapVertRound"
+                                class="text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60 [@media(hover:none)]:opacity-50"
+                                aria-hidden="true"
+                              />
                             }
                           </button>
                         } @else {
@@ -958,7 +990,11 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   : 'Favorite ' + context.row.original.name
               "
             >
-              {{ context.row.original.isFavorite ? "★" : "☆" }}
+              <ng-icon
+                [name]="context.row.original.isFavorite ? 'matStarFillRound' : 'matStarRound'"
+                class="size-4"
+                aria-hidden="true"
+              />
             </button>
           </div>
           @if (!compact()) {

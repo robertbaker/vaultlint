@@ -45,6 +45,26 @@ export interface EditItemResult {
     ...HlmNativeSelectImports,
     ...HlmTextareaImports,
   ],
+  styles: `
+    .vl-sec {
+      color: var(--muted-foreground);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .vl-dlg-avatar {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      background: color-mix(in oklab, var(--primary) 14%, transparent);
+      color: var(--primary-readable, var(--primary));
+    }
+  `,
   template: `
     <app-modal-dialog
       #modal
@@ -62,9 +82,19 @@ export interface EditItemResult {
           hlmCardHeader
           class="border-border flex shrink-0 flex-row items-center justify-between gap-2 border-b pb-3"
         >
-          <h2 id="edit-modal-title" hlmCardTitle>
-            {{ editingIndex() === -1 ? "Add Vault Item" : "Edit Vault Item" }}
-          </h2>
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="vl-dlg-avatar" aria-hidden="true">{{
+              (name().trim()[0] || "+").toUpperCase()
+            }}</span>
+            <div class="min-w-0">
+              <h2 id="edit-modal-title" hlmCardTitle>
+                {{ editingIndex() === -1 ? "Add Vault Item" : "Edit Vault Item" }}
+              </h2>
+              <p class="text-muted-foreground truncate text-xs">
+                {{ name().trim() || "New login" }}
+              </p>
+            </div>
+          </div>
           <button
             hlmBtn
             type="button"
@@ -77,7 +107,8 @@ export interface EditItemResult {
             <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
           </button>
         </div>
-        <div hlmCardContent class="scroll-shadow-y flex-1 space-y-2.5 overflow-y-auto py-2.5">
+        <div hlmCardContent class="scroll-shadow-y flex-1 space-y-3 overflow-y-auto py-3">
+          <p class="vl-sec">Details</p>
           <div class="space-y-1">
             <div class="flex items-center gap-1">
               <label hlmLabel for="edit-name">Name</label>
@@ -144,6 +175,7 @@ export interface EditItemResult {
               </div>
             </div>
           </div>
+          <p class="vl-sec border-border border-t pt-3">Sign-in</p>
           <div class="space-y-1">
             <label hlmLabel for="edit-username">Username</label>
             <input
@@ -255,6 +287,7 @@ export interface EditItemResult {
               </div>
             }
           </div>
+          <p class="vl-sec border-border border-t pt-3">Websites &amp; notes</p>
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
               <label hlmLabel for="edit-uris">URIs (one per line)</label>
@@ -272,13 +305,14 @@ export interface EditItemResult {
               autocapitalize="none"
               autocorrect="off"
               spellcheck="false"
-              aria-describedby="edit-uris-hint"
-              [attr.aria-invalid]="uriWarnings().length > 0 ? 'true' : null"
+              [attr.aria-describedby]="
+                uriWarnings().length > 0 ? 'edit-uris-warning edit-uris-hint' : 'edit-uris-hint'
+              "
               [value]="uris()"
               (input)="uris.set($any($event.target).value)"
             ></textarea>
             @if (uriWarnings().length > 0) {
-              <p class="text-warning-readable text-xs" role="status">
+              <p id="edit-uris-warning" class="text-warning-readable text-xs" role="status">
                 {{
                   uriWarnings().length === 1 ? "1 line has" : uriWarnings().length + " lines have"
                 }}
@@ -304,6 +338,9 @@ export interface EditItemResult {
           </div>
         </div>
         <div hlmCardFooter class="border-border shrink-0 justify-end gap-2 border-t pt-3">
+          <span class="text-muted-foreground mr-auto hidden text-xs sm:inline">
+            <kbd class="font-mono">Esc</kbd> to cancel
+          </span>
           <button hlmBtn type="button" variant="outline" (click)="modal.close()">Cancel</button>
           <button hlmBtn type="submit" variant="default">
             {{ editingIndex() === -1 ? "Add Item" : "Save Changes" }}

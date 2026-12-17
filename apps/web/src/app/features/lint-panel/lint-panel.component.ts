@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from "@angular/core";
-import { NgIcon } from "@ng-icons/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { matBuildRound, matErrorRound } from "@ng-icons/material-symbols/round";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmButtonGroupImports } from "@spartan-ng/helm/button-group";
@@ -55,6 +56,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
 
 @Component({
   selector: "app-lint-panel",
+  providers: [provideIcons({ matBuildRound, matErrorRound })],
   imports: [
     NgIcon,
     ...HlmBadgeImports,
@@ -90,7 +92,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   class="flex size-11 shrink-0 items-center justify-center rounded-full"
                   [class]="
                     status().tone === 'danger'
-                      ? 'bg-destructive/12 text-destructive'
+                      ? 'bg-destructive/12 text-destructive-readable'
                       : status().tone === 'warning'
                         ? 'bg-warning/15 text-warning-readable'
                         : 'bg-success/15 text-success-readable'
@@ -115,7 +117,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     [disabled]="res.counts.fixableSafe === 0"
                     (click)="autofixSafe.emit()"
                   >
-                    <ng-icon name="matAutoFixHighRound" class="size-4" aria-hidden="true" />
+                    <ng-icon name="matBuildRound" class="size-4" aria-hidden="true" />
                     <span class="sm:hidden">Fix Safe ({{ res.counts.fixableSafe }})</span>
                     <span class="hidden sm:inline"
                       >Auto-Fix Safe ({{ res.counts.fixableSafe }})</span
@@ -560,7 +562,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                       size="xs"
                       (click)="onFixRuleClick($event, group.ruleId)"
                     >
-                      <ng-icon name="matAutoFixHighRound" class="size-3.5" aria-hidden="true" />
+                      <ng-icon name="matBuildRound" class="size-3.5" aria-hidden="true" />
                       Fix all ({{ group.findings.length }})
                     </button>
                   }

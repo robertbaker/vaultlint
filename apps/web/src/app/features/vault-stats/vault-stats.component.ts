@@ -57,13 +57,13 @@ interface StatCard {
           <div class="min-w-0 flex-1 space-y-2">
             <div>
               <span class="health-pill" [attr.data-tone]="tier().tone">{{ tier().label }}</span>
-              <h2 class="mt-1 text-base leading-snug font-semibold">
+              <h1 class="mt-1 text-base leading-snug font-semibold">
                 @if (duplicateCount() + weakCount() > 0) {
                   Review items that need attention
                 } @else {
                   Vault password health looks good
                 }
-              </h2>
+              </h1>
               <p class="text-muted-foreground text-sm">
                 @if (duplicateCount() > 0 || weakCount() > 0) {
                   @if (duplicateCount() > 0) {

@@ -1,10 +1,11 @@
 import { Component, computed, effect, input, output, signal, untracked } from "@angular/core";
-import { NgIcon } from "@ng-icons/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { matArrowForwardRound } from "@ng-icons/material-symbols/round";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
-import { parseVaultAsync } from "@vaultlint/vault-formats";
+import { parseVaultAsync, VAULT_FORMATS } from "@vaultlint/vault-formats";
 import {
   buildVaultMigrationDecisionReport,
   previewVaultMigration,
@@ -16,8 +17,19 @@ import type { VaultData } from "@vaultlint/vault-schema";
 import { downloadBlob } from "../../core/download";
 import { parseErrorMessage } from "../../core/parse-error";
 
+function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> {
+  const byProvider = new Map<string, Set<string>>();
+  for (const format of VAULT_FORMATS) {
+    const set = byProvider.get(format.provider) ?? new Set<string>();
+    for (const ext of format.extensions) set.add(ext);
+    byProvider.set(format.provider, set);
+  }
+  return [...byProvider].map(([provider, exts]) => ({ provider, extensions: [...exts] }));
+}
+
 @Component({
   selector: "app-migration-panel",
+  providers: [provideIcons({ matArrowForwardRound })],
   imports: [
     NgIcon,
     ...HlmBadgeImports,
@@ -71,6 +83,34 @@ import { parseErrorMessage } from "../../core/parse-error";
             </label>
           </div>
 
+          <details class="border-border group rounded-lg border">
+            <summary
+              class="hover:bg-muted/40 flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-medium [&::-webkit-details-marker]:hidden"
+            >
+              <ng-icon
+                name="matKeyboardArrowDownRound"
+                class="text-muted-foreground size-4 -rotate-90 transition-transform group-open:rotate-0"
+                aria-hidden="true"
+              />
+              Format support matrix
+              <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                {{ formatMatrix.length }} providers
+              </span>
+            </summary>
+            <div class="border-border grid gap-x-4 gap-y-1.5 border-t p-3 text-xs @md:grid-cols-2">
+              @for (row of formatMatrix; track row.provider) {
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium">{{ row.provider }}</span>
+                  <span class="flex flex-wrap justify-end gap-1">
+                    @for (ext of row.extensions; track ext) {
+                      <span hlmBadge variant="outline" size="sm" class="font-mono">{{ ext }}</span>
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+          </details>
+
           @if (error()) {
             <p
               class="border-destructive/40 bg-destructive/5 text-destructive rounded-md border p-2.5 text-sm"
@@ -81,6 +121,29 @@ import { parseErrorMessage } from "../../core/parse-error";
           }
 
           @if (preview(); as result) {
+            <div
+              class="border-border bg-muted/20 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3.5 py-2.5 text-sm"
+              aria-label="Before and after"
+            >
+              @if (incomingLabel()) {
+                <span class="text-muted-foreground w-full text-xs">{{ incomingLabel() }}</span>
+              }
+              <span class="text-muted-foreground">Current vault</span>
+              <strong class="tabular-nums">{{ currentCount() }}</strong>
+              <ng-icon
+                name="matArrowForwardRound"
+                class="text-muted-foreground size-4"
+                aria-hidden="true"
+              />
+              <span class="text-muted-foreground">After merge</span>
+              <strong class="text-primary-readable tabular-nums">
+                {{ currentCount() + selectedAdditions(result) }}
+              </strong>
+              <span class="text-muted-foreground text-xs">
+                (+{{ selectedAdditions(result) }} new)
+              </span>
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5 @md:grid-cols-4" aria-live="polite">
               <div class="border-border bg-background/60 rounded-lg border p-3">
                 <span class="text-muted-foreground block text-xs">Incoming</span>
@@ -271,6 +334,9 @@ export class MigrationPanelComponent {
   protected readonly preview = signal<ReturnType<typeof previewVaultMigration> | null>(null);
   protected readonly error = signal("");
   protected readonly dragOver = signal(false);
+  protected readonly incomingLabel = signal("");
+  protected readonly currentCount = computed(() => this.current()?.items.length ?? 0);
+  protected readonly formatMatrix = buildFormatMatrix();
   private fileReadRevision = 0;
 
   protected readonly conflictingMatches = computed(
@@ -438,6 +504,7 @@ export class MigrationPanelComponent {
       const current = this.current();
       if (!current) throw new Error("Load a vault before opening the migration preview.");
       this.incoming.set(parsed.vault);
+      this.incomingLabel.set(`Incoming: ${file.name} · ${parsed.formatName}`);
       this.preview.set(previewVaultMigration(current, parsed.vault));
       this.candidateSelections.set({});
       this.choices.set({});

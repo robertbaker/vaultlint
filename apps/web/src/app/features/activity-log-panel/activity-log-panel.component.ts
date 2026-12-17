@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from "@angular/core";
+import { Component, computed, inject, input, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
 import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
@@ -6,6 +6,7 @@ import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmEmptyImports } from "@spartan-ng/helm/empty";
 import { SearchBoxComponent } from "@ui/blocks/search-box";
 
+import { VaultStoreService } from "../../core/vault-store.service";
 import type { AuditLogEntry } from "../../core/vault.models";
 
 @Component({
@@ -35,6 +36,12 @@ import type { AuditLogEntry } from "../../core/vault.models";
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
+          @if (store.canUndo()) {
+            <button hlmBtn variant="default" size="sm" (click)="store.undo()">
+              <ng-icon name="matUndoRound" class="size-4" aria-hidden="true" />
+              Revert last change
+            </button>
+          }
           @if (entries().length > 0) {
             <button hlmBtn variant="outline" size="sm" (click)="clearLog.emit()">Clear Log</button>
           }
@@ -74,9 +81,13 @@ import type { AuditLogEntry } from "../../core/vault.models";
       @if (entries().length === 0) {
         <hlm-empty class="border">
           <div hlmEmptyHeader>
+            <div hlmEmptyMedia variant="icon">
+              <ng-icon name="matHistoryRound" class="size-5" aria-hidden="true" />
+            </div>
             <div hlmEmptyTitle>No actions recorded yet</div>
             <div hlmEmptyDescription>
-              Local edits, merges, and exports performed in this session will appear here.
+              Local edits, merges, and exports performed in this session will appear here. Every
+              change can be reverted with Undo.
             </div>
           </div>
         </hlm-empty>
@@ -96,26 +107,41 @@ import type { AuditLogEntry } from "../../core/vault.models";
         <section hlmCard size="sm">
           <ol
             hlmCardContent
-            class="divide-border max-h-[32rem] divide-y overflow-y-auto py-1"
+            class="max-h-[32rem] overflow-y-auto py-2"
             aria-label="Session activity entries, newest first as recorded"
           >
-            @for (entry of filteredEntries(); track entry.id) {
-              <li class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
-                <div class="flex min-w-0 flex-1 items-center gap-2.5">
+            @for (
+              entry of filteredEntries();
+              track entry.id;
+              let last = $last;
+              let first = $first
+            ) {
+              <li class="relative flex gap-3 pb-4 text-xs last:pb-1">
+                @if (!last) {
                   <span
-                    class="bg-primary/60 size-1.5 shrink-0 rounded-full"
+                    class="bg-border absolute top-5 bottom-0 left-[9px] w-px"
                     aria-hidden="true"
                   ></span>
-                  <span class="min-w-0 font-medium break-words">{{ entry.action }}</span>
-                </div>
+                }
                 <span
-                  hlmBadge
-                  variant="secondary"
-                  size="sm"
-                  class="shrink-0 font-mono tabular-nums"
+                  class="bg-card relative mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border"
+                  [class]="
+                    first ? 'border-primary text-primary' : 'border-border text-muted-foreground'
+                  "
+                  aria-hidden="true"
                 >
-                  {{ entry.timestamp }}
+                  <ng-icon [name]="iconFor(entry.action)" class="size-3" />
                 </span>
+                <div
+                  class="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1"
+                >
+                  <span class="min-w-0 pt-0.5 text-sm font-medium break-words">{{
+                    entry.action
+                  }}</span>
+                  <span class="text-muted-foreground shrink-0 pt-0.5 font-mono tabular-nums">
+                    {{ entry.timestamp }}
+                  </span>
+                </div>
               </li>
             }
           </ol>
@@ -125,12 +151,23 @@ import type { AuditLogEntry } from "../../core/vault.models";
   `,
 })
 export class ActivityLogPanelComponent {
+  protected readonly store = inject(VaultStoreService);
   readonly entries = input.required<AuditLogEntry[]>();
   readonly exportReport = output<void>();
   readonly exportMarkdown = output<void>();
   readonly clearLog = output<void>();
 
   protected readonly query = signal("");
+
+  protected iconFor(action: string): string {
+    const a = action.toLowerCase();
+    if (/delet|remov|clear/.test(a)) return "matDeleteRound";
+    if (/export|download/.test(a)) return "matDownloadRound";
+    if (/merg/.test(a)) return "matMergeRound";
+    if (/load|import|added|add /.test(a)) return "matAddRound";
+    if (/undo|redo|restor/.test(a)) return "matUndoRound";
+    return "matEditRound";
+  }
   protected readonly filteredEntries = computed(() => {
     const q = this.query().trim().toLowerCase();
     const list = this.entries();

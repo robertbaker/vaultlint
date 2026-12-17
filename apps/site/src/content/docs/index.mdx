@@ -35,14 +35,14 @@ import {
 <div class="not-content vl-trust">
   <div>
     <Icon name="material-symbols:lock-outline-rounded" aria-hidden="true" />
-    <p style="margin:0">
+    <p>
       <strong>Local by default</strong>
       <span>Parsing, editing, and conversion run on your device.</span>
     </p>
   </div>
   <div>
     <Icon name="material-symbols:toggle-on-rounded" aria-hidden="true" />
-    <p style="margin:0">
+    <p>
       <strong>Network is opt-in</strong>
       <span>
         Breach, redirect, and mobile-link checks plus cloud AI only run when you trigger them. HIBP
@@ -52,7 +52,7 @@ import {
   </div>
   <div>
     <Icon name="material-symbols:gpp-bad-outline-rounded" aria-hidden="true" />
-    <p style="margin:0">
+    <p>
       <strong>Encrypted exports rejected</strong>
       <span>
         <code>.kdbx</code>, <code>.bramble</code>, and locked JSON are refused to avoid corruption.
@@ -89,8 +89,11 @@ import {
     <CardContent>
       <p class="text-sm text-muted-foreground">
         Supports JSON, RFC 4180 CSV, KeePass XML, and 1PUX ZIP. Encrypted <code>.kdbx</code>,
-        <code>.bramble</code>, and locked JSON exports are rejected. <a href="cli/formats/">See supported formats</a> or
-        <a href="cli/format-schemas/">read the full schema reference</a>.
+        <code>.bramble</code>, and locked JSON exports are rejected. See also the{" "}
+        <a href="cli/format-schemas/">schema reference</a>.
+      </p>
+      <p class="vl-card-more">
+        <a href="cli/formats/">See supported formats</a>
       </p>
     </CardContent>
   </Card>
@@ -199,7 +202,7 @@ import {
           FIDO Import
         </Badge>
       </div>
-      <CardTitle>Aegis keys and audit reports</CardTitle>
+      <CardTitle>Aegis Keys and Audit Reports</CardTitle>
       <CardDescription>
         Import Aegis FIDO keys without duplicates and export sanitized JSON or Markdown reports.
       </CardDescription>
@@ -213,9 +216,11 @@ import {
   </Card>
   <Card variant="bordered" class="vl-feature-card">
     <CardHeader>
-      <Badge tone="info" appearance="soft" size="sm" icon="material-symbols:terminal-rounded">
-        CLI Automation
-      </Badge>
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <Badge tone="info" appearance="soft" size="sm" icon="material-symbols:terminal-rounded">
+          CLI Automation
+        </Badge>
+      </div>
       <CardTitle>Repeatable Local Audits</CardTitle>
       <CardDescription>
         Run audits from the terminal, preview edits with dry-run, and export sanitized SARIF reports
@@ -232,9 +237,11 @@ import {
   </Card>
   <Card variant="bordered" class="vl-feature-card">
     <CardHeader>
-      <Badge tone="success" appearance="soft" size="sm" icon="material-symbols:history-rounded">
-        Change History
-      </Badge>
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <Badge tone="success" appearance="soft" size="sm" icon="material-symbols:history-rounded">
+          Change History
+        </Badge>
+      </div>
       <CardTitle>Undo and Review Edits</CardTitle>
       <CardDescription>
         Step back through edits with multi-step undo and a session activity log in the Web UI.
@@ -254,7 +261,7 @@ import {
 <h2 id="home-workflow">Three steps, zero uploads</h2>
 
 <div class="not-content vl-feature-grid vl-steps">
-  <Card class="vl-feature-card">
+  <Card variant="bordered" class="vl-feature-card">
     <CardHeader>
       <Badge tone="neutral" appearance="soft" size="sm">Step 1</Badge>
       <CardTitle>Export an unencrypted backup</CardTitle>
@@ -267,7 +274,7 @@ import {
     </CardContent>
   </Card>
 
-<Card class="vl-feature-card">
+<Card variant="bordered" class="vl-feature-card">
   <CardHeader>
     <Badge tone="primary" appearance="soft" size="sm">
       Step 2
@@ -282,7 +289,7 @@ import {
   </CardContent>
 </Card>
 
-  <Card class="vl-feature-card">
+  <Card variant="bordered" class="vl-feature-card">
     <CardHeader>
       <Badge tone="success" appearance="soft" size="sm">Step 3</Badge>
       <CardTitle>Export and re-import</CardTitle>

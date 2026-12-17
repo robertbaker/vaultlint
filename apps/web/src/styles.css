@@ -25,10 +25,6 @@
     display: none;
   }
 }
-@utility flex-wrap-balance {
-  flex-wrap: wrap;
-  flex-wrap: balance;
-}
 @utility content-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 48px;
@@ -429,12 +425,6 @@ progress.progress-ring::-moz-progress-bar {
     opacity: 0;
     translate: 0 -4px;
     scale: 0.96;
-    transition:
-      opacity 150ms ease-out,
-      translate 150ms ease-out,
-      scale 150ms ease-out,
-      display 150ms ease-out,
-      overlay 150ms ease-out;
     transition:
       opacity 150ms ease-out,
       translate 220ms linear(0, 0.55 20%, 1.04 55%, 1),

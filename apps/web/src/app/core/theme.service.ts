@@ -63,6 +63,18 @@ export class ThemeService {
       meta.content = mode === "auto" ? "light dark" : mode;
     }
 
+    const themeColorMetas = this.document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+    for (const themeMeta of themeColorMetas) {
+      if (mode === "auto") {
+        const media = themeMeta.getAttribute("media") ?? "";
+        themeMeta.content = media.includes("dark") ? "#0b1220" : "#ffffff";
+      } else {
+        themeMeta.content = mode === "dark" ? "#0b1220" : "#ffffff";
+      }
+    }
+
     if (mode === "auto") {
       root.removeAttribute("data-theme");
       root.classList.remove("dark");

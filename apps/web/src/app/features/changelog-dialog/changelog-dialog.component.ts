@@ -86,10 +86,11 @@ interface CachedChangelog {
               type="button"
               variant="ghost"
               size="icon-sm"
+              class="touch-target shrink-0"
               aria-label="Close changelog"
               (click)="close()"
             >
-              <ng-icon name="matCloseRound" class="size-4" />
+              <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
             </button>
           </div>
 

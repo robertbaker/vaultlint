@@ -190,9 +190,9 @@ import type { ThemeMode } from "../../core/vault.models";
           <div class="flex min-w-0 items-center gap-2">
             <img class="landing-brand-mark size-7 shrink-0" src="favicon.svg" alt="" />
             <div class="flex min-w-0 items-center gap-2">
-              <h1 class="text-base leading-tight font-extrabold tracking-[-0.04em] sm:text-lg">
+              <span class="text-base leading-tight font-extrabold tracking-[-0.04em] sm:text-lg">
                 vault<span class="landing-brand-accent">lint</span>
-              </h1>
+              </span>
               @if (sourceFormatName()) {
                 <span hlmBadge variant="secondary" class="hidden text-[11px] sm:inline-flex">
                   {{ sourceFormatName() }}
@@ -309,6 +309,7 @@ import type { ThemeMode } from "../../core/vault.models";
               size="sm"
               class="relative"
               popovertarget="workspace-more-popover"
+              aria-label="More workspace options"
             >
               <ng-icon name="matMoreHorizRound" class="size-4" aria-hidden="true" />
               <span class="sr-only sm:not-sr-only">More</span>
@@ -495,7 +496,7 @@ export class VaultHeaderComponent {
           frame = 0;
           const currentY = window.scrollY;
           const delta = currentY - previousY;
-          const header = document.querySelector(".app-header");
+          const header = this.headerEl()?.nativeElement;
           const popoverOpen =
             this.isPopoverOpen(this.morePopover()?.nativeElement) ||
             this.isPopoverOpen(this.landingMenu()?.nativeElement);

@@ -8,6 +8,8 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { matCloseRound } from "@ng-icons/material-symbols/round";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 
 import type { VaultTabId } from "../../core/vault.models";
@@ -16,8 +18,9 @@ export type GuidedTourAction = "upload" | "export" | VaultTabId;
 
 @Component({
   selector: "app-guided-tour",
+  providers: [provideIcons({ matCloseRound })],
   host: { "(window:resize)": "reposition()", "(window:scroll)": "reposition()" },
-  imports: [...HlmButtonImports],
+  imports: [NgIcon, ...HlmButtonImports],
   template: `
     <dialog
       #tourDialog
@@ -43,8 +46,16 @@ export type GuidedTourAction = "upload" | "export" | VaultTabId;
             Vaultlint guide <span aria-hidden="true">·</span> Step {{ step() + 1 }} of
             {{ steps.length }} <span class="guided-tour-hint">· use ← → keys</span>
           </p>
-          <button type="button" class="guided-tour-close" aria-label="Close tour" (click)="close()">
-            <span aria-hidden="true">×</span>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            class="touch-target shrink-0"
+            aria-label="Close tour"
+            (click)="close()"
+          >
+            <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
           </button>
         </div>
 

@@ -29,7 +29,23 @@ import { parseErrorMessage } from "../../core/parse-error";
           entries. Entries match by item ID or a unique username; ambiguous usernames are skipped.
         </p>
       </div>
-      <div hlmCardContent class="space-y-3">
+      <div hlmCardContent class="@container space-y-3">
+        <ol class="grid gap-2 text-xs @md:grid-cols-3" aria-label="How FIDO import works">
+          @for (step of steps; track step.title) {
+            <li class="border-border bg-background/60 flex gap-2.5 rounded-lg border p-2.5">
+              <span
+                class="bg-primary/10 text-primary-readable flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                aria-hidden="true"
+                >{{ $index + 1 }}</span
+              >
+              <span class="min-w-0">
+                <strong class="block font-medium">{{ step.title }}</strong>
+                <span class="text-muted-foreground">{{ step.detail }}</span>
+              </span>
+            </li>
+          }
+        </ol>
+
         <p class="text-muted-foreground text-xs">
           Processed locally in your browser. Nothing is uploaded.
         </p>
@@ -84,6 +100,11 @@ export class AegisImportPanelComponent {
   });
   readonly aegisLoaded = output<unknown>();
   readonly parseError = output<string>();
+  protected readonly steps = [
+    { title: "Choose a file", detail: "An unencrypted Aegis or FIDO2 JSON export." },
+    { title: "Match locally", detail: "By item ID or a unique username." },
+    { title: "Review and undo", detail: "Changes appear in Activity and support Undo." },
+  ];
   protected readonly statusMessage = signal("");
   protected readonly dragOver = signal(false);
 
