@@ -189,7 +189,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 variant="default"
                 size="sm"
                 [disabled]="aiRunning()"
-                [attr.aria-busy]="aiRunning()"
+                [attr.aria-busy]="aiActiveTask() === 'organize'"
                 (click)="organizeAi.emit(buildConfig())"
               >
                 {{
@@ -201,7 +201,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 variant="outline"
                 size="sm"
                 [disabled]="aiRunning()"
-                [attr.aria-busy]="aiRunning()"
+                [attr.aria-busy]="aiActiveTask() === 'categorize'"
                 (click)="categorizeAi.emit(buildConfig())"
               >
                 {{
@@ -234,7 +234,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 variant="outline"
                 size="sm"
                 [disabled]="aiRunning()"
-                [attr.aria-busy]="aiRunning()"
+                [attr.aria-busy]="aiActiveTask() === 'suggest-uris'"
                 (click)="suggestUrisAi.emit(buildConfig())"
               >
                 {{ aiActiveTask() === "suggest-uris" ? "Scanning..." : "Suggest Missing URIs" }}
@@ -287,7 +287,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             variant="outline"
             size="sm"
             [disabled]="aiRunning()"
-            [attr.aria-busy]="aiRunning()"
+            [attr.aria-busy]="aiActiveTask() === 'duplicates'"
             (click)="detectDuplicatesAi.emit(buildConfig())"
           >
             {{ aiActiveTask() === "duplicates" ? "Checking..." : "Find Possible Duplicates" }}
@@ -374,7 +374,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             variant="outline"
             size="sm"
             [disabled]="aiRunning()"
-            [attr.aria-busy]="aiRunning()"
+            [attr.aria-busy]="aiActiveTask() === 'hygiene'"
             (click)="analyzeHygieneAi.emit(buildConfig())"
           >
             {{ aiActiveTask() === "hygiene" ? "Checking..." : "Review Vault Patterns" }}

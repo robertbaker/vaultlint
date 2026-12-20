@@ -21,6 +21,6 @@ describe("brand", () => {
       expect(css).toMatch(new RegExp(`${token}: light-dark\\(`));
     }
     expect(css).toContain(':root[data-theme="dark"]');
-    expect(BRAND_THEME_COLOR.dark).toBe("#0b1220");
+    expect(BRAND_THEME_COLOR.dark).toBe("#050b16");
   });
 });

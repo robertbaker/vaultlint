@@ -12,7 +12,7 @@ export const BRAND_DESCRIPTION =
   "Audit, edit, and convert unencrypted password manager exports locally, in your browser or terminal.";
 
 /** `<meta name="theme-color">` values matching `--background` in each scheme. */
-export const BRAND_THEME_COLOR = { light: "#ffffff", dark: "#0b1220" } as const;
+export const BRAND_THEME_COLOR = { light: "#ffffff", dark: "#050b16" } as const;
 
 export const BRAND_LINKS = {
   docs: "https://robertbaker.github.io/vaultlint/",

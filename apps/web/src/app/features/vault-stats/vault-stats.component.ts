@@ -50,20 +50,20 @@ interface StatCard {
               aria-hidden="true"
             >
               <span class="text-lg font-bold">{{ healthScore() }}%</span>
-              <span class="text-muted-foreground text-[10px] font-semibold">Health</span>
+              <span class="text-muted-foreground text-[0.6875rem] font-semibold">Health</span>
             </span>
           </div>
 
           <div class="min-w-0 flex-1 space-y-2">
             <div>
               <span class="health-pill" [attr.data-tone]="tier().tone">{{ tier().label }}</span>
-              <h1 class="mt-1 text-base leading-snug font-semibold">
+              <h2 class="mt-1 text-base leading-snug font-semibold">
                 @if (duplicateCount() + weakCount() > 0) {
                   Review items that need attention
                 } @else {
                   Vault password health looks good
                 }
-              </h1>
+              </h2>
               <p class="text-muted-foreground text-sm">
                 @if (duplicateCount() > 0 || weakCount() > 0) {
                   @if (duplicateCount() > 0) {

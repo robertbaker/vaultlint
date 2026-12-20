@@ -908,7 +908,7 @@ h3,
   border-bottom: 1px solid var(--border);
 }
 
-.workspace-heading h2 {
+.workspace-heading :is(h1, h2) {
   margin: 0;
   font-family: var(--vl-font-brand);
   font-size: 1.25rem;

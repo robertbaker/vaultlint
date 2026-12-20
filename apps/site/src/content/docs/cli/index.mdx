@@ -68,7 +68,7 @@ vaultlint -i vault.json --audit --dry-run
 For a quick overview of item counts and vault health, use:
 
 ```bash
-bun start -- -i vault.json --stats
+vaultlint -i vault.json --stats
 ```
 
 ### 04 — Save a cleaned copy
@@ -76,7 +76,7 @@ bun start -- -i vault.json --stats
 Write changes to a new file so your original export stays available as a backup. This example merges duplicates, replaces weak and reused passwords, and writes a sanitized Markdown report:
 
 ```bash
-bun start -- -i vault.json -o vault-clean.json \
+vaultlint -i vault.json -o vault-clean.json \
   --auto-merge \
   --fix-weak-passwords \
   --fix-reused-passwords \
@@ -91,7 +91,7 @@ bun start -- -i vault.json -o vault-clean.json \
     <h3>Find weak passwords</h3>
     <p>List only entries with weak passwords. Password values stay masked in terminal output.</p>
     <pre tabindex="0">
-      <code>bun start -- -i vault.json --list --filter weak</code>
+      <code>vaultlint -i vault.json --list --filter weak</code>
     </pre>
   </article>
   <article class="vl-cli-card">
@@ -99,7 +99,7 @@ bun start -- -i vault.json -o vault-clean.json \
     <h3>Move between formats</h3>
     <p>Auto-detect the source format and choose the destination from its filename.</p>
     <pre tabindex="0">
-      <code>bun start -- -i lastpass.csv -o vault.1pux --auto-merge</code>
+      <code>vaultlint -i lastpass.csv -o vault.1pux --auto-merge</code>
     </pre>
   </article>
   <article class="vl-cli-card">
@@ -110,7 +110,7 @@ bun start -- -i vault.json -o vault-clean.json \
       output.
     </p>
     <pre tabindex="0">
-      <code>{`bun start -- -i vault.json -o updated.json \\
+      <code>{`vaultlint -i vault.json -o updated.json \\
   --batch-edit --field uri \\
   --pattern '^http://' --replacement 'https://' \\
   --dry-run`}</code>
@@ -123,13 +123,13 @@ bun start -- -i vault.json -o vault-clean.json \
 Use `--interactive` to walk through common tasks from a guided terminal menu:
 
 ```bash
-bun start -- -i vault.json --interactive
+vaultlint -i vault.json --interactive
 ```
 
 Or start the local Web UI from the same CLI. It listens on `127.0.0.1` by default:
 
 ```bash
-bun start -- --ui
+vaultlint --ui
 ```
 
 ## Work with a vendor CLI
@@ -138,10 +138,10 @@ For supported password managers, vaultlint can read a live vault through the ven
 
 ```bash
 # Check the available integrations
-bun start -- --list-cli-providers
+vaultlint --list-cli-providers
 
 # Audit a live Bitwarden vault without writing changes
-bun start -- --from-cli bitwarden --audit
+vaultlint --from-cli bitwarden --audit
 ```
 
 Pushing changes back is available for Bitwarden. vaultlint previews the write plan, checks for changes made since the vault was read, and sends item data over the CLI's standard input. Removed entries go to Bitwarden Trash. Read the [CLI reference](./commands/) before using `--push-to-cli`.
