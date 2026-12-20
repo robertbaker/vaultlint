@@ -232,7 +232,6 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                 class="w-full"
                 [value]="mobileSortValue()"
                 (valueChange)="onMobileSortChange($event)"
-                aria-label="Sort vault items"
               >
                 <option hlmNativeSelectOption value="default">Default order</option>
                 <option hlmNativeSelectOption value="name-asc">Name (A–Z)</option>
@@ -375,19 +374,37 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   <option hlmNativeSelectOption [value]="f.id">{{ f.name }}</option>
                 }
               </hlm-native-select>
-              <button hlmBtn variant="outline" size="xs" (click)="onBulkMove()">
+              <button
+                hlmBtn
+                variant="outline"
+                size="xs"
+                class="touch-target"
+                (click)="onBulkMove()"
+              >
                 Move to Folder
               </button>
             }
-            <button hlmBtn variant="outline" size="xs" (click)="onBulkRegenerate()">
+            <button
+              hlmBtn
+              variant="outline"
+              size="xs"
+              class="touch-target"
+              (click)="onBulkRegenerate()"
+            >
               <ng-icon name="matRefreshRound" class="size-3.5" aria-hidden="true" />
               Regenerate Passwords
             </button>
-            <button hlmBtn variant="danger" size="xs" (click)="onBulkDelete()">
+            <button hlmBtn variant="danger" size="xs" class="touch-target" (click)="onBulkDelete()">
               <ng-icon name="matDeleteRound" class="size-3.5" aria-hidden="true" />
               Delete Selected
             </button>
-            <button hlmBtn variant="ghost" size="xs" (click)="rowSelection.set({})">
+            <button
+              hlmBtn
+              variant="ghost"
+              size="xs"
+              class="touch-target"
+              (click)="rowSelection.set({})"
+            >
               Clear Selection
             </button>
           </div>
@@ -535,7 +552,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                     >
                       <div class="flex items-center justify-between gap-1">
                         <span
-                          class="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase"
+                          class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
                         >
                           User
                         </span>
@@ -578,7 +595,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                     >
                       <div class="flex items-center justify-between gap-1">
                         <span
-                          class="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase"
+                          class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
                         >
                           Pass
                         </span>
@@ -831,7 +848,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         [class.w-full]="mobile"
         [value]="filterMode()"
         (valueChange)="onFilterChange($event)"
-        aria-label="Filter items"
+        [attr.aria-label]="mobile ? null : 'Filter items'"
       >
         <option hlmNativeSelectOption value="all">All items</option>
         <option hlmNativeSelectOption value="weak">Weak passwords</option>
@@ -847,7 +864,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         [class.w-full]="mobile"
         [value]="typeFilter()"
         (valueChange)="onTypeFilterChange($event)"
-        aria-label="Filter by item type"
+        [attr.aria-label]="mobile ? null : 'Filter by item type'"
       >
         <option hlmNativeSelectOption value="all">All types</option>
         <option hlmNativeSelectOption value="login">Logins</option>
@@ -863,7 +880,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         [class.w-full]="mobile"
         [value]="folderFilter()"
         (valueChange)="onFolderFilterChange($event)"
-        aria-label="Filter by folder"
+        [attr.aria-label]="mobile ? null : 'Filter by folder'"
       >
         <option hlmNativeSelectOption value="all">All folders</option>
         @for (f of folders(); track f.id) {

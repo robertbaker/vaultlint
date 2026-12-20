@@ -42,7 +42,14 @@ export interface VaultFilePayload {
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <ng-content select="[slot=actions]" />
-            <button hlmBtn variant="outline" size="xs" type="button" (click)="reloadInput.click()">
+            <button
+              hlmBtn
+              variant="outline"
+              size="xs"
+              type="button"
+              class="touch-target"
+              (click)="reloadInput.click()"
+            >
               <ng-icon name="matUploadFileRound" class="size-3.5" aria-hidden="true" />
               Load another vault
             </button>
@@ -55,7 +62,14 @@ export interface VaultFilePayload {
               aria-hidden="true"
               (change)="onFileSelected($event)"
             />
-            <button hlmBtn variant="outline" size="xs" type="button" (click)="loadSample.emit()">
+            <button
+              hlmBtn
+              variant="outline"
+              size="xs"
+              type="button"
+              class="touch-target"
+              (click)="loadSample.emit()"
+            >
               Reload sample
             </button>
             <button
@@ -63,7 +77,7 @@ export interface VaultFilePayload {
               type="button"
               variant="outline"
               size="xs"
-              class="hover:text-destructive-readable"
+              class="touch-target hover:text-destructive-readable"
               (click)="clearVault.emit()"
             >
               Clear
