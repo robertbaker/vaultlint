@@ -58,7 +58,7 @@
     "@vaultlint/vault-ops": "workspace:*",
     "@vaultlint/vault-schema": "workspace:*",
     "rimraf": "^6.1.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=22.12.0"

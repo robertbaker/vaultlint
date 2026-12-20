@@ -12,12 +12,12 @@
   },
   "dependencies": {
     "@angular/cdk": "^22.3.4",
-    "@angular/common": "^22.3.3",
-    "@angular/compiler": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "@angular/forms": "^22.3.3",
-    "@angular/platform-browser": "^22.3.3",
-    "@angular/router": "^22.3.3",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "@ng-icons/core": "^36.2.0",
     "@ng-icons/material-symbols": "^36.2.0",
     "@spartan-ng/brain": "^1.11.3",
@@ -37,7 +37,7 @@
   "devDependencies": {
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
-    "@angular/compiler-cli": "^22.3.3",
+    "@angular/compiler-cli": "^22.3.4",
     "@spartan-ng/cli": "^1.11.3",
     "@tailwindcss/postcss": "^4.3.5",
     "jsdom": "^31.3.0",
@@ -48,5 +48,5 @@
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.5.0"
 }
