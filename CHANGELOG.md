@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.8.0](https://github.com/robertbaker/vaultlint/compare/v1.7.0...v1.8.0) (2026-12-20)
+
+### Features
+
+- **site:** refresh docs content, changelog and Starwind UI styling ([d1cb3d6](https://github.com/robertbaker/vaultlint/commit/d1cb3d64084ec8a54103f60049927b305dbda2a7))
+- **ui:** polish site and web UI/UX, contrast, and accessibility ([fd5cde3](https://github.com/robertbaker/vaultlint/commit/fd5cde31ae073e3f214e2a20c49fee7f4f17bb01))
+- **web:** add vault dashboard and motion accessibility ([281f700](https://github.com/robertbaker/vaultlint/commit/281f700837c6e1b4e7886e3a3f383b7e0c6dea82))
+- **web:** enhance vault explorer and statistics dashboard ([4cb47f7](https://github.com/robertbaker/vaultlint/commit/4cb47f771947725dc9c430442bf7f621fb1d5bee))
+- **web:** improve accessibility and enhance user feedback ([6f108f3](https://github.com/robertbaker/vaultlint/commit/6f108f36484865abcc6c6ff3a926fb1edc64e679))
+- **web:** polish feature panels and app shell ([ce9dd3e](https://github.com/robertbaker/vaultlint/commit/ce9dd3e500cc813cf96ca07c50e9faf869be6f6c))
+- **web:** round 2 UI/UX overhaul across dashboard, explorer, duplicates and analysis panels ([2ba3ed8](https://github.com/robertbaker/vaultlint/commit/2ba3ed808decf7ce7b211934a8fc2696e9de8730))
+- **web:** update Spartan UI primitives, shared components and global styles ([246b3f1](https://github.com/robertbaker/vaultlint/commit/246b3f1d0b4ba19d08c8300b9633c370fa49bc5a))
+
+### Bug Fixes
+
+- **ai:** improve assistant loop, markdown rendering and http client ([752959a](https://github.com/robertbaker/vaultlint/commit/752959a3e319b88698095bb32415912eeb84787b))
+- **cli:** address vendor CLI, web server, AI and duplicate service bugs ([feb0048](https://github.com/robertbaker/vaultlint/commit/feb0048b87a9d63f691fc9f8f22fbd9f4e228757))
+- resolve bugs across AI assistant, adapters, CLI, and Web UI ([c70f414](https://github.com/robertbaker/vaultlint/commit/c70f4149ae648b7c74075aa36bbf5753f57162b5))
+- **ui:** align mobile h1, brand dark theme-color, cli docs, and ai aria-busy ([85af8c2](https://github.com/robertbaker/vaultlint/commit/85af8c233981b7f0c434d17badcddf99b74adb6b))
+- **ui:** polish semantic lists, touch targets, and table wrapping ([eee7c83](https://github.com/robertbaker/vaultlint/commit/eee7c838a1cf431e90a9d68b0cd7353fa48ebfe7))
+- **ui:** resolve wave-2 accessibility, contrast, and guard bugs ([1e1d969](https://github.com/robertbaker/vaultlint/commit/1e1d969c35ce3b3604e9aa07e30204f98db1ec4d))
+- **vault-formats:** correct enpass, keepass, keeper, 1password, proton pass and roboform adapters ([1a79d3f](https://github.com/robertbaker/vaultlint/commit/1a79d3fb4903d47befc2699d805dd8b94debaf3a))
+- **vault-ops:** harden aegis import, duplicate grouping, lint and URI handling ([5093cfd](https://github.com/robertbaker/vaultlint/commit/5093cfd963a40e01cf6b31cd49b9dde788aaf222))
+- **web:** fix vault store, assistant and draft services and feature panels ([b440356](https://github.com/robertbaker/vaultlint/commit/b440356d158c1f6e39b4ad53616053ef94e996af))
+
 ## [1.7.0](https://github.com/robertbaker/vaultlint/compare/v1.6.0...v1.7.0) (2026-12-15)
 
 ### Features
