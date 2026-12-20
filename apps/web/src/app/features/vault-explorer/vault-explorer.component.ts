@@ -156,6 +156,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             variant="outline"
             size="sm"
             class="@[44rem]:hidden"
+            aria-controls="explorer-mobile-filters"
             [attr.aria-expanded]="mobileFiltersOpen()"
             (click)="mobileFiltersOpen.set(!mobileFiltersOpen())"
           >
@@ -218,6 +219,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         <!-- Collapsible mobile filter & sort drawer -->
         @if (mobileFiltersOpen()) {
           <div
+            id="explorer-mobile-filters"
             class="border-border bg-muted/30 grid grid-cols-1 gap-2.5 rounded-lg border p-3 sm:grid-cols-2 @[44rem]:hidden"
           >
             <ng-container
@@ -481,7 +483,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                     <h3 class="min-w-0 flex-1 text-sm leading-snug font-semibold">
                       <button
                         type="button"
-                        class="max-w-full truncate text-left hover:underline"
+                        class="min-h-6 max-w-full truncate py-0.5 text-left hover:underline"
                         (click)="editRow.emit(row.original)"
                       >
                         {{ row.original.name }}
@@ -613,7 +615,11 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                             (click)="
                               onCopyField(row.original.key, 'password', row.original.password)
                             "
-                            [attr.aria-label]="'Copy password for ' + row.original.name"
+                            [attr.aria-label]="
+                              (copiedKey() === row.original.key + ':password'
+                                ? 'Copied password for '
+                                : 'Copy password for ') + row.original.name
+                            "
                           >
                             <ng-icon
                               [name]="
@@ -628,11 +634,6 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                               "
                               aria-hidden="true"
                             />
-                            <span class="sr-only">
-                              {{
-                                copiedKey() === row.original.key + ":password" ? "Copied" : "Copy"
-                              }}
-                            </span>
                           </button>
                         </div>
                       </div>

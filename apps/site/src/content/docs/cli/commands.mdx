@@ -3,7 +3,7 @@ title: CLI Reference
 description: Complete reference of vaultlint CLI flags for auditing, deduplicating, batch editing, format conversion, and reporting.
 ---
 
-Run `vaultlint --help` to see all available flags and defaults. Commands assume the [npm package](../) is installed; when running from a source checkout, use `bun start --` in place of `vaultlint`.
+Run `vaultlint --help` to see all available flags and defaults. Commands assume the [CLI Quick Start](../) installation; when running from a source checkout, use `bun start --` in place of `vaultlint`.
 
 ## Input, Output & Format Conversion
 
@@ -21,11 +21,11 @@ Run `vaultlint --help` to see all available flags and defaults. Commands assume 
 
 Read a vault straight from a password manager's CLI instead of a file. You authenticate through the CLI; `vaultlint` never asks for or stores a master password, and the vault is held in memory only (never written to a temp file). Enpass is supported through the optional third-party `enpasscli` reader; configure `VAULTLINT_ENPASS_VAULT` with the vault directory, and set the CLI's `MASTERPW` environment variable for non-interactive access. `VAULTLINT_ENPASS_KEYFILE` is optional. Enpass CLI output does not include folder hierarchy. Dashlane imports passwords, secure notes, secrets, and personal IDs; secrets and personal IDs are kept as JSON note bodies, and payment cards are not exposed through the documented personal vault commands. Keeper Commander imports records from its JSON list/get commands; unsupported record types are kept as JSON secure-note bodies.
 
-| Flag                    | Description                                                                                                                                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--from-cli <provider>` | Read the vault via a provider CLI: `bitwarden` (`bw`), `lastpass` (`lpass`), `dashlane` (`dcli`), `keeper` (`keeper`), `1password` (`op`), `proton-pass` (`pass-cli`), `nordpass` (`np`), or Enpass (`enpasscli`, community project) |
-| `--push-to-cli`         | Push the resulting changes back through the vendor CLI (Bitwarden only). Prints a plan first and asks for confirmation (`-s` skips the prompt)                                                                                       |
-| `--list-cli-providers`  | Show which providers support import and push                                                                                                                                                                                         |
+| Flag                    | Description                                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--from-cli <provider>` | Read the vault via a provider CLI: `bitwarden` (`bw`), `lastpass` (`lpass`), `dashlane` (`dcli`), `keeper` (`keeper`), `1password` (`op`), `proton-pass` (`pass-cli`), `nordpass` (`np`), or `enpass` (`enpasscli`, community project) |
+| `--push-to-cli`         | Push the resulting changes back through the vendor CLI (Bitwarden only). Prints a plan first and asks for confirmation (`-s` skips the prompt)                                                                                         |
+| `--list-cli-providers`  | Show which providers support import and push                                                                                                                                                                                           |
 
 ```bash
 # Unlock Bitwarden and export the session key it prints

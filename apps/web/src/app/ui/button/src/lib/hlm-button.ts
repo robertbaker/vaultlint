@@ -27,7 +27,7 @@ export const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-ring dark:bg-destructive/60 active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]",
+          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-ring dark:bg-destructive active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]",
         danger:
           "border border-destructive/30 bg-destructive/10 text-destructive-readable hover:bg-destructive/20 hover:border-destructive/50 focus-visible:ring-ring active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.15)]",
         success:
@@ -42,7 +42,7 @@ export const buttonVariants = cva(
           "bg-(--_btn) text-(--_btn-on) shadow-xs hover:bg-(--_btn)/90 focus-visible:ring-(--_btn-focus) active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]",
         dashed:
           "border border-dashed border-border/80 bg-background/50 text-muted-foreground hover:bg-accent/50 hover:text-foreground hover:border-primary/50 active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.1)]",
-        link: "text-primary underline-offset-4 hover:underline active:opacity-80",
+        link: "text-primary-readable underline-offset-4 hover:underline active:opacity-80",
         glass:
           "glass-bg text-foreground hover:opacity-90 active:opacity-80 active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.15),inset_0_1px_2px_rgba(0,0,0,0.1)] dark:active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(0,0,0,0.2)]",
         glassSubtle:

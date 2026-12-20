@@ -166,6 +166,6 @@ describe("VaultExplorerComponent table row models", () => {
 
     expect(copied).toEqual([{ label: "password", value: "StrongPassword!123" }]);
     expect(mobileCopyBtn.disabled).toBe(false);
-    expect(mobileCopyBtn.textContent).toContain("Copied");
+    expect(mobileCopyBtn.getAttribute("aria-label")).toContain("Copied");
   });
 });

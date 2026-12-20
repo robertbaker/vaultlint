@@ -53,7 +53,7 @@ When an AI action runs, `vaultlint` strips sensitive fields before sending the r
 ## CLI Usage
 
 ```bash
-# Categorize folders using OpenAI (reads API key from environment or --ai-api-key)
+# Categorize folders using OpenAI (prefer OPENAI_API_KEY in the environment; --ai-api-key can appear in process listings)
 vaultlint -i vault.json -o vault-categorized.json --enable-ai --ai-provider openai
 
 # Run with a local Ollama server

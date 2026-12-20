@@ -101,7 +101,6 @@ import type { ThemeMode } from "../../core/vault.models";
                 aria-hidden="true"
               />
               <ng-icon name="matDarkModeRound" class="theme-icon-dark size-4" aria-hidden="true" />
-              <span class="sr-only">{{ themeToggleLabel() }}</span>
             </button>
             <a hlmBtn variant="outline" size="sm" href="#upload-vault">
               <span class="sr-only sm:not-sr-only">Import vault</span>
@@ -299,7 +298,6 @@ import type { ThemeMode } from "../../core/vault.models";
                 aria-hidden="true"
               />
               <ng-icon name="matDarkModeRound" class="theme-icon-dark size-4" aria-hidden="true" />
-              <span class="sr-only">{{ themeToggleLabel() }}</span>
             </button>
 
             <button

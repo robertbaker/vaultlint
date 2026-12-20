@@ -14,11 +14,11 @@ const badgeVariants = cva(
         success: "border-success/20 bg-success/10 text-success-readable hover:bg-success/20",
         warning: "border-warning/20 bg-warning/10 text-warning-readable hover:bg-warning/20",
         info: "border-info/20 bg-info/10 text-info-text hover:bg-info/20",
-        outline: "border-border text-foreground hover:bg-muted hover:text-muted-foreground",
+        outline: "border-border text-foreground hover:bg-muted hover:text-foreground",
         outlineDashed:
           "border border-dashed border-border/80 bg-background/50 text-muted-foreground hover:bg-accent/50",
-        ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
+        link: "text-primary-readable underline-offset-4 hover:underline",
         glass:
           "glass-bg backdrop-blur-[var(--blur-sm)] border border-[var(--glass-border)] text-foreground hover:opacity-90 shadow-[var(--glass-shadow-sm)]",
         glassSubtle:

@@ -107,6 +107,7 @@ export interface VaultFilePayload {
               <input
                 type="file"
                 accept=".json,.csv,.xml,.1pux,.kdbx,.bramble,application/json,text/csv,application/xml,application/zip"
+                aria-describedby="vault-upload-help"
                 class="sr-only"
                 (change)="onFileSelected($event)"
               />
@@ -115,7 +116,7 @@ export interface VaultFilePayload {
               Try the sample vault
             </button>
           </div>
-          <p class="text-muted-foreground landing-upload-help text-xs">
+          <p id="vault-upload-help" class="text-muted-foreground landing-upload-help text-xs">
             JSON, CSV, XML, and 1PUX supported. Encrypted exports are rejected; export CSV or XML
             from KeePass first.
           </p>
