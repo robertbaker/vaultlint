@@ -9,12 +9,12 @@ export const card = tv({
   variants: {
     variant: {
       default: "",
-      bordered: "hover:ring-foreground/40 transition-shadow",
+      bordered: "hover:ring-foreground/40 transition-shadow motion-reduce:transition-none",
       elevated: "shadow-lg",
       glass: "bg-card/60 backdrop-blur-md",
     },
     interactive: {
-      true: "cursor-pointer transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] motion-reduce:transform-none",
+      true: "cursor-pointer transition-all duration-300 hover:-translate-y-1 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none",
       false: "",
     },
     size: {

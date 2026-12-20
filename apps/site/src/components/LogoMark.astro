@@ -5,13 +5,14 @@
  * page can show the mark more than once (header + footer) without duplicate ids.
  */
 import logo from "@vaultlint/brand/logo.svg?raw";
+import { nextLogoId } from "../lib/logo-id";
 
 interface Props {
   class?: string;
 }
 
 const { class: className } = Astro.props;
-const uid = `vl-mark-${Math.random().toString(36).slice(2, 8)}`;
+const uid = `vl-mark-${nextLogoId()}`;
 const svg = logo
   .replace(/id="([\w-]+)"/g, `id="$1-${uid}"`)
   .replace(/url\(#([\w-]+)\)/g, `url(#$1-${uid})`)

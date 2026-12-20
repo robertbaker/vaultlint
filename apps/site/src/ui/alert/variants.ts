@@ -6,7 +6,8 @@ export const alert = tv({
     variant: {
       default: "bg-field-surface [&_[data-slot=alert-title]>svg]:text-foreground",
       primary: "border-primary bg-primary/7 [&_[data-slot=alert-title]>svg]:text-primary-text",
-      secondary: "border-secondary bg-secondary/7 [&_[data-slot=alert-title]>svg]:text-secondary",
+      secondary:
+        "border-secondary bg-secondary/7 [&_[data-slot=alert-title]>svg]:text-secondary-foreground",
       info: "border-info bg-info/7 [&_[data-slot=alert-title]>svg]:text-info-text",
       success: "border-success bg-success/7 [&_[data-slot=alert-title]>svg]:text-success-text",
       warning: "border-warning bg-warning/7 [&_[data-slot=alert-title]>svg]:text-warning-text",

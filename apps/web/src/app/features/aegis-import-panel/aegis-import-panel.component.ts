@@ -19,7 +19,7 @@ import { parseErrorMessage } from "../../core/parse-error";
           : 'transition-colors'
       "
       (dragover)="onDragOver($event)"
-      (dragleave)="dragOver.set(false)"
+      (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
     >
       <div hlmCardHeader>
@@ -83,7 +83,7 @@ import { parseErrorMessage } from "../../core/parse-error";
 
         @if (errorMessage()) {
           <p
-            class="border-destructive/40 bg-destructive/5 text-destructive rounded-md border p-2.5 text-sm"
+            class="border-destructive/40 bg-destructive/5 text-destructive-readable rounded-md border p-2.5 text-sm"
             role="alert"
           >
             {{ errorMessage() }}
@@ -133,6 +133,14 @@ export class AegisImportPanelComponent {
   protected onDragOver(event: DragEvent): void {
     event.preventDefault();
     this.dragOver.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    const current = event.currentTarget as HTMLElement | null;
+    const related = event.relatedTarget as Node | null;
+    if (!current || !related || !current.contains(related)) {
+      this.dragOver.set(false);
+    }
   }
 
   protected async onDrop(event: DragEvent): Promise<void> {

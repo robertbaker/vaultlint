@@ -4,6 +4,20 @@ import { BRAND_LICENSE, SUPPORTED_MANAGERS } from "@vaultlint/brand";
 const { data } = Astro.locals.starlightRoute.entry;
 const formats = SUPPORTED_MANAGERS;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+function resolveActionHref(link: string): string {
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(link)) {
+    return link;
+  }
+  if (link === "/") {
+    return base;
+  }
+  const normalized = link.startsWith("/") ? link.slice(1) : link;
+  return `${base}${normalized}`;
+}
 ---
 
 <div class="vl-hero">
@@ -17,12 +31,28 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
     {
       actions.length > 0 && (
         <div class="vl-actions">
-          {actions.map(({ link: href, text, variant }, i) => (
-            <a {href} class:list={["vl-btn", { "vl-btn-primary": variant === "primary" }]}>
-              {text}
-              {i === 0 && <span aria-hidden="true">→</span>}
-            </a>
-          ))}
+          {actions.map(({ link, text, variant, icon }) => {
+            const href = resolveActionHref(link);
+            const iconName = typeof icon === "string" ? icon : icon?.name;
+            return (
+              <a
+                {href}
+                class:list={[
+                  "vl-btn",
+                  {
+                    "vl-btn-primary": variant === "primary",
+                    "vl-btn-minimal": variant === "minimal",
+                  },
+                ]}
+              >
+                {iconName === "left-arrow" && <span aria-hidden="true">←</span>}
+                {text}
+                {iconName !== "left-arrow" && variant === "primary" && (
+                  <span aria-hidden="true">→</span>
+                )}
+              </a>
+            );
+          })}
         </div>
       )
     }
@@ -226,12 +256,26 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 
   .vl-btn:focus-visible,
   pre:focus-visible {
-    outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
 
-  .vl-btn:not(.vl-btn-primary) {
+  .vl-btn:not(.vl-btn-primary, .vl-btn-minimal) {
     background: color-mix(in oklch, var(--sl-color-white) 4%, transparent);
+  }
+
+  .vl-btn-minimal {
+    border-color: transparent;
+    background: transparent;
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .vl-btn-minimal:hover {
+    border-color: transparent;
+    background: color-mix(in oklch, var(--primary) 10%, transparent);
+    text-decoration-thickness: 2px;
   }
 
   .vl-btn-primary {
@@ -252,7 +296,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
     gap: 0.4rem 1.5rem;
     margin: 1.75rem 0 0;
     padding: 0;
-    color: var(--sl-color-gray-3);
+    color: var(--muted-foreground);
     font-size: 0.875rem;
     list-style: none;
   }
@@ -299,10 +343,14 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
     grid-area: 1 / 1;
     align-self: center;
     justify-self: center;
+    max-width: 100%;
     padding-inline: 4rem;
-    color: oklch(0.7 0.02 255);
+    overflow: hidden;
+    color: oklch(0.75 0.02 255);
     font-family: var(--vl-font-mono);
     font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     pointer-events: none;
   }
 
@@ -325,7 +373,7 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
   }
 
   .t-dim {
-    color: oklch(0.65 0.02 255);
+    color: oklch(0.72 0.02 255);
   }
 
   .t-ok {
@@ -353,8 +401,8 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
   .vl-terminal-note {
     margin: 0;
     padding: 0 1.4rem 1rem;
-    color: oklch(0.6 0.02 255);
-    font-size: 0.72rem;
+    color: oklch(0.72 0.02 255);
+    font-size: 0.75rem;
   }
 
   @keyframes vl-blink {
@@ -374,6 +422,47 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 
     .vl-btn:hover {
       translate: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    h1 :global(em) {
+      background: none;
+      color: Highlight;
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .vl-dot,
+    .vl-btn-primary,
+    .vl-terminal-bar span,
+    .t-cursor {
+      border: 1px solid currentColor;
+    }
+  }
+
+  @media print {
+    h1 :global(em) {
+      background: none;
+      color: inherit;
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .vl-terminal {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      box-shadow: none;
+    }
+
+    figcaption,
+    pre,
+    pre b,
+    .t-dim,
+    .t-ok,
+    .t-warn,
+    .t-err,
+    .vl-terminal-note {
+      color: inherit;
     }
   }
 </style>

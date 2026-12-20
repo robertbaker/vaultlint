@@ -140,10 +140,15 @@ const releases = parseChangelog(rawChangelog);
         ))}
       </nav>
       {releases.map((release) => (
-        <section class="vl-release">
+        <section class="vl-release" aria-labelledby={`v${release.version}`}>
           <h2 id={`v${release.version}`}>
             {release.url ? <a href={release.url}>{release.version}</a> : release.version}
-            {release.date && <span class="vl-release-date"> ({release.date})</span>}
+            {release.date && (
+              <span class="vl-release-date">
+                {" "}
+                (<time datetime={release.date}>{release.date}</time>)
+              </span>
+            )}
           </h2>
           {release.sections.map((sec) => (
             <div>

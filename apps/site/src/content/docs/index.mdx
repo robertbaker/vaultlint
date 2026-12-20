@@ -18,19 +18,8 @@ hero:
 ---
 
 import { Icon } from "astro-icon/components";
-import heroDiagram from "../../assets/vaultlint-hero.svg";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../ui";
+import ArchitectureDiagram from "../../components/ArchitectureDiagram.astro";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../ui";
 
 <div class="not-content vl-trust">
   <div>
@@ -303,16 +292,8 @@ import {
   </Card>
 </div>
 
-<div class="not-content my-10">
-  <img
-    src={heroDiagram.src}
-    alt="vaultlint local-first architecture: unencrypted exports from password managers and browsers processed on-device into cleaned vaults and masked reports"
-    width={640}
-    height={320}
-    class="mx-auto w-full max-w-3xl rounded-xl border border-border shadow-md"
-    loading="lazy"
-    decoding="async"
-  />
+<div class="not-content">
+  <ArchitectureDiagram />
 </div>
 
 <span class="vl-section-label">Choose your workflow</span>

@@ -249,7 +249,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           @for (chip of quickChips(); track chip.mode) {
             <button
               type="button"
-              class="border-border bg-card hover:bg-muted focus-visible:ring-ring/50 inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
+              class="touch-target border-border bg-card hover:bg-muted focus-visible:ring-ring/50 inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
               [title]="'Show ' + chip.label.toLowerCase() + ' only'"
               (click)="filterMode.set(chip.mode)"
             >
@@ -273,7 +273,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="rounded-full"
+              class="touch-target max-w-44 truncate rounded-full"
               [attr.aria-label]="'Remove ' + filterModeLabel(filterMode()) + ' filter'"
               (click)="filterMode.set('all')"
             >
@@ -286,7 +286,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="rounded-full"
+              class="touch-target max-w-44 truncate rounded-full"
               [attr.aria-label]="'Remove ' + typeFilterLabel(typeFilter()) + ' filter'"
               (click)="typeFilter.set('all')"
             >
@@ -299,7 +299,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="rounded-full"
+              class="touch-target max-w-44 truncate rounded-full"
               [attr.aria-label]="'Remove folder ' + folderLabel(folderFilter()) + ' filter'"
               (click)="folderFilter.set('all')"
             >
@@ -312,7 +312,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="rounded-full"
+              class="touch-target max-w-44 truncate rounded-full"
               aria-label="Clear search query"
               (click)="searchQuery.set('')"
             >
@@ -354,7 +354,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         <div
           role="region"
           aria-label="Bulk actions for selected items"
-          class="border-primary/30 bg-primary/5 sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
+          class="bulk-action-bar border-primary/30 bg-primary/5 sticky z-[15] flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
         >
           <span class="font-medium" aria-live="polite">
             {{ selectedIndices().length }}
@@ -452,7 +452,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   <button
                     type="button"
                     class="hover:bg-muted -ml-1 grid size-11 place-items-center rounded-md text-xl leading-none"
-                    [class.text-warning]="row.original.isFavorite"
+                    [class.text-warning-text]="row.original.isFavorite"
                     [class.text-muted-foreground]="!row.original.isFavorite"
                     [attr.aria-pressed]="row.original.isFavorite"
                     (click)="toggleFavorite.emit(row.original.index)"
@@ -493,7 +493,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                       </span>
                     }
                     @if (row.original.folderName) {
-                      <span hlmBadge variant="outline" size="sm" class="shrink-0">
+                      <span hlmBadge variant="outline" size="sm" class="max-w-28 shrink-0 truncate">
                         {{ row.original.folderName }}
                       </span>
                     }
@@ -982,7 +982,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               type="button"
               class="touch-target inline-flex size-6 shrink-0 items-center justify-center rounded text-sm leading-none transition-colors hover:scale-110"
               [class]="
-                context.row.original.isFavorite ? 'text-warning' : 'text-muted-foreground/40'
+                context.row.original.isFavorite ? 'text-warning-text' : 'text-muted-foreground'
               "
               (click)="toggleFavorite.emit(context.row.original.index)"
               [attr.aria-pressed]="context.row.original.isFavorite"
@@ -1068,7 +1068,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
 
     <ng-template #passwordCell let-context>
       <div class="flex items-center gap-1.5 font-mono text-xs">
-        <span>
+        <span class="inline-block max-w-44 truncate align-bottom">
           {{
             context.row.original.password
               ? revealedIds().has(context.row.original.key)

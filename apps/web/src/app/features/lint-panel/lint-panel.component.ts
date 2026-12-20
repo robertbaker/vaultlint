@@ -441,7 +441,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               hlmBtn
               type="button"
               size="xs"
-              class="shrink-0"
+              class="touch-target shrink-0"
               [variant]="ruleFilter() === 'all' ? 'secondary' : 'outline'"
               [attr.aria-pressed]="ruleFilter() === 'all'"
               (click)="ruleFilter.set('all')"
@@ -453,7 +453,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                 hlmBtn
                 type="button"
                 size="xs"
-                class="shrink-0 font-mono tabular-nums"
+                class="touch-target shrink-0 font-mono tabular-nums"
                 [variant]="ruleFilter() === opt.ruleId ? 'secondary' : 'outline'"
                 [attr.aria-pressed]="ruleFilter() === opt.ruleId"
                 (click)="ruleFilter.set(opt.ruleId)"
@@ -576,8 +576,12 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   @for (finding of group.findings; track finding.ruleId + ":" + finding.itemIndex) {
                     <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
                       <div class="min-w-0 flex-1 space-y-0.5">
-                        <div class="text-sm font-medium">{{ finding.itemName }}</div>
-                        <p class="text-muted-foreground text-xs">{{ finding.message }}</p>
+                        <div class="min-w-0 text-sm font-medium wrap-anywhere">
+                          {{ finding.itemName }}
+                        </div>
+                        <p class="text-muted-foreground min-w-0 text-xs wrap-anywhere">
+                          {{ finding.message }}
+                        </p>
                       </div>
                       <button
                         hlmBtn
@@ -617,14 +621,18 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         {{ finding.severity }}
                       </span>
                       <span class="font-mono text-xs font-semibold">{{ finding.ruleId }}</span>
-                      <span class="text-sm font-medium">{{ finding.itemName }}</span>
+                      <span class="min-w-0 text-sm font-medium wrap-anywhere">{{
+                        finding.itemName
+                      }}</span>
                       @if (finding.fixable) {
                         <span hlmBadge variant="outline" class="text-[10px]">
                           {{ finding.fixable }} autofix
                         </span>
                       }
                     </div>
-                    <p class="text-muted-foreground text-xs">{{ finding.message }}</p>
+                    <p class="text-muted-foreground min-w-0 text-xs wrap-anywhere">
+                      {{ finding.message }}
+                    </p>
                   </div>
                   <div class="flex items-center gap-2">
                     @if (finding.fixable === "safe") {
@@ -634,6 +642,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         variant="outline"
                         size="sm"
                         class="min-h-9"
+                        [attr.aria-label]="'Fix rule ' + finding.ruleId"
                         (click)="autofixRule.emit(finding.ruleId)"
                       >
                         Fix Rule

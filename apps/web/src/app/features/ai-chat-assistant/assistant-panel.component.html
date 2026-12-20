@@ -232,7 +232,7 @@
               type="button"
               variant="ghost"
               size="sm"
-              class="text-muted-foreground h-5 px-1.5 text-[10px] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              class="text-muted-foreground h-6 px-2 text-xs opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
               [attr.aria-label]="copiedEntryId() === entry.id ? 'Copied' : 'Copy response'"
               (click)="copyMessage(entry.id, entry.text)"
             >
@@ -250,13 +250,9 @@
           @if (entry.status === "running") {
             <span class="bg-primary inline-block size-2 animate-pulse rounded-full"></span>
           } @else if (entry.status === "done") {
-            <ng-icon
-              name="matCheckCircleRound"
-              size="14"
-              class="text-emerald-600 dark:text-emerald-400"
-            />
+            <ng-icon name="matCheckCircleRound" size="14" class="text-success-readable" />
           } @else {
-            <ng-icon name="matWarningRound" size="14" class="text-amber-600 dark:text-amber-400" />
+            <ng-icon name="matWarningRound" size="14" class="text-warning-readable" />
           }
           <span>{{ entry.label }}</span>
           @if (entry.status === "declined") {
@@ -303,14 +299,12 @@
           <div class="grid grid-cols-3 gap-1.5">
             @for (tile of entry.stats.tiles; track tile.label) {
               <div class="bg-muted/50 rounded-lg px-2 py-1.5">
-                <div class="text-muted-foreground text-[10px]">{{ tile.label }}</div>
+                <div class="text-muted-foreground text-xs">{{ tile.label }}</div>
                 <div
                   class="text-sm font-semibold tabular-nums"
-                  [class.text-emerald-600]="tile.tone === 'success'"
-                  [class.dark:text-emerald-400]="tile.tone === 'success'"
-                  [class.text-amber-600]="tile.tone === 'warning'"
-                  [class.dark:text-amber-400]="tile.tone === 'warning'"
-                  [class.text-destructive]="tile.tone === 'danger'"
+                  [class.text-success-readable]="tile.tone === 'success'"
+                  [class.text-warning-readable]="tile.tone === 'warning'"
+                  [class.text-destructive-readable]="tile.tone === 'danger'"
                 >
                   {{ tile.value }}
                 </div>
@@ -335,8 +329,13 @@
               CSV
             </button>
           </div>
-          <div class="max-h-48 overflow-auto" tabindex="0" role="region" aria-label="Results table">
-            <table class="w-full text-left text-[11px]">
+          <div
+            class="max-h-48 overflow-auto"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="entry.table.title"
+          >
+            <table class="w-full text-left text-xs">
               <thead class="bg-muted sticky top-0">
                 <tr>
                   @for (col of entry.table.columns; track col) {
@@ -359,7 +358,8 @@
       }
       @case ("error") {
         <div
-          class="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-xs"
+          class="border-destructive/40 bg-destructive/10 text-destructive-readable rounded-xl border px-3 py-2 text-xs"
+          role="alert"
         >
           {{ entry.text }}
         </div>

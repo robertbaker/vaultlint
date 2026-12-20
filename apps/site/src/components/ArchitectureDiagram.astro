@@ -1,0 +1,190 @@
+---
+// Theme-aware, responsive local-first architecture diagram built with semantic HTML/CSS
+// so it follows Starlight's explicit `data-theme` attribute and stays legible on mobile and zoom.
+---
+
+<figure
+  class="vl-arch"
+  aria-label="vaultlint local-first architecture: unencrypted exports from password managers and browsers processed on-device into cleaned vaults and masked reports"
+>
+  <ol class="vl-arch-flow" role="list">
+    <li class="vl-arch-stage vl-arch-exports">
+      <p class="vl-arch-title">Vault Exports</p>
+      <ul role="list">
+        <li>Bitwarden · 1Password</li>
+        <li>KeePass · Proton Pass</li>
+        <li>Dashlane · LastPass</li>
+        <li>NordPass · Enpass</li>
+        <li>Keeper · RoboForm</li>
+        <li class="vl-arch-muted">Chromium · Firefox · Safari</li>
+      </ul>
+    </li>
+
+    <li class="vl-arch-arrow" aria-hidden="true">
+      <span class="vl-arch-arrow-h">→</span>
+      <span class="vl-arch-arrow-v">↓</span>
+    </li>
+
+    <li class="vl-arch-stage vl-arch-engine">
+      <p class="vl-arch-title">Local Engine</p>
+      <ul role="list">
+        <li>Duplicate Merging</li>
+        <li>Password Health</li>
+        <li>Regex Batch Edits</li>
+        <li>Aegis FIDO Import</li>
+      </ul>
+      <span class="vl-arch-pill">100% On-Device</span>
+    </li>
+
+    <li class="vl-arch-arrow" aria-hidden="true">
+      <span class="vl-arch-arrow-h">→</span>
+      <span class="vl-arch-arrow-v">↓</span>
+    </li>
+
+    <li class="vl-arch-stage vl-arch-output">
+      <p class="vl-arch-title">Output</p>
+      <ul role="list">
+        <li>Cleaned Vault</li>
+        <li>Cross-Format Export</li>
+        <li>Masked JSON &amp; MD Reports</li>
+      </ul>
+    </li>
+  </ol>
+</figure>
+
+<style>
+  .vl-arch {
+    margin: 2.5rem auto;
+    max-width: 48rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: 1.15rem;
+    background: var(--card);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  .vl-arch-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 0;
+    padding: clamp(0.75rem, 2.5vw, 1.25rem);
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    background: var(--background);
+    list-style: none;
+  }
+
+  .vl-arch-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.15rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    text-align: center;
+  }
+
+  .vl-arch-exports {
+    border-color: color-mix(in oklch, var(--vl-teal-500) 65%, var(--border));
+  }
+
+  .vl-arch-engine {
+    border-color: var(--primary);
+  }
+
+  .vl-arch-output {
+    border-color: color-mix(in oklch, var(--success) 65%, var(--border));
+  }
+
+  .vl-arch-title {
+    margin: 0;
+    color: var(--primary-text);
+    font-family: var(--vl-font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .vl-arch-output .vl-arch-title {
+    color: var(--success-text);
+  }
+
+  .vl-arch-stage ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    color: var(--foreground);
+    font-size: 0.84rem;
+    line-height: 1.35;
+    list-style: none;
+  }
+
+  .vl-arch-stage li.vl-arch-muted {
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+  }
+
+  .vl-arch-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--primary) 16%, transparent);
+    color: var(--primary-text);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .vl-arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-text);
+    font-family: var(--vl-font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .vl-arch-arrow-h {
+    display: none;
+  }
+
+  @media (min-width: 44rem) {
+    .vl-arch-flow {
+      grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1.1fr) auto minmax(0, 0.9fr);
+      gap: 0.65rem;
+    }
+
+    .vl-arch-arrow-h {
+      display: inline;
+    }
+
+    .vl-arch-arrow-v {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .vl-arch,
+    .vl-arch-flow,
+    .vl-arch-stage,
+    .vl-arch-pill {
+      border-color: CanvasText;
+    }
+  }
+
+  @media print {
+    .vl-arch {
+      box-shadow: none;
+      break-inside: avoid;
+    }
+  }
+</style>

@@ -28,6 +28,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
       text-transform: uppercase;
     }
     .vl-cell {
+      min-width: 0;
       border-radius: 0.375rem;
       padding: 0.25rem 0.375rem;
       margin-inline: -0.375rem;
@@ -84,7 +85,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
           <div hlmCardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
             <div class="flex min-w-0 flex-wrap items-center gap-2">
               <span class="vl-dup-avatar" aria-hidden="true">{{ initial(group.name) }}</span>
-              <h4 hlmCardTitle>{{ group.name }}</h4>
+              <h4 hlmCardTitle class="min-w-0 wrap-anywhere">{{ group.name }}</h4>
               <span hlmBadge variant="warning" size="sm">{{ group.items.length }} entries</span>
               @if (group.conflicts.hasDifferentUsernames) {
                 <span hlmBadge variant="destructive" size="sm">Different usernames</span>
@@ -120,7 +121,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
                 @let isKeeper = entry.index === keeperIndex;
                 <article
                   [class]="
-                    'min-w-60 flex-1 snap-start rounded-lg border p-3 text-xs ' +
+                    'max-w-full min-w-60 flex-1 snap-start rounded-lg border p-3 text-xs ' +
                     (isKeeper ? 'border-primary/50 bg-primary/5' : 'border-border bg-muted/30')
                   "
                 >
@@ -232,7 +233,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
               <span>
                 <strong class="text-foreground">Result:</strong>
                 1 entry keeping
-                <strong class="text-foreground">{{
+                <strong class="text-foreground wrap-anywhere">{{
                   keeper?.item?.login?.username || "no username"
                 }}</strong>
                 with {{ group.uris.length }} unique

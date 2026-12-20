@@ -315,7 +315,7 @@ import type {
               {{ checkingHibp() ? "Checking HIBP..." : "Check Breaches (HIBP)" }}
             </button>
             @if (checkingHibp()) {
-              <hlm-progress size="sm" aria-label="Check in progress">
+              <hlm-progress size="sm" aria-label="HIBP breach check in progress">
                 <hlm-progress-indicator />
               </hlm-progress>
             }
@@ -348,7 +348,7 @@ import type {
               {{ checkingLinks() ? "Checking Links..." : "Check Redirects / Dead Links" }}
             </button>
             @if (checkingLinks()) {
-              <hlm-progress size="sm" aria-label="Check in progress">
+              <hlm-progress size="sm" aria-label="Redirect and dead link check in progress">
                 <hlm-progress-indicator />
               </hlm-progress>
             }
@@ -381,7 +381,7 @@ import type {
               {{ checkingMobileUris() ? "Checking Apps..." : "Validate Mobile App URIs" }}
             </button>
             @if (checkingMobileUris()) {
-              <hlm-progress size="sm" aria-label="Check in progress">
+              <hlm-progress size="sm" aria-label="Mobile app URI validation in progress">
                 <hlm-progress-indicator />
               </hlm-progress>
             }
@@ -395,7 +395,7 @@ import type {
           hlmBtn
           type="button"
           size="xs"
-          class="shrink-0 tabular-nums"
+          class="touch-target shrink-0 tabular-nums"
           [variant]="findingFilter() === 'all' ? 'default' : 'outline'"
           [attr.aria-pressed]="findingFilter() === 'all'"
           (click)="findingFilter.set('all')"
@@ -406,7 +406,7 @@ import type {
           hlmBtn
           type="button"
           size="xs"
-          class="shrink-0 tabular-nums"
+          class="touch-target shrink-0 tabular-nums"
           [variant]="findingFilter() === 'weak' ? 'default' : 'outline'"
           [attr.aria-pressed]="findingFilter() === 'weak'"
           (click)="findingFilter.set('weak')"
@@ -417,7 +417,7 @@ import type {
           hlmBtn
           type="button"
           size="xs"
-          class="shrink-0 tabular-nums"
+          class="touch-target shrink-0 tabular-nums"
           [variant]="findingFilter() === 'reused' ? 'default' : 'outline'"
           [attr.aria-pressed]="findingFilter() === 'reused'"
           (click)="findingFilter.set('reused')"
@@ -428,7 +428,7 @@ import type {
           hlmBtn
           type="button"
           size="xs"
-          class="shrink-0 tabular-nums"
+          class="touch-target shrink-0 tabular-nums"
           [variant]="findingFilter() === 'uris' ? 'default' : 'outline'"
           [attr.aria-pressed]="findingFilter() === 'uris'"
           (click)="findingFilter.set('uris')"
@@ -440,7 +440,7 @@ import type {
             hlmBtn
             type="button"
             size="xs"
-            class="shrink-0 tabular-nums"
+            class="touch-target shrink-0 tabular-nums"
             [variant]="findingFilter() === 'network' ? 'default' : 'outline'"
             [attr.aria-pressed]="findingFilter() === 'network'"
             (click)="findingFilter.set('network')"
@@ -476,9 +476,9 @@ import type {
                     class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5"
                   >
                     <div class="min-w-0 flex-1 space-y-0.5">
-                      <div class="text-sm font-medium">
+                      <div class="min-w-0 text-sm font-medium wrap-anywhere">
                         {{ weak.item.name || "Unnamed" }}
-                        <span class="text-muted-foreground font-normal">
+                        <span class="text-muted-foreground font-normal wrap-anywhere">
                           ({{ weak.item.login?.username || "no username" }})
                         </span>
                       </div>
@@ -560,9 +560,11 @@ import type {
                         <div
                           class="flex flex-wrap items-center justify-between gap-2 py-1.5 text-xs"
                         >
-                          <span>
-                            <strong>{{ entry.item.name || "Unnamed" }}</strong>
-                            <span class="text-muted-foreground">
+                          <span class="min-w-0 flex-1 wrap-anywhere">
+                            <strong class="wrap-anywhere">{{
+                              entry.item.name || "Unnamed"
+                            }}</strong>
+                            <span class="text-muted-foreground wrap-anywhere">
                               ({{ entry.item.login?.username || "no username" }})
                             </span>
                           </span>
@@ -627,7 +629,9 @@ import type {
                     class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5"
                   >
                     <div class="min-w-0 flex-1 space-y-0.5">
-                      <div class="text-sm font-medium">{{ entry.item.name || "Unnamed" }}</div>
+                      <div class="min-w-0 text-sm font-medium wrap-anywhere">
+                        {{ entry.item.name || "Unnamed" }}
+                      </div>
                       <p class="text-muted-foreground text-xs break-all">
                         {{ entry.invalidUris.length === 1 ? "Invalid URI:" : "Invalid URIs:" }}
                         {{ entry.invalidUris.join(", ") }}
@@ -669,7 +673,7 @@ import type {
             @for (redir of redirectFindings(); track $index) {
               <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <div class="min-w-0 flex-1 space-y-0.5">
-                  <div class="text-sm font-medium">{{ redir.itemName }}</div>
+                  <div class="min-w-0 text-sm font-medium wrap-anywhere">{{ redir.itemName }}</div>
                   <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs">
                     <span class="text-muted-foreground break-all line-through">{{
                       redir.originalUri
@@ -707,7 +711,7 @@ import type {
             @for (dead of deadLinkFindings(); track $index) {
               <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <div class="min-w-0 flex-1 space-y-0.5">
-                  <div class="text-sm font-medium">{{ dead.itemName }}</div>
+                  <div class="min-w-0 text-sm font-medium wrap-anywhere">{{ dead.itemName }}</div>
                   <p class="text-muted-foreground text-xs break-all">
                     {{ dead.uri }} ({{ dead.reason }})
                   </p>
@@ -754,7 +758,9 @@ import type {
               <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-sm font-medium">{{ finding.itemName }}</span>
+                    <span class="min-w-0 text-sm font-medium wrap-anywhere">{{
+                      finding.itemName
+                    }}</span>
                     <span
                       hlmBadge
                       size="sm"

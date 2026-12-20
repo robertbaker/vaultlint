@@ -4,7 +4,7 @@ export const badge = tv({
   base: [
     "inline-flex w-fit justify-self-start items-center gap-1.5 rounded-full font-medium whitespace-nowrap",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-    "transition-all outline-none focus-visible:ring-3",
+    "transition-all motion-reduce:transition-none outline-none focus-visible:ring-3",
     "aria-invalid:border-error aria-invalid:focus-visible:ring-error/40",
   ],
   variants: {
@@ -49,8 +49,8 @@ export const badge = tv({
     },
     animated: {
       false: "",
-      pulse: "animate-pulse",
-      spin: "animate-spin",
+      pulse: "animate-pulse motion-reduce:animate-none",
+      spin: "animate-spin motion-reduce:animate-none",
     },
     glow: {
       true: "shadow-[0_0_12px_-2px_currentColor]",

@@ -19,7 +19,7 @@ const FAB_CLEARANCE = FAB_SIZE + FAB_INSET + 12;
     @if (assistant.open()) {
       <app-assistant-panel
         id="vl-assistant-panel"
-        class="fixed z-40 h-[min(40rem,calc(100dvh-7rem))] w-[min(27rem,calc(100vw-2rem))] max-sm:inset-x-2 max-sm:top-2 max-sm:bottom-20 max-sm:h-auto max-sm:w-auto"
+        class="fixed z-40 h-[min(40rem,calc(100dvh-7rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)))] w-[min(27rem,calc(100dvw-2rem))] max-sm:inset-x-2 max-sm:top-[max(0.5rem,env(safe-area-inset-top,0px))] max-sm:bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] max-sm:h-auto max-sm:w-auto"
         [style.left.px]="panelPlacement().left"
         [style.right.px]="panelPlacement().right"
         [style.top.px]="panelPlacement().top"

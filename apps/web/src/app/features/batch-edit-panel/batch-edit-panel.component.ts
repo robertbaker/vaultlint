@@ -277,8 +277,9 @@ export interface BatchEditRequest {
             </p>
           </div>
           <div hlmCardContent class="space-y-3">
-            <div
+            <form
               class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content]"
+              (submit)="$event.preventDefault(); onAddMapping()"
             >
               <label for="batch-map-from" class="sr-only">Source domain</label>
               <input
@@ -288,7 +289,6 @@ export interface BatchEditRequest {
                 placeholder="From (mail.google.com)"
                 [value]="mapFrom()"
                 (input)="mapFrom.set($any($event.target).value)"
-                aria-label="Source domain"
               />
               <label for="batch-map-to" class="sr-only">Target domain</label>
               <input
@@ -298,20 +298,19 @@ export interface BatchEditRequest {
                 placeholder="To (google.com)"
                 [value]="mapTo()"
                 (input)="mapTo.set($any($event.target).value)"
-                aria-label="Target domain"
               />
               <button
                 hlmBtn
-                type="button"
+                type="submit"
                 variant="outline"
                 size="sm"
                 class="w-full shrink-0 sm:w-auto"
-                (click)="onAddMapping()"
+                [disabled]="!mapFrom().trim() || !mapTo().trim()"
               >
                 <ng-icon name="matAddRound" class="size-4" aria-hidden="true" />
                 Add
               </button>
-            </div>
+            </form>
 
             @if (mappingEntries().length === 0) {
               <p class="text-muted-foreground rounded-md border border-dashed px-3 py-2.5 text-xs">
@@ -333,6 +332,7 @@ export interface BatchEditRequest {
                       variant="outline"
                       size="xs"
                       class="hover:text-destructive-readable"
+                      [attr.aria-label]="'Remove mapping ' + entry[0] + ' to ' + entry[1]"
                       (click)="removeMapping.emit(entry[0])"
                     >
                       Remove

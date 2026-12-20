@@ -4,7 +4,7 @@ export const button = tv({
   base: [
     "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-    "transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    "transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:pointer-events-none disabled:opacity-50",
     "data-disabled:pointer-events-none data-disabled:opacity-50",
     "aria-invalid:border-error aria-invalid:focus-visible:outline-error",

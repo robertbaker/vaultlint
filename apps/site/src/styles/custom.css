@@ -13,39 +13,21 @@
   --sl-font: var(--vl-font-sans);
   --sl-font-mono: var(--vl-font-mono);
 
-  /* Starlight: dark (default) */
-  --sl-color-accent-low: oklch(0.27 0.06 188);
-  --sl-color-accent: var(--vl-teal-400);
-  --sl-color-accent-high: oklch(0.88 0.1 178);
-  --sl-color-white: oklch(0.97 0.006 255);
-  --sl-color-gray-1: oklch(0.88 0.012 255);
-  --sl-color-gray-2: oklch(0.78 0.015 255);
-  --sl-color-gray-3: oklch(0.62 0.02 255);
-  --sl-color-gray-4: oklch(0.43 0.028 257);
-  --sl-color-gray-5: oklch(0.3 0.03 258);
-  --sl-color-gray-6: oklch(0.22 0.028 258);
-  --sl-color-gray-7: oklch(0.18 0.026 258);
-  --sl-color-black: var(--vl-ink);
-  --sl-shadow-md: 0 8px 24px oklch(0 0 0 / 35%);
-}
+  /* Starlight tokens driven by light-dark() so explicit data-theme and OS preference stay in sync. */
+  --sl-color-accent-low: light-dark(oklch(0.93 0.05 180), oklch(0.27 0.06 188));
+  --sl-color-accent: light-dark(var(--primary), var(--vl-teal-400));
+  --sl-color-accent-high: light-dark(oklch(0.36 0.08 188), oklch(0.88 0.1 178));
+  --sl-color-white: light-dark(oklch(0.18 0.03 258), oklch(0.97 0.006 255));
+  --sl-color-gray-1: light-dark(oklch(0.26 0.03 258), oklch(0.88 0.012 255));
+  --sl-color-gray-2: light-dark(oklch(0.36 0.03 258), oklch(0.78 0.015 255));
+  --sl-color-gray-3: light-dark(oklch(0.5 0.025 258), oklch(0.62 0.02 255));
+  --sl-color-gray-4: light-dark(oklch(0.68 0.02 258), oklch(0.43 0.028 257));
+  --sl-color-gray-5: light-dark(oklch(0.88 0.012 255), oklch(0.3 0.03 258));
+  --sl-color-gray-6: light-dark(oklch(0.94 0.008 255), oklch(0.22 0.028 258));
+  --sl-color-gray-7: light-dark(oklch(0.97 0.005 255), oklch(0.18 0.026 258));
+  --sl-color-black: light-dark(var(--background), var(--vl-ink));
+  --sl-shadow-md: light-dark(0 8px 24px oklch(0.3 0.05 258 / 10%), 0 8px 24px oklch(0 0 0 / 35%));
 
-:root[data-theme="light"] {
-  --sl-color-accent-low: oklch(0.93 0.05 180);
-  --sl-color-accent: var(--primary);
-  --sl-color-accent-high: oklch(0.36 0.08 188);
-  --sl-color-white: oklch(0.18 0.03 258);
-  --sl-color-gray-1: oklch(0.26 0.03 258);
-  --sl-color-gray-2: oklch(0.36 0.03 258);
-  --sl-color-gray-3: oklch(0.5 0.025 258);
-  --sl-color-gray-4: oklch(0.68 0.02 258);
-  --sl-color-gray-5: oklch(0.88 0.012 255);
-  --sl-color-gray-6: oklch(0.94 0.008 255);
-  --sl-color-gray-7: oklch(0.97 0.005 255);
-  --sl-color-black: var(--background);
-  --sl-shadow-md: 0 8px 24px oklch(0.3 0.05 258 / 10%);
-}
-
-:root {
   /* Starwind aliases for the shared brand tokens. */
   --primary-accent: light-dark(var(--vl-teal-800), var(--vl-teal-500));
   --secondary-accent: light-dark(oklch(0.92 0.008 255), oklch(0.32 0.03 258));
@@ -177,7 +159,7 @@
     box-shadow 180ms ease;
 }
 
-.vl-feature-card:hover {
+.vl-feature-card:has(a):hover {
   translate: 0 -2px;
   --tw-ring-color: color-mix(in oklch, var(--primary) 42%, var(--border));
   box-shadow: 0 14px 32px color-mix(in oklch, var(--primary) 11%, transparent);
@@ -216,7 +198,6 @@
 
 .vl-card-more a:focus-visible {
   border-radius: 0.15rem;
-  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 
@@ -241,7 +222,8 @@
     transition: none;
   }
 
-  .vl-feature-card:hover,
+  .vl-feature-card:has(a):hover,
+  .vl-start-card:hover,
   .vl-start-card:focus-within {
     translate: none;
   }
@@ -336,6 +318,12 @@
   flex: 1;
 }
 
+.vl-start-card:hover {
+  --tw-ring-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  box-shadow: 0 14px 32px color-mix(in oklch, var(--primary) 11%, transparent);
+  translate: 0 -2px;
+}
+
 .vl-start-card:focus-within {
   --tw-ring-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 22%, transparent);
@@ -343,10 +331,6 @@
 }
 
 /* ───────────── Brand chrome ───────────── */
-body {
-  font-feature-settings: "cv11", "ss01";
-  -webkit-font-smoothing: antialiased;
-}
 
 .sl-markdown-content h2 {
   font-weight: 750;
@@ -360,8 +344,7 @@ header.header {
   background: color-mix(in oklch, var(--sl-color-bg-nav) 82%, transparent);
   transition:
     transform 200ms ease,
-    opacity 160ms ease,
-    visibility 200ms;
+    opacity 160ms ease;
 }
 
 /* The header is sticky (in flow), so Starlight's fixed-header offset only adds a gap. */
@@ -375,8 +358,7 @@ header.header.is-scroll-hidden {
   transform: translateY(-100%);
 }
 
-header.header.is-scroll-hidden:focus-within,
-header.header:has(.sl-nav:focus-within) {
+header.header.is-scroll-hidden:focus-within {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -389,7 +371,6 @@ header.header:has(.sl-nav:focus-within) {
 }
 
 /* Landing page: ambient brand glow behind the hero */
-[data-has-hero] .main-pane::before,
 [data-has-hero] main::before {
   position: absolute;
   inset: 0 0 auto;
@@ -472,7 +453,6 @@ header.header:has(.sl-nav:focus-within) {
 }
 
 .vl-home-nav a:focus-visible {
-  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -505,6 +485,7 @@ header.header:has(.sl-nav:focus-within) {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  min-block-size: 3rem;
   padding: 0.95rem 1.15rem;
   color: var(--foreground);
   font-weight: 650;
@@ -530,8 +511,25 @@ header.header:has(.sl-nav:focus-within) {
 
 .vl-faq summary:focus-visible {
   border-radius: 0.85rem;
-  outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vl-faq details {
+    interpolate-size: allow-keywords;
+  }
+
+  .vl-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 220ms ease,
+      content-visibility 220ms ease allow-discrete;
+  }
+
+  .vl-faq details[open]::details-content {
+    block-size: auto;
+  }
 }
 
 .vl-faq details p {
@@ -604,7 +602,7 @@ header.header:has(.sl-nav:focus-within) {
   overflow: hidden;
   margin-block: 3rem 1rem;
   padding: clamp(1.75rem, 5vw, 3rem);
-  border: 1px solid color-mix(in srgb, var(--vl-teal-500) 40%, transparent);
+  border: 1px solid color-mix(in oklch, var(--vl-teal-500) 40%, transparent);
   border-radius: 1.25rem;
   background:
     radial-gradient(
@@ -645,7 +643,56 @@ header.header:has(.sl-nav:focus-within) {
   }
 }
 
-@media (min-width: 72rem) {
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-sw-card] {
+    border: 1px solid CanvasText;
+  }
+
+  [data-sw-card]:focus-within {
+    border-color: Highlight;
+  }
+}
+
+@media print {
+  header.header,
+  .vl-home-nav {
+    display: none;
+  }
+
+  [data-has-hero] main::before {
+    display: none;
+  }
+
+  .vl-cta {
+    background: none;
+  }
+
+  .vl-feature-card,
+  .vl-cli-card,
+  .vl-doc-card,
+  .vl-release,
+  .vl-cta,
+  .vl-faq details {
+    break-inside: avoid;
+  }
+
+  .vl-faq details::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+
+  .vl-faq details p {
+    color: inherit;
+  }
+}
+
+@media (min-width: 80rem) {
   .vl-feature-grid {
     grid-template-columns: repeat(4, 1fr);
   }

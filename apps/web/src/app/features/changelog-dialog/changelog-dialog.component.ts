@@ -137,7 +137,6 @@ interface CachedChangelog {
           tabindex="0"
           role="region"
           aria-label="Release notes"
-          aria-live="polite"
           [attr.aria-busy]="loading()"
         >
           @if (loading()) {
@@ -242,7 +241,7 @@ interface CachedChangelog {
                           class="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase"
                         >
                           <span>{{ section.title }}</span>
-                          <span class="text-muted-foreground/70">({{ section.items.length }})</span>
+                          <span>({{ section.items.length }})</span>
                         </h4>
                         <ul class="space-y-1.5 text-sm">
                           @for (item of section.items; track $index) {
@@ -260,7 +259,7 @@ interface CachedChangelog {
                                   @for (commit of item.commits; track commit.hash) {
                                     @if (commit.url) {
                                       <a
-                                        class="text-primary hover:underline"
+                                        class="text-primary-readable hover:underline"
                                         [href]="commit.url"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -287,7 +286,7 @@ interface CachedChangelog {
                     @if (release.url) {
                       <p class="pt-1 text-xs">
                         <a
-                          class="text-primary hover:underline"
+                          class="text-primary-readable hover:underline"
                           [href]="release.url"
                           target="_blank"
                           rel="noopener noreferrer"
@@ -322,7 +321,7 @@ interface CachedChangelog {
 
             <p class="pt-2 text-center text-xs">
               <a
-                class="text-primary hover:underline"
+                class="text-primary-readable hover:underline"
                 [href]="changelogPageUrl"
                 target="_blank"
                 rel="noopener noreferrer"

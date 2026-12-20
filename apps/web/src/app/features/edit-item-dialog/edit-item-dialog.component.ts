@@ -127,13 +127,13 @@ export interface EditItemResult {
               enterkeyhint="next"
               class="validated-field"
               [forceInvalid]="showNameError()"
-              [aria-describedby]="showNameError() ? 'edit-name-error' : null"
+              [attr.aria-describedby]="showNameError() ? 'edit-name-error' : null"
               [value]="name()"
               (input)="name.set($any($event.target).value)"
               (blur)="nameTouched.set(true)"
             />
             @if (showNameError()) {
-              <p id="edit-name-error" class="text-destructive-readable text-xs">
+              <p id="edit-name-error" class="text-destructive-readable text-xs" role="alert">
                 Name is required.
               </p>
             }
@@ -326,7 +326,7 @@ export interface EditItemResult {
                 it matches reliably.
               </p>
             }
-            <p id="edit-uris-hint" class="text-muted-foreground text-[11px]">
+            <p id="edit-uris-hint" class="text-muted-foreground text-xs">
               Include <code>https://</code> (or <code>androidapp://</code> / <code>iosapp://</code>
               for mobile apps).
             </p>

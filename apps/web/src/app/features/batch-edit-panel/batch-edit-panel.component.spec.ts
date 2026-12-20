@@ -62,12 +62,13 @@ describe("BatchEditPanelComponent", () => {
     fixture.componentInstance.removeMapping.subscribe((v) => removed.push(v));
     fixture.componentInstance.openAi.subscribe(() => (openedAi = true));
 
-    const fromInput = root.querySelector<HTMLInputElement>("input[aria-label='Source domain']")!;
-    const toInput = root.querySelector<HTMLInputElement>("input[aria-label='Target domain']")!;
+    const fromInput = root.querySelector<HTMLInputElement>("#batch-map-from")!;
+    const toInput = root.querySelector<HTMLInputElement>("#batch-map-to")!;
     fromInput.value = "docs.github.com";
     fromInput.dispatchEvent(new Event("input"));
     toInput.value = "github.com";
     toInput.dispatchEvent(new Event("input"));
+    fixture.detectChanges();
     const addBtn = [...root.querySelectorAll("button")].find(
       (b) => b.textContent?.trim() === "Add",
     )!;
