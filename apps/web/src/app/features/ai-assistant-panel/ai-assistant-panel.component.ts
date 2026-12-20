@@ -247,20 +247,29 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             </div>
 
             @if (uriSuggestions().length > 0) {
-              <div class="divide-border divide-y rounded-md border px-3">
+              <ul
+                class="divide-border divide-y rounded-md border px-3"
+                aria-label="Missing URI suggestions"
+              >
                 @for (s of uriSuggestions(); track s.itemId) {
-                  <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                  <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
                     <div class="min-w-0 flex-1">
                       <div class="font-medium">{{ itemNameFor(s.itemId) }}</div>
                       <div class="font-mono font-medium break-all">{{ s.suggestedUri }}</div>
                       <div class="text-muted-foreground">{{ s.reason }}</div>
                     </div>
-                    <button hlmBtn variant="outline" size="sm" (click)="applyUri.emit(s)">
+                    <button
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      [attr.aria-label]="'Apply suggested URI for ' + itemNameFor(s.itemId)"
+                      (click)="applyUri.emit(s)"
+                    >
                       Apply
                     </button>
-                  </div>
+                  </li>
                 }
-              </div>
+              </ul>
             } @else if (completedTasks().has("suggest-uris") && !aiRunning()) {
               <p
                 class="text-muted-foreground rounded-md border border-dashed p-2.5 text-xs"

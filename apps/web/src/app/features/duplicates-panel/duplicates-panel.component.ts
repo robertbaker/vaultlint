@@ -112,7 +112,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
               </div>
             }
             <div
-              class="scroll-fade-x -mx-1 flex snap-x snap-mandatory [scrollbar-gutter:stable] gap-2.5 overflow-x-auto px-1 pb-1"
+              class="scroll-fade-x -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1"
               tabindex="0"
               role="group"
               [attr.aria-label]="'Compare ' + group.items.length + ' entries named ' + group.name"
@@ -250,7 +250,11 @@ import type { DuplicateGroup } from "../../core/vault.models";
         <hlm-empty class="border">
           <div hlmEmptyHeader>
             <div hlmEmptyMedia variant="icon">
-              <ng-icon name="matCheckCircleRound" class="text-success-readable size-5" />
+              <ng-icon
+                name="matCheckCircleRound"
+                class="text-success-readable size-5"
+                aria-hidden="true"
+              />
             </div>
             <div hlmEmptyTitle>No duplicate entries detected</div>
             <div hlmEmptyDescription>

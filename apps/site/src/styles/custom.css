@@ -121,6 +121,13 @@
 
   .sl-markdown-content td:first-child code {
     white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  /* Allow very long CLI flags to wrap cleanly instead of squeezing description columns. */
+  .sl-markdown-content td:first-child {
+    max-inline-size: 20rem;
+    overflow-wrap: break-word;
   }
 }
 

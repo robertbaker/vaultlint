@@ -234,7 +234,7 @@
               type="button"
               variant="ghost"
               size="sm"
-              class="text-muted-foreground h-6 px-2 text-xs opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              class="text-muted-foreground touch-target h-6 px-2 text-xs opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
               [attr.aria-label]="copiedEntryId() === entry.id ? 'Copied' : 'Copy response'"
               (click)="copyMessage(entry.id, entry.text)"
             >
@@ -249,7 +249,7 @@
         </div>
       }
       @case ("tool") {
-        <div class="text-muted-foreground flex items-center gap-1.5 text-[11px]">
+        <div class="text-muted-foreground flex items-center gap-1.5 text-xs">
           @if (entry.status === "running") {
             <span
               class="bg-primary inline-block size-2 animate-pulse rounded-full motion-reduce:animate-none"
@@ -303,7 +303,7 @@
               </button>
             </div>
           } @else {
-            <p class="text-muted-foreground text-[11px]">
+            <p class="text-muted-foreground text-xs">
               {{ entry.status === "approved" ? "Approved" : "Declined" }}
             </p>
           }
@@ -338,7 +338,7 @@
               type="button"
               variant="ghost"
               size="sm"
-              class="h-6 px-2 text-[11px]"
+              class="touch-target h-6 px-2 text-xs"
               (click)="downloadTableCsv(entry.table)"
             >
               <ng-icon name="matDownloadRound" size="13" />
@@ -408,7 +408,7 @@
           type="button"
           variant="outline"
           size="sm"
-          class="h-auto px-2 py-1 text-[11px] font-normal"
+          class="touch-target h-auto px-2.5 py-1.5 text-xs font-normal"
           (click)="submit(chip)"
         >
           {{ chip }}
