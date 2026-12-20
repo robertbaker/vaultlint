@@ -502,7 +502,7 @@ export class ChangelogDialogComponent {
       if (cached) {
         this.releases.set(parseChangelog(cached.text));
         this.note.set(
-          `Could not reach GitHub (${reason}) Showing the copy saved on ${new Date(cached.fetchedAt).toLocaleDateString()}.`,
+          `Could not reach GitHub (${reason.replace(/\.+$/, "")}). Showing the copy saved on ${new Date(cached.fetchedAt).toLocaleDateString()}.`,
         );
       } else {
         this.errorMessage.set(reason);

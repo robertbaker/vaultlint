@@ -38,6 +38,7 @@ const FAB_CLEARANCE = FAB_SIZE + FAB_INSET + 12;
         [attr.aria-expanded]="assistant.open()"
         aria-controls="vl-assistant-panel"
         aria-label="Toggle Vault AI Chat Assistant (Alt+A)"
+        aria-keyshortcuts="Alt+A"
         title="Vault AI Chat Assistant (Alt+A)"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
@@ -45,7 +46,11 @@ const FAB_CLEARANCE = FAB_SIZE + FAB_INSET + 12;
         (keydown)="onFabKeydown($event)"
         (click)="onFabClick()"
       >
-        <ng-icon [name]="assistant.open() ? 'matCloseRound' : 'matSmartToyRound'" size="22" />
+        <ng-icon
+          [name]="assistant.open() ? 'matCloseRound' : 'matSmartToyRound'"
+          size="22"
+          aria-hidden="true"
+        />
       </button>
     }
   `,

@@ -480,7 +480,7 @@
 
     <div id="vault-workspace" class="workspace-shell">
       <nav class="workspace-nav" aria-label="Vault workspace">
-        @for (section of navigationSections; track section.id) {
+        @for (section of navigationSections; track section.id; let i = $index) {
         <div class="contents">
           <button
             type="button"
@@ -489,7 +489,7 @@
             [class.is-active]="activeSection().id === section.id"
             [attr.aria-current]="activeSection().id === section.id ? 'page' : null"
             [attr.aria-describedby]="'workspace-section-' + section.id + '-description'"
-            [attr.aria-keyshortcuts]="navigationSections.indexOf(section) + 1"
+            [attr.aria-keyshortcuts]="i + 1"
             (click)="onSectionSelected(section.id)"
           >
             <ng-icon [name]="section.icon" class="workspace-nav-icon" aria-hidden="true" />
@@ -500,9 +500,7 @@
             @if (sectionBadge(section.id); as count) {
             <span class="workspace-nav-badge" aria-hidden="true">{{ count }}</span>
             }
-            <kbd hlmKbd class="workspace-nav-kbd" aria-hidden="true"
-              >{{ navigationSections.indexOf(section) + 1 }}</kbd
-            >
+            <kbd hlmKbd class="workspace-nav-kbd" aria-hidden="true">{{ i + 1 }}</kbd>
           </button>
           <span id="workspace-section-{{ section.id }}-description" class="sr-only">
             {{ section.description }}@if (sectionBadge(section.id); as count) { ({{ count }})}

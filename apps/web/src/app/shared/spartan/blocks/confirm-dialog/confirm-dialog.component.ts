@@ -57,30 +57,14 @@ export interface ConfirmDialogData {
     .confirm-dialog-copy {
       color: var(--r5-dialog-muted-fg, var(--_dialog-muted-ink));
     }
-    @supports (color: contrast-color(red)) {
-      .confirm-dialog {
-        --_dialog-ink: var(--r5-dialog-fg, contrast-color(var(--_dialog-surface)));
-        --_dialog-muted-ink: color-mix(in oklab, var(--_dialog-ink) 80%, transparent);
-      }
-    }
     .confirm-action {
       --_bg: var(--r5-confirm-bg, var(--primary));
       background: var(--_bg);
       color: var(--r5-confirm-fg, var(--r5-confirm-fg-fallback, var(--primary-foreground)));
     }
-    @supports (color: contrast-color(red)) {
-      .confirm-action {
-        color: var(--r5-confirm-fg, contrast-color(var(--_bg)));
-      }
-    }
     .confirm-action:hover {
       --_hover-bg: color-mix(in oklab, var(--_bg) 90%, var(--_dialog-surface));
       background: var(--_hover-bg);
-    }
-    @supports (color: contrast-color(red)) {
-      .confirm-action:hover {
-        color: var(--r5-confirm-fg, contrast-color(var(--_hover-bg)));
-      }
     }
   `,
   template: `

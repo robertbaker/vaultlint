@@ -3,6 +3,17 @@ title: Getting Started
 description: Export an unencrypted vault and run vaultlint locally via CLI or Web UI.
 ---
 
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+} from "../../../ui";
+
 ## 1. Export Your Vault Safely
 
 Export an **unencrypted** backup from your password manager or browser. vaultlint accepts Bitwarden, 1Password, KeePass, Proton Pass, Dashlane, LastPass, NordPass, Enpass, Keeper, RoboForm, Chrome-family browsers (Chrome, Edge, and Brave), Firefox, and Safari. See [supported formats](../../cli/formats/) for file types and [format schemas](../../cli/format-schemas/) for accepted fields.
@@ -18,16 +29,6 @@ Export an **unencrypted** backup from your password manager or browser. vaultlin
     </AlertDescription>
   </Alert>
 </div>
-
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-} from "../../../ui";
 
 ## 2. Choose How to Run
 
@@ -62,13 +63,35 @@ import {
   </Card>
 </div>
 
-import { Tabs, TabItem } from "@astrojs/starlight/components";
-
 <Tabs syncKey="pkg">
-  <TabItem label="npm">```bash npm install -g vaultlint ```</TabItem>
-  <TabItem label="pnpm">```bash pnpm add -g vaultlint ```</TabItem>
-  <TabItem label="Yarn">```bash yarn global add vaultlint ```</TabItem>
-  <TabItem label="Bun">```bash bun add -g vaultlint ```</TabItem>
+  <TabItem label="npm">
+
+```bash
+npm install -g vaultlint
+```
+
+  </TabItem>
+  <TabItem label="pnpm">
+
+```bash
+pnpm add -g vaultlint
+```
+
+  </TabItem>
+  <TabItem label="Yarn">
+
+```bash
+yarn global add vaultlint
+```
+
+  </TabItem>
+  <TabItem label="Bun">
+
+```bash
+bun add -g vaultlint
+```
+
+  </TabItem>
 </Tabs>
 
 Start the local Web UI on `http://127.0.0.1:4173`:

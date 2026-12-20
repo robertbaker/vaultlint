@@ -99,7 +99,8 @@ export class ModalDialogComponent {
   }
 
   close(): void {
-    this.dialogRef().nativeElement.close();
+    const dialog = this.dialogRef().nativeElement;
+    if (dialog.open) dialog.close();
   }
 
   protected onBackdropPointerDown(event: PointerEvent): void {

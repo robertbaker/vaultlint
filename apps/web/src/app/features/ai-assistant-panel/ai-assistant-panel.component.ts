@@ -47,7 +47,14 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 <span hlmBadge variant="success" size="sm">Local · Offline</span>
               }
             </div>
-            <button hlmBtn type="button" variant="outline" size="sm" (click)="openChat.emit()">
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-keyshortcuts="Alt+A"
+              (click)="openChat.emit()"
+            >
               Open Chat Assistant (Alt+A)
             </button>
           </div>
@@ -123,6 +130,8 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
               <input
                 hlmInput
                 id="ai-tab-base-url"
+                type="url"
+                inputmode="url"
                 autocapitalize="none"
                 autocorrect="off"
                 spellcheck="false"

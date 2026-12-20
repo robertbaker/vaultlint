@@ -101,6 +101,7 @@ const Tag = href !== undefined ? "a" : "button";
       type={rest.type ?? "button"}
       class={resolvedClass}
       aria-label={resolvedAriaLabel}
+      aria-busy={loading ? "true" : undefined}
       disabled={disabled}
       data-slot="button"
     >

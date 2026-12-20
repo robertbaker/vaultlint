@@ -16,7 +16,7 @@ export const button = tv({
       secondary:
         "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
       outline:
-        "dark:border-input bg-field-surface focus-visible:border-outline hover:bg-field-hover hover:text-foreground border shadow-xs",
+        "border-border dark:border-input bg-field-surface focus-visible:border-outline hover:bg-field-hover hover:text-foreground border shadow-xs",
       ghost: "hover:bg-muted hover:text-foreground",
       info: "bg-info text-info-foreground hover:bg-info/90",
       success: "bg-success text-success-foreground hover:bg-success/90",

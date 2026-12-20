@@ -193,7 +193,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     <span class="size-2 shrink-0 rounded-full" [class]="tile.dotClass"></span>
                     {{ tile.label }}
                   </span>
-                  <span class="text-lg font-semibold tabular-nums">({{ tile.count }})</span>
+                  <span class="text-lg font-semibold tabular-nums">{{ tile.count }}</span>
                 </button>
               }
             </div>

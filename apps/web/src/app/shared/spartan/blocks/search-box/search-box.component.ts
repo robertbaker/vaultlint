@@ -55,10 +55,13 @@ import {
   },
   styles: `
     :host {
-      --_bg: var(--r5-search-bg, color-mix(in oklab, var(--card) 60%, transparent));
-    }
-    :host-context(:is(.dark, [data-theme="dark"])) {
-      --_bg: var(--r5-search-bg, color-mix(in oklab, var(--card) 40%, transparent));
+      --_bg: var(
+        --r5-search-bg,
+        light-dark(
+          color-mix(in oklab, var(--card) 60%, transparent),
+          color-mix(in oklab, var(--card) 40%, transparent)
+        )
+      );
     }
     .search-icon,
     .search-clear {
@@ -181,7 +184,7 @@ import {
           hlmIconButton
           variant="ghost"
           size="2xs"
-          class="search-clear size-5 rounded transition-colors"
+          class="search-clear touch-target size-6 rounded transition-colors"
           [attr.aria-label]="clearLabel()"
           (click)="clear()"
         >

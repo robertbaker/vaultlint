@@ -1055,15 +1055,6 @@ h3,
   text-align: center;
 }
 
-@media (max-width: 24rem) {
-  .workspace-nav {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(4.5rem, 1fr);
-    overflow-x: auto;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .workspace-nav,
   .workspace-nav-btn {
@@ -1393,15 +1384,6 @@ h3,
     backdrop-filter: none;
   }
 
-  @media (max-width: 24rem) {
-    .workspace-nav {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(4.5rem, 1fr);
-      overflow-x: auto;
-    }
-  }
-
   .workspace-nav-btn {
     flex-direction: row;
     justify-content: center;
@@ -1469,15 +1451,6 @@ h3,
 
   :root:has(.app-header-hidden) .workspace-nav {
     top: 1rem;
-  }
-
-  @media (max-width: 24rem) {
-    .workspace-nav {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(4.5rem, 1fr);
-      overflow-x: auto;
-    }
   }
 
   .workspace-nav-btn {

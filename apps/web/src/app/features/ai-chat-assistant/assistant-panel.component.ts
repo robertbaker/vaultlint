@@ -85,6 +85,7 @@ const STARTER_PROMPTS_NO_VAULT = [
     class:
       "bg-background text-foreground border-border flex flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-black/25",
     role: "dialog",
+    "aria-modal": "true",
     "aria-label": "Vault Assistant",
     "(keydown.escape)": "closed.emit()",
     "(keydown)": "onHostKeydown($event)",
@@ -170,7 +171,11 @@ export class AssistantPanelComponent {
   }
 
   protected onProviderChange(value: string | null | undefined): void {
-    if (value) this.assistant.updatePrefs({ provider: value as AiProviderId });
+    if (!value) return;
+    if (value !== this.assistant.prefs().provider) {
+      this.assistant.apiKey.set("");
+      this.assistant.updatePrefs({ provider: value as AiProviderId });
+    }
   }
 
   protected onComposerKeydown(event: KeyboardEvent): void {

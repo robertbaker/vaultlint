@@ -21,10 +21,11 @@
     size="icon-sm"
     aria-label="Assistant settings"
     title="Settings"
+    aria-controls="chat-settings-panel"
     [attr.aria-expanded]="showSettings()"
     (click)="showSettings.set(!showSettings())"
   >
-    <ng-icon name="matTuneRound" size="18" />
+    <ng-icon name="matTuneRound" size="18" aria-hidden="true" />
   </button>
   <button
     hlmBtn
@@ -36,7 +37,7 @@
     [disabled]="!assistant.hasConversation()"
     (click)="assistant.clear()"
   >
-    <ng-icon name="matDeleteSweepRound" size="18" />
+    <ng-icon name="matDeleteSweepRound" size="18" aria-hidden="true" />
   </button>
   <button
     hlmBtn
@@ -47,12 +48,13 @@
     title="Close (Esc)"
     (click)="closed.emit()"
   >
-    <ng-icon name="matCloseRound" size="18" />
+    <ng-icon name="matCloseRound" size="18" aria-hidden="true" />
   </button>
 </header>
 
 @if (showSettings()) {
   <section
+    id="chat-settings-panel"
     class="bg-muted/40 border-border flex flex-col gap-2.5 border-b px-3 py-3 text-xs"
     aria-label="Assistant settings"
   >
@@ -239,6 +241,7 @@
               <ng-icon
                 [name]="copiedEntryId() === entry.id ? 'matCheckRound' : 'matContentCopyRound'"
                 size="12"
+                aria-hidden="true"
               />
               {{ copiedEntryId() === entry.id ? "Copied" : "Copy" }}
             </button>
@@ -248,11 +251,24 @@
       @case ("tool") {
         <div class="text-muted-foreground flex items-center gap-1.5 text-[11px]">
           @if (entry.status === "running") {
-            <span class="bg-primary inline-block size-2 animate-pulse rounded-full"></span>
+            <span
+              class="bg-primary inline-block size-2 animate-pulse rounded-full motion-reduce:animate-none"
+              aria-hidden="true"
+            ></span>
           } @else if (entry.status === "done") {
-            <ng-icon name="matCheckCircleRound" size="14" class="text-success-readable" />
+            <ng-icon
+              name="matCheckCircleRound"
+              size="14"
+              class="text-success-readable"
+              aria-hidden="true"
+            />
           } @else {
-            <ng-icon name="matWarningRound" size="14" class="text-warning-readable" />
+            <ng-icon
+              name="matWarningRound"
+              size="14"
+              class="text-warning-readable"
+              aria-hidden="true"
+            />
           }
           <span>{{ entry.label }}</span>
           @if (entry.status === "declined") {

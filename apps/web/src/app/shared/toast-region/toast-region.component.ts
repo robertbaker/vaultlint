@@ -23,6 +23,8 @@ import type { ToastItem } from "../../core/vault.models";
         <div
           class="toast-entry border-border bg-card text-card-foreground border-s-primary pointer-events-auto flex max-w-full items-center gap-3 rounded-xl border border-s-4 px-4 py-3 text-sm shadow-lg sm:max-w-md"
           [attr.data-tone]="isError(t.message) ? 'error' : 'info'"
+          [attr.role]="isError(t.message) ? 'alert' : null"
+          [attr.aria-live]="isError(t.message) ? 'assertive' : null"
         >
           <ng-icon
             [name]="isError(t.message) ? 'matWarningRound' : 'matCheckCircleRound'"

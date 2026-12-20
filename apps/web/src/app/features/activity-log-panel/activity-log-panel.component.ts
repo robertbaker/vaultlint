@@ -107,7 +107,8 @@ import type { AuditLogEntry } from "../../core/vault.models";
         <section hlmCard size="sm">
           <ol
             hlmCardContent
-            class="max-h-[32rem] overflow-y-auto py-2"
+            tabindex="0"
+            class="scroll-shadow-y max-h-[32rem] overflow-y-auto py-2"
             aria-label="Session activity entries, newest first as recorded"
           >
             @for (
@@ -138,9 +139,9 @@ import type { AuditLogEntry } from "../../core/vault.models";
                   <span class="min-w-0 pt-0.5 text-sm font-medium break-words">{{
                     entry.action
                   }}</span>
-                  <span class="text-muted-foreground shrink-0 pt-0.5 font-mono tabular-nums">
+                  <time class="text-muted-foreground shrink-0 pt-0.5 font-mono tabular-nums">
                     {{ entry.timestamp }}
-                  </span>
+                  </time>
                 </div>
               </li>
             }

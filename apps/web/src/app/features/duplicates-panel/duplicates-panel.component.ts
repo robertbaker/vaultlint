@@ -149,13 +149,16 @@ import type { DuplicateGroup } from "../../core/vault.models";
                           <span class="break-all">
                             {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
                           </span>
-                          <span class="text-muted-foreground">({{ pw.length }} chars)</span>
+                          <span class="text-muted-foreground tabular-nums"
+                            >({{ pw.length }} chars)</span
+                          >
                           <button
                             hlmBtn
                             type="button"
                             variant="ghost"
                             size="icon-xs"
                             class="touch-target"
+                            [attr.aria-pressed]="isRevealed(entry.index)"
                             [attr.aria-label]="
                               (isRevealed(entry.index) ? 'Hide' : 'Show') +
                               ' password for ' +

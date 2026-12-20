@@ -650,11 +650,14 @@ header.header.is-scroll-hidden:focus-within {
 }
 
 @media (forced-colors: active) {
-  [data-sw-card] {
+  [data-sw-card],
+  .vl-cta,
+  .vl-faq details {
     border: 1px solid CanvasText;
   }
 
-  [data-sw-card]:focus-within {
+  [data-sw-card]:focus-within,
+  .vl-faq details:focus-within {
     border-color: Highlight;
   }
 }

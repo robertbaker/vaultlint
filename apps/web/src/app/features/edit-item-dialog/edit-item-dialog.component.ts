@@ -1,7 +1,9 @@
 import {
   Component,
   computed,
+  DestroyRef,
   type ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -12,6 +14,7 @@ import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmInputImports } from "@spartan-ng/helm/input";
+import { HlmKbdImports } from "@spartan-ng/helm/kbd";
 import { HlmLabelImports } from "@spartan-ng/helm/label";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
 import { HlmTextareaImports } from "@spartan-ng/helm/textarea";
@@ -41,6 +44,7 @@ export interface EditItemResult {
     ...HlmButtonImports,
     ...HlmCardImports,
     ...HlmInputImports,
+    ...HlmKbdImports,
     ...HlmLabelImports,
     ...HlmNativeSelectImports,
     ...HlmTextareaImports,
@@ -345,7 +349,7 @@ export interface EditItemResult {
         </div>
         <div hlmCardFooter class="border-border shrink-0 justify-end gap-2 border-t pt-3">
           <span class="text-muted-foreground mr-auto hidden text-xs sm:inline">
-            <kbd class="font-mono">Esc</kbd> to cancel
+            <kbd hlmKbd>Esc</kbd> to cancel
           </span>
           <button hlmBtn type="button" variant="outline" (click)="modal.close()">Cancel</button>
           <button hlmBtn type="submit" variant="default">
@@ -364,12 +368,17 @@ export class EditItemDialogComponent {
 
   private readonly modal = viewChild.required<ModalDialogComponent>("modal");
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>("nameInput");
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly editingIndex = signal(-1);
   protected readonly showPassword = signal(false);
   protected readonly copiedPassword = signal(false);
   protected readonly nameTouched = signal(false);
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
   private originalItem: VaultItem | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.copiedTimer));
+  }
 
   protected readonly name = signal("");
   protected readonly showNameError = computed(() => this.nameTouched() && !this.name().trim());
