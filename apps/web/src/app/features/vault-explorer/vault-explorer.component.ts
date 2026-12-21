@@ -848,7 +848,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         [class.w-full]="mobile"
         [value]="filterMode()"
         (valueChange)="onFilterChange($event)"
-        [attr.aria-label]="mobile ? null : 'Filter items'"
+        [aria-label]="mobile ? null : 'Filter items'"
       >
         <option hlmNativeSelectOption value="all">All items</option>
         <option hlmNativeSelectOption value="weak">Weak passwords</option>
@@ -864,7 +864,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         [class.w-full]="mobile"
         [value]="typeFilter()"
         (valueChange)="onTypeFilterChange($event)"
-        [attr.aria-label]="mobile ? null : 'Filter by item type'"
+        [aria-label]="mobile ? null : 'Filter by item type'"
       >
         <option hlmNativeSelectOption value="all">All types</option>
         <option hlmNativeSelectOption value="login">Logins</option>
@@ -880,7 +880,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         [class.w-full]="mobile"
         [value]="folderFilter()"
         (valueChange)="onFolderFilterChange($event)"
-        [attr.aria-label]="mobile ? null : 'Filter by folder'"
+        [aria-label]="mobile ? null : 'Filter by folder'"
       >
         <option hlmNativeSelectOption value="all">All folders</option>
         @for (f of folders(); track f.id) {

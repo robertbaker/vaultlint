@@ -70,7 +70,7 @@ import type {
                 [attr.aria-label]="'Password health ' + healthScore() + ' percent'"
               >
                 {{ healthScore() }}
-                <span class="text-[9px] font-medium">%</span>
+                <span class="text-xs font-medium">%</span>
               </span>
               <div class="min-w-0">
                 <h3 class="text-base leading-tight font-semibold">

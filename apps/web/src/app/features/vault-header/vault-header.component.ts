@@ -67,7 +67,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
-              class="sm:hidden"
+              class="touch-target sm:hidden"
               aria-label="Open Vault AI Chat Assistant"
               title="Vault AI Chat Assistant"
               (click)="openAssistant.emit()"
@@ -90,7 +90,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
-              class="theme-toggle-btn"
+              class="theme-toggle-btn touch-target"
               [attr.aria-label]="themeToggleLabel()"
               [attr.title]="themeToggleLabel()"
               (click)="onToggleTheme()"
@@ -111,7 +111,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="icon-sm"
-              class="md:hidden"
+              class="touch-target md:hidden"
               popovertarget="landing-mobile-menu"
               aria-label="Open menu"
             >
@@ -193,7 +193,7 @@ import type { ThemeMode } from "../../core/vault.models";
                 vault<span class="landing-brand-accent">lint</span>
               </span>
               @if (sourceFormatName()) {
-                <span hlmBadge variant="secondary" class="hidden text-[11px] sm:inline-flex">
+                <span hlmBadge variant="secondary" class="hidden text-xs sm:inline-flex">
                   {{ sourceFormatName() }}
                 </span>
               }
@@ -252,7 +252,7 @@ import type { ThemeMode } from "../../core/vault.models";
               <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
               <span class="sm:hidden" aria-hidden="true">Export</span>
               <span class="sr-only sm:not-sr-only">Export vault</span>
-              <span class="text-[11px] font-semibold md:hidden" aria-hidden="true">
+              <span class="text-xs font-semibold md:hidden" aria-hidden="true">
                 · {{ exportFormatShortLabel() }}
               </span>
             </button>
@@ -261,7 +261,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
-              class="sm:hidden"
+              class="touch-target sm:hidden"
               aria-label="Open Vault AI Chat Assistant"
               title="Vault AI Chat Assistant"
               (click)="openAssistant.emit()"
@@ -305,7 +305,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="outline"
               size="sm"
-              class="relative"
+              class="touch-target relative"
               popovertarget="workspace-more-popover"
               aria-label="More workspace options"
             >
@@ -420,7 +420,7 @@ import type { ThemeMode } from "../../core/vault.models";
                       What’s new<span class="sr-only"> in v{{ version() }}</span>
                     </span>
                     @if (hasNewChangelog()) {
-                      <span hlmBadge variant="default" class="px-1.5 py-0 text-[10px]">
+                      <span hlmBadge variant="default" class="px-1.5 py-0 text-xs">
                         New<span class="sr-only"> changes available</span>
                       </span>
                     }
@@ -454,9 +454,7 @@ import type { ThemeMode } from "../../core/vault.models";
                   </a>
                 </div>
 
-                <div
-                  class="border-border text-muted-foreground space-y-1 border-t pt-2 text-[11px]"
-                >
+                <div class="border-border text-muted-foreground space-y-1 border-t pt-2 text-xs">
                   <div class="flex items-center justify-between gap-2 font-medium">
                     <span>Source: {{ sourceFormatName() }}</span>
                     <span>v{{ version() }}</span>

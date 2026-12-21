@@ -141,7 +141,7 @@ export interface BatchEditRequest {
                   [value]="replacement()"
                   (input)="replacement.set($any($event.target).value)"
                 />
-                <p id="batch-replacement-hint" class="text-muted-foreground text-[11px]">
+                <p id="batch-replacement-hint" class="text-muted-foreground text-xs">
                   Variables: <code>{{ varHint }}</code>
                 </p>
               </div>

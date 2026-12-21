@@ -373,7 +373,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="font-mono text-xs font-semibold">{{ rule.id }}</span>
                       @if (rule.fixable) {
-                        <span hlmBadge variant="secondary" class="text-[10px]">
+                        <span hlmBadge variant="secondary" class="text-xs">
                           {{ rule.fixable }} fix
                         </span>
                       }
@@ -625,7 +625,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         finding.itemName
                       }}</span>
                       @if (finding.fixable) {
-                        <span hlmBadge variant="outline" class="text-[10px]">
+                        <span hlmBadge variant="outline" class="text-xs">
                           {{ finding.fixable }} autofix
                         </span>
                       }
