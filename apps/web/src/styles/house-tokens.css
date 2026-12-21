@@ -42,14 +42,14 @@
 /* Density presets. `hlmCard density="cozy|compact"` also reads `data-density` from an ancestor. */
 :root[data-density="cozy"] {
   --spacing: 0.225rem;
-  --text-3xs: 0.625rem;
+  --text-3xs: 0.6875rem;
   --text-2xs: 0.75rem;
 }
 
 :root[data-density="compact"] {
   --spacing: 0.19rem;
-  --text-3xs: 0.5625rem;
-  --text-2xs: 0.6875rem;
+  --text-3xs: 0.6875rem;
+  --text-2xs: 0.75rem;
 }
 
 @theme {
