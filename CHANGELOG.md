@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.8.2](https://github.com/robertbaker/vaultlint/compare/v1.8.1...v1.8.2) (2026-12-21)
+
+### Bug Fixes
+
+- **migration:** never pair items of different types on a shared ID ([6c59cfa](https://github.com/robertbaker/vaultlint/commit/6c59cfa9dfbfcce8ff48370609a520a2a8ff8696))
+
 ## [1.8.1](https://github.com/robertbaker/vaultlint/compare/v1.8.0...v1.8.1) (2026-12-21)
 
 ### Bug Fixes
