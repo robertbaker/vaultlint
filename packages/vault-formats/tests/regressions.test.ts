@@ -206,3 +206,44 @@ describe("vault-formats regressions", () => {
     expect(back.identity?.email).toBe("a@b.c");
   });
 });
+
+describe("RoboForm and Keeper export fidelity", () => {
+  test("RoboForm exports untyped logins and warns about dropped extra URIs", () => {
+    const vault = {
+      items: [
+        {
+          name: "NoType",
+          login: {
+            username: "u",
+            password: "p",
+            uris: [{ uri: "https://a.com" }, { uri: "https://b.com" }],
+          },
+        },
+      ],
+    };
+    const exported = exportVault(vault, "roboform-csv");
+    expect(exported.warnings).toContain(
+      "RoboForm CSV preserves only the primary URI for each item.",
+    );
+    expect(exported.warnings.some((w) => w.includes("non-login"))).toBe(false);
+    const parsed = parseVault(exported.content as string, { format: "roboform-csv" });
+    expect(parsed.vault.items.map((item) => item.name)).toEqual(["NoType"]);
+  });
+
+  test.each(["roboform-csv", "keeper-json", "keeper-csv"] as const)(
+    "%s folder names with slashes are stable across round trips",
+    (format) => {
+      let vault = {
+        folders: [{ id: "f", name: "Work/Sub" }],
+        items: [{ type: 1, name: "T", folderId: "f", login: { username: "u", password: "p" } }],
+      } as Parameters<typeof exportVault>[0];
+      const names: string[] = [];
+      for (let i = 0; i < 3; i++) {
+        vault = parseVault(exportVault(vault, format).content as string, { format }).vault;
+        names.push(vault.folders?.[0]?.name ?? "");
+      }
+      expect(new Set(names).size).toBe(1);
+      expect(names[0]).not.toContain("  ");
+    },
+  );
+});

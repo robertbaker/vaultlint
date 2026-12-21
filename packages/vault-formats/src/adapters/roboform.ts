@@ -1,4 +1,4 @@
-import type { VaultData, VaultItem } from "@vaultlint/vault-schema";
+import { inferItemType, type VaultData, type VaultItem } from "@vaultlint/vault-schema";
 import * as z from "zod";
 
 import { escapeCsvCell, hasAllHeaders, parseCsv } from "../csv";
@@ -123,7 +123,12 @@ export const roboFormCsvAdapter: VaultFormatAdapter = {
       const username = unquote(at(row, cols.username));
       const password = unquote(at(row, cols.password));
       const notes = at(row, cols.note);
-      const folderPath = at(row, cols.folder).split("/").filter(Boolean).join(" / ");
+      // Trim each segment so an already-joined "A / B" does not gain spaces on every round trip.
+      const folderPath = at(row, cols.folder)
+        .split("/")
+        .map((segment) => segment.trim())
+        .filter(Boolean)
+        .join(" / ");
       const folderId = folders.getOrCreate(folderPath);
       const fieldCells = cols.fields < 0 ? [] : row.slice(cols.fields).filter(Boolean);
 
@@ -175,43 +180,46 @@ export const roboFormCsvAdapter: VaultFormatAdapter = {
   },
   export(vault: VaultData) {
     const folderMap = buildFolderNameMap(vault);
-    const rows = vault.items
-      .filter((item) => item.type === 1 || item.type === 2)
-      .map((item) => {
-        const url =
-          getPrimaryUri(item) ||
-          (item.type === 2
-            ? (item.fields?.find((field) => field.name === "URL")?.value ?? "")
-            : "");
-        const fieldCells: string[] = [];
-        if (item.login?.username)
-          fieldCells.push(`User ID$,,,txt,${quoteGuard(item.login.username)}`);
-        if (item.login?.password)
-          fieldCells.push(`Password$,,,pwd,${quoteGuard(item.login.password)}`);
-        if (item.login?.totp) fieldCells.push(`TOTP KEY$,,,txt,${quoteGuard(item.login.totp)}`);
-        for (const field of item.fields ?? []) {
-          if (field.name !== "URL")
-            fieldCells.push(
-              `${safeFieldName(field.name)},,,${field.type === 1 ? "pwd" : "txt"},${quoteGuard(field.value)}`,
-            );
-        }
-        const record = {
-          Name: item.name ?? "",
-          Url: url,
-          MatchUrl: url,
-          Login: quoteGuard(item.login?.username ?? ""),
-          Pwd: quoteGuard(item.login?.password ?? ""),
-          Note: item.notes ?? "",
-          Folder: getItemFolderName(item, folderMap),
-          RfFieldsV2: "",
-        };
-        return [
-          ROBOFORM_HEADERS.slice(0, 7)
-            .map((header) => escapeCsvCell(record[header]))
-            .join(","),
-          ...fieldCells.map(escapeCsvCell),
-        ].join(",");
-      });
+    // Exports often omit the numeric type; infer it so untyped logins are not silently dropped.
+    const isExportable = (item: VaultItem) => {
+      const type = inferItemType(item);
+      return type === 1 || type === 2;
+    };
+    const rows = vault.items.filter(isExportable).map((item) => {
+      const url =
+        getPrimaryUri(item) ||
+        (inferItemType(item) === 2
+          ? (item.fields?.find((field) => field.name === "URL")?.value ?? "")
+          : "");
+      const fieldCells: string[] = [];
+      if (item.login?.username)
+        fieldCells.push(`User ID$,,,txt,${quoteGuard(item.login.username)}`);
+      if (item.login?.password)
+        fieldCells.push(`Password$,,,pwd,${quoteGuard(item.login.password)}`);
+      if (item.login?.totp) fieldCells.push(`TOTP KEY$,,,txt,${quoteGuard(item.login.totp)}`);
+      for (const field of item.fields ?? []) {
+        if (field.name !== "URL")
+          fieldCells.push(
+            `${safeFieldName(field.name)},,,${field.type === 1 ? "pwd" : "txt"},${quoteGuard(field.value)}`,
+          );
+      }
+      const record = {
+        Name: item.name ?? "",
+        Url: url,
+        MatchUrl: url,
+        Login: quoteGuard(item.login?.username ?? ""),
+        Pwd: quoteGuard(item.login?.password ?? ""),
+        Note: item.notes ?? "",
+        Folder: getItemFolderName(item, folderMap),
+        RfFieldsV2: "",
+      };
+      return [
+        ROBOFORM_HEADERS.slice(0, 7)
+          .map((header) => escapeCsvCell(record[header]))
+          .join(","),
+        ...fieldCells.map(escapeCsvCell),
+      ].join(",");
+    });
     const content = [ROBOFORM_HEADERS.join(","), ...rows].join("\n") + "\n";
     return {
       content,
@@ -219,8 +227,11 @@ export const roboFormCsvAdapter: VaultFormatAdapter = {
       extension: "csv",
       format: "roboform-csv",
       warnings: [
-        ...(vault.items.some((item) => item.type !== 1 && item.type !== 2)
+        ...(vault.items.some((item) => !isExportable(item))
           ? ["RoboForm CSV omits payment cards, identities, and other non-login items."]
+          : []),
+        ...(vault.items.some((item) => isExportable(item) && (item.login?.uris?.length ?? 0) > 1)
+          ? ["RoboForm CSV preserves only the primary URI for each item."]
           : []),
         ...(vault.items.some((item) => item.fields?.some((field) => field.name.includes(",")))
           ? ["RoboForm CSV replaces commas in custom-field names with semicolons."]

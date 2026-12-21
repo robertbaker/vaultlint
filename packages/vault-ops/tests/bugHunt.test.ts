@@ -183,3 +183,40 @@ describe("domain mapping & malformed URI edge cases", () => {
     expect(finding?.fixable).toBe(false);
   });
 });
+
+describe("insecure-http-uri leaves local hosts alone", () => {
+  test("does not upgrade intranet, link-local, and special-use hosts to https", async () => {
+    const { applyLintFixes } = await import("../src/lint");
+    const local = [
+      "http://router/admin",
+      "http://nas.lan:5000",
+      "http://app.localhost:3000",
+      "http://printer.home.arpa",
+      "http://svc.internal/x",
+      "http://169.254.169.254/",
+      "http://100.64.0.1",
+      "http://[fd00::1]/",
+      "http://[fe80::1]/",
+    ];
+    const vault = {
+      items: [
+        {
+          name: "x",
+          type: 1,
+          login: { uris: [...local, "http://example.com"].map((uri) => ({ uri })) },
+        },
+      ],
+    };
+    applyLintFixes(vault);
+    expect(vault.items[0].login.uris.map((u) => u.uri)).toEqual([...local, "https://example.com"]);
+  });
+});
+
+describe("importAegisFidoKeys tolerates non-string fields", () => {
+  test("a numeric username or itemId is skipped instead of throwing", async () => {
+    const { importAegisFidoKeys } = await import("../src/aegis");
+    const vault = { items: [{ id: "1", name: "a", login: { username: "123" } }] };
+    expect(importAegisFidoKeys(vault, { fidoKeys: [{ username: 123, itemId: 1 }] })).toBe(0);
+    expect(importAegisFidoKeys(vault, { fidoKeys: [{ username: " 123 " }] })).toBe(1);
+  });
+});

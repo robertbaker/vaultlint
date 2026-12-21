@@ -45,11 +45,14 @@ export function importAegisFidoKeys(vaultData: VaultData, parsedAegis: unknown):
         userName?: string;
         fido2Credentials?: unknown;
       };
-      const itemId = credential.itemId;
+      // Untrusted JSON: a non-string username (e.g. a number) must not throw on `.trim()`.
+      const itemId = typeof credential.itemId === "string" ? credential.itemId : undefined;
+      const rawUsername = credential.username ?? credential.userName;
       const match =
         (itemId && vaultData.items.find((item) => item.id === itemId)) ||
         (() => {
-          const username = (credential.username ?? credential.userName)?.trim().toLowerCase();
+          const username =
+            typeof rawUsername === "string" ? rawUsername.trim().toLowerCase() : undefined;
           const matches = username ? itemsByUsername.get(username) : undefined;
           return matches?.length === 1 ? matches[0] : undefined;
         })();

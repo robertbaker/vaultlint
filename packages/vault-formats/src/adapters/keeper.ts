@@ -157,7 +157,14 @@ export const keeperJsonAdapter: VaultFormatAdapter = {
       const folderPaths = (record.folders ?? [])
         .flatMap((folder) => [folder["shared_folder"], folder["folder"]])
         .filter((path): path is string => typeof path === "string" && path !== "")
-        .map((path) => path.split("/").filter(Boolean).join(" / "));
+        // Trim each segment so an already-joined "A / B" does not gain spaces on every round trip.
+        .map((path) =>
+          path
+            .split("/")
+            .map((segment) => segment.trim())
+            .filter(Boolean)
+            .join(" / "),
+        );
       const folderId = folders.getOrCreate(folderPaths[0]);
       const rawType = record.$type?.toLowerCase() ?? "login";
       const type = rawType === "paymentcard" ? 3 : rawType === "note" ? 2 : 1;

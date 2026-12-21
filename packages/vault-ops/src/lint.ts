@@ -279,8 +279,11 @@ export interface LintFixResult {
   lintAfter: LintResult;
 }
 
+// Hosts that usually have no public certificate: loopback, RFC 1918 / link-local / CGNAT ranges,
+// IPv6 loopback / ULA / link-local, single-label intranet names (`http://router`), and the
+// special-use or home-network suffixes `.localhost`, `.local`, `.lan`, `.home.arpa`, `.internal`.
 const PRIVATE_OR_LOCAL_HOST_RE =
-  /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+|.*\.local)$/i;
+  /^(?:localhost|[a-z0-9-]+|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[0-1])\.\d+\.\d+|169\.254\.\d+\.\d+|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+|\[(?:::1|f[cd][0-9a-f]*:[^\]]*|fe[89ab][0-9a-f]*:[^\]]*)\]|.*\.(?:localhost|local|lan|home\.arpa|internal))\.?$/i;
 const SCHEMELESS_HOST_RE =
   /^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}|localhost|\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?(?:[/?#].*)?$/i;
 const STALE_PASSWORD_MS = 365 * 24 * 60 * 60 * 1000;
