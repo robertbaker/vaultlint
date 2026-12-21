@@ -61,3 +61,28 @@ describe("migration candidate collisions", () => {
     ]);
   });
 });
+
+describe("migration ID matching respects item type", () => {
+  test("an incoming card sharing a positional ID with a login is added, not offered as a merge", () => {
+    const current: VaultData = {
+      items: [{ id: "roboform-1", type: 1, name: "Bank", login: { username: "alice" } }],
+    };
+    const incoming: VaultData = {
+      items: [{ id: "roboform-1", type: 3, name: "Visa", card: { number: "4111111111111111" } }],
+    };
+    const preview = previewVaultMigration(current, incoming);
+    expect(preview.candidates).toHaveLength(0);
+    expect(preview.matches).toHaveLength(0);
+    expect(preview.additionIndices).toEqual([0]);
+  });
+
+  test("same-type items sharing an ID are still offered for review", () => {
+    const current: VaultData = {
+      items: [{ id: "x", type: 1, name: "A", login: { username: "a" } }],
+    };
+    const incoming: VaultData = {
+      items: [{ id: "x", type: 1, name: "B", login: { username: "b" } }],
+    };
+    expect(previewVaultMigration(current, incoming).candidates).toHaveLength(1);
+  });
+});

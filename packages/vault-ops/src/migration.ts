@@ -243,8 +243,14 @@ export function previewVaultMigration(
       .filter((entry) => entry.classification && !used.has(entry.currentIndex));
     const highMatches = scored.filter((entry) => entry.classification?.confidence === "high");
     const mediumMatches = scored.filter((entry) => entry.classification?.confidence === "medium");
+    // Positional IDs (e.g. "roboform-1") repeat across unrelated exports: like classifyMatch, never
+    // pair items of different types on an ID alone.
     const exactIdMatches: CandidateHit[] = (item.id ? (idIndex.get(item.id) ?? []) : [])
-      .filter((currentIndex) => !used.has(currentIndex))
+      .filter(
+        (currentIndex) =>
+          !used.has(currentIndex) &&
+          migrationItemType(current.items[currentIndex]) === migrationItemType(item),
+      )
       .map((currentIndex) => ({
         existing: current.items[currentIndex],
         currentIndex,
