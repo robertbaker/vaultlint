@@ -35,7 +35,7 @@ export const iconButtonVariants = cva(
         danger:
           "border border-destructive/30 bg-destructive/10 text-destructive-readable hover:bg-destructive/20 hover:border-destructive/50 focus-visible:ring-ring",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-ring dark:bg-destructive/60",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-ring dark:bg-destructive",
         success:
           "border border-success/30 bg-success/10 text-success-readable hover:bg-success/20 hover:border-success/50 focus-visible:ring-ring",
         warning:

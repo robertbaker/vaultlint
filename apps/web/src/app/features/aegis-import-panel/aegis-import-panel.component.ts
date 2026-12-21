@@ -34,7 +34,7 @@ import { parseErrorMessage } from "../../core/parse-error";
           @for (step of steps; track step.title) {
             <li class="border-border bg-background/60 flex gap-2.5 rounded-lg border p-2.5">
               <span
-                class="bg-primary/10 text-primary-readable flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                class="bg-primary/10 text-primary-readable flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
                 aria-hidden="true"
                 >{{ $index + 1 }}</span
               >
