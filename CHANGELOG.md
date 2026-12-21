@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.1](https://github.com/robertbaker/vaultlint/compare/v1.8.0...v1.8.1) (2026-12-21)
+
+### Bug Fixes
+
+- **a11y:** add WCAG 2.4.11 scroll-padding for sticky header and mobile nav ([69a29e9](https://github.com/robertbaker/vaultlint/commit/69a29e999af4ab838de4d1e7b5a07a77486ecd54))
+- CSV edge cases, mailto redaction, normalize dedupe, strict JSON content type ([8ab8050](https://github.com/robertbaker/vaultlint/commit/8ab8050e4af0ee28df735d169cc119003936eafe))
+- improve folder path handling and add tests for export fidelity and edge cases ([24a2df0](https://github.com/robertbaker/vaultlint/commit/24a2df02ca2c108110a5ce06796e5ca1e9e85fce))
+- **ui:** align web index.html dark theme-color with brand token ([b6ab60d](https://github.com/robertbaker/vaultlint/commit/b6ab60d2dd93bcebe9d3eeb4c95ffc680d4780cd))
+- **ui:** avoid interactive card cursor styling on plain div ([9968897](https://github.com/robertbaker/vaultlint/commit/9968897b67abcda06f78884d62c7fe9332c9a382))
+- **ui:** fix hlm-native-select aria-label binding and touch targets in migration panel ([893b532](https://github.com/robertbaker/vaultlint/commit/893b532851a8d8c9f3bdc14974d9743075d7ec75))
+- **ui:** raise cozy and compact density font-size floors in house-tokens ([e5ef0c7](https://github.com/robertbaker/vaultlint/commit/e5ef0c7ca4b89b00ea10707b9361592c65adbd2c))
+- **ui:** wave-5 docs, primitive contrast, target sizes, and aria fixes ([8570dd9](https://github.com/robertbaker/vaultlint/commit/8570dd96e6699154969c7050b63247c439e604a2))
+- **ui:** wave-6 label-in-name, touch targets, and docs parity ([cba1f5e](https://github.com/robertbaker/vaultlint/commit/cba1f5ea3f66f23d49a848a62a7c8fee11165467))
+- **ui:** wave-7 micro-text, header touch targets, and native-select aria-label binding ([2e184b6](https://github.com/robertbaker/vaultlint/commit/2e184b673b6a21e41b1eab630b9ef99a41f06d4a))
+- **ui:** wave-8 eliminate remaining micro-text and translucent dark destructive ([2b1528b](https://github.com/robertbaker/vaultlint/commit/2b1528b6b3beb820f1273155b78297fc7de7651b))
+
 ## [1.8.0](https://github.com/robertbaker/vaultlint/compare/v1.7.0...v1.8.0) (2026-12-20)
 
 ### Features
