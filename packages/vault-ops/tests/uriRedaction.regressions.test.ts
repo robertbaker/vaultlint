@@ -23,4 +23,10 @@ describe("redactUriCredentials", () => {
       "ssh://git@github.com:org/repo.git",
     );
   });
+
+  test("leaves opaque address schemes such as mailto: untouched", () => {
+    expect(redactUriCredentials("mailto:user@example.com")).toBe("mailto:user@example.com");
+    expect(redactUriCredentials("MAILTO:a:b@example.com")).toBe("MAILTO:a:b@example.com");
+    expect(redactUriCredentials("sip:alice@voip.example.com")).toBe("sip:alice@voip.example.com");
+  });
 });

@@ -291,6 +291,32 @@ describe("Web UI API method handling", () => {
 
     expect((await fetch(`${base}/api/vendor-cli/nope`)).status).toBe(404);
   });
+
+  test("rejects a CORS-safelisted text/plain body that merely mentions application/json", async () => {
+    const { runner, calls } = fakeBitwardenRunner();
+    const server = await startWebUIServer({
+      port: 0,
+      host: "127.0.0.1",
+      publicDir: makePublicDir(),
+      vendorRunner: runner,
+    });
+    servers.push(server);
+    const port = (server.address() as { port: number }).port;
+    const res = await fetch(`http://127.0.0.1:${port}/api/vendor-cli/fetch`, {
+      method: "POST",
+      headers: { "content-type": "text/plain;application/json" },
+      body: JSON.stringify({ provider: "bitwarden" }),
+    });
+    expect(res.status).toBe(415);
+    expect(calls).toHaveLength(0);
+
+    const ok = await fetch(`http://127.0.0.1:${port}/api/vendor-cli/plan`, {
+      method: "POST",
+      headers: { "content-type": "Application/JSON; charset=utf-8" },
+      body: JSON.stringify({ provider: "nope" }),
+    });
+    expect(ok.status).toBe(400);
+  });
 });
 
 describe("Web UI static caching", () => {

@@ -161,8 +161,13 @@ function isAllowedHost(req: http.IncomingMessage, boundHost: string): boolean {
 }
 
 async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
-  const contentType = String(req.headers["content-type"] ?? "").toLowerCase();
-  if (!contentType.includes("application/json")) {
+  // Compare the MIME essence exactly: `text/plain;application/json` is a CORS-safelisted type that
+  // a cross-site page may send without a preflight, so a substring match must not accept it.
+  const contentType = String(req.headers["content-type"] ?? "")
+    .split(";")[0]!
+    .trim()
+    .toLowerCase();
+  if (contentType !== "application/json") {
     throw Object.assign(new Error("Expected Content-Type: application/json."), { statusCode: 415 });
   }
   const chunks: Buffer[] = [];

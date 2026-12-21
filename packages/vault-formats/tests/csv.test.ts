@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { parseCsv, parseCsvRecords } from "../src/csv";
+import { parseCsv, parseCsvRecords, serializeCsvRecords } from "../src/csv";
 
 describe("CSV parser validation", () => {
   test("preserves escaped quotes and allows whitespace after quoted fields", () => {
@@ -26,5 +26,22 @@ describe("CSV parser validation", () => {
     expect(records[0]["__proto__"]).toBe("payload");
     expect(records[0].constructor).toBe("header");
     expect(Object.getPrototypeOf(records[0])).toBeNull();
+  });
+});
+
+describe("CSV edge cases", () => {
+  test("allows padding before an opening quote", () => {
+    expect(parseCsv('a,b\n1, "x, y"\n').rows).toEqual([["1", "x, y"]]);
+    expect(() => parseCsv('a,b\n1, z"x"\n')).toThrow(/quote inside an unquoted field/);
+  });
+
+  test("round-trips a single-column row whose value is empty", () => {
+    const records = [{ a: "x" }, { a: "" }, { a: "y" }];
+    const csv = serializeCsvRecords(["a"], records);
+    expect(parseCsvRecords(csv).records).toEqual(records);
+  });
+
+  test("still drops genuinely blank lines", () => {
+    expect(parseCsv("a,b\n\n1,2\n   \n").rows).toEqual([["1", "2"]]);
   });
 });

@@ -6,11 +6,15 @@ import {
   type VaultItem,
 } from "@vaultlint/vault-schema";
 
+const OPAQUE_ADDRESS_SCHEME = /^(?:mailto|tel|sms|sip|sips|xmpp|im|callto|facetime):(?!\/\/)/i;
+
 /**
  * Mask the password in a `user:password@host` URI userinfo for display in CLI tables and listings.
  * Works on schemeless values too; the username and everything after `@` are left untouched.
  */
 export function redactUriCredentials(uri: string): string {
+  // Opaque schemes such as `mailto:user@example.com` carry an address, not `user:password@`.
+  if (OPAQUE_ADDRESS_SCHEME.test(uri)) return uri;
   // Userinfo ends at the LAST "@" of the authority, so a password may itself contain "@".
   return uri.replace(/^((?:[a-z][a-z0-9+.-]*:\/\/)?[^/?#@\s:]*):[^/?#\s]*@/i, "$1:***@");
 }
@@ -89,6 +93,16 @@ export function normalizeVaultItems(vaultData: VaultData): number {
         } catch {
           return u;
         }
+      });
+      // Reducing to origin-only can collapse distinct paths into the same URI; keep one of each
+      // (URI + match rule) so the item does not end up listing the same site twice.
+      const seen = new Set<string>();
+      item.login.uris = item.login.uris.filter((u) => {
+        const match = typeof u === "object" && u !== null ? u.match : undefined;
+        const key = `${getUriString(u)}\u0000${match ?? ""}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
       });
     }
   }

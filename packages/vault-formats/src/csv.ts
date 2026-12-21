@@ -17,6 +17,15 @@ export function parseCsvRows(input: string): string[][] {
   let field = "";
   let inQuotes = false;
   let afterQuote = false;
+  // A row made only of `""` is a real (single, empty) cell, not a blank line to drop.
+  let rowQuoted = false;
+  const endRow = () => {
+    row.push(field);
+    if (rowQuoted || !(row.length === 1 && row[0].trim() === "")) rows.push(row);
+    row = [];
+    field = "";
+    rowQuoted = false;
+  };
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -45,24 +54,22 @@ export function parseCsvRows(input: string): string[][] {
     }
 
     if (ch === '"') {
-      if (field.length !== 0) {
+      // Tolerate padding before an opening quote (`a, "b"`), mirroring the padding allowed after
+      // a closing quote.
+      if (field.trim().length !== 0) {
         throw new Error(`Invalid CSV: quote inside an unquoted field at character ${i + 1}.`);
       }
+      field = "";
       inQuotes = true;
+      rowQuoted = true;
     } else if (ch === ",") {
       row.push(field);
       field = "";
     } else if (ch === "\r") {
       if (text[i + 1] === "\n") i++;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
+      endRow();
     } else if (ch === "\n") {
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
+      endRow();
     } else {
       field += ch;
     }
@@ -70,12 +77,9 @@ export function parseCsvRows(input: string): string[][] {
 
   if (inQuotes) throw new Error("Invalid CSV: unterminated quoted field.");
 
-  if (field.length > 0 || row.length > 0) {
-    row.push(field);
-    rows.push(row);
-  }
+  if (field.length > 0 || row.length > 0 || rowQuoted) endRow();
 
-  return rows.filter((r) => !(r.length === 1 && r[0].trim() === ""));
+  return rows;
 }
 
 export function parseCsv(input: string): CsvTable {
@@ -121,7 +125,8 @@ export function serializeCsvRecords(
   const lines = [headers.map(escapeCsvCell).join(",")];
   for (const rec of records) {
     const row = headers.map((h) => escapeCsvCell(rec[h] ?? ""));
-    lines.push(row.join(","));
+    // A lone empty cell would serialize as a blank line, which parsers drop: quote it.
+    lines.push(row.length === 1 && row[0] === "" ? '""' : row.join(","));
   }
   return lines.join("\n") + "\n";
 }

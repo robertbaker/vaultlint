@@ -26,6 +26,30 @@ describe("vault-ops regressions", () => {
     ]);
   });
 
+  test("normalizeVaultItems drops URIs that collapse to the same origin", () => {
+    const vault = {
+      items: [
+        {
+          name: "x",
+          login: {
+            uris: [
+              { uri: "https://a.com/login" },
+              { uri: "https://a.com/" },
+              { uri: "https://a.com/x", match: 3 },
+              { uri: "https://b.com/x" },
+            ],
+          },
+        },
+      ],
+    } as unknown as VaultData;
+    normalizeVaultItems(vault);
+    expect(vault.items[0].login?.uris).toEqual([
+      { uri: "https://a.com" },
+      { uri: "https://a.com", match: 3 },
+      { uri: "https://b.com" },
+    ]);
+  });
+
   test("mergeDuplicateIndices keeps the primary when its index repeats", () => {
     const vault = {
       items: [{ name: "a", login: { username: "u" } }, { name: "a" }],
