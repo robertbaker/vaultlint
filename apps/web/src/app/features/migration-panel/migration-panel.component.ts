@@ -197,6 +197,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                       type="button"
                       variant="outline"
                       size="xs"
+                      class="touch-target"
                       (click)="setAllMatchedConflicts(result, 'current')"
                     >
                       Keep all current
@@ -206,6 +207,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                       type="button"
                       variant="outline"
                       size="xs"
+                      class="touch-target"
                       (click)="setAllMatchedConflicts(result, 'incoming')"
                     >
                       Use all incoming
@@ -236,7 +238,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                             [selectId]="'match-' + match.incomingIndex + '-' + field"
                             [value]="fieldChoice(match.incomingIndex, field)"
                             (valueChange)="setFieldChoiceValue(match.incomingIndex, field, $event)"
-                            [attr.aria-label]="field + ' choice for ' + match.currentName"
+                            [aria-label]="field + ' choice for ' + match.currentName"
                           >
                             <option hlmNativeSelectOption value="current">Keep current</option>
                             <option hlmNativeSelectOption value="incoming">Use incoming</option>
@@ -300,7 +302,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                               (valueChange)="
                                 setFieldChoiceValue(candidate.incomingIndex, field, $event)
                               "
-                              [attr.aria-label]="field + ' choice for ' + candidate.incomingName"
+                              [aria-label]="field + ' choice for ' + candidate.incomingName"
                             >
                               <option hlmNativeSelectOption value="current">Keep current</option>
                               <option hlmNativeSelectOption value="incoming">Use incoming</option>
