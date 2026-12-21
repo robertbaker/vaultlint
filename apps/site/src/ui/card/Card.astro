@@ -26,8 +26,8 @@ const {
   ...rest
 } = Astro.props;
 
-const interactive = interactiveProp ?? Boolean(href);
 const Tag: CardTag = as ?? (href ? "a" : "div");
+const interactive = Boolean(href) || (Boolean(interactiveProp) && Tag !== "div");
 ---
 
 <Tag
