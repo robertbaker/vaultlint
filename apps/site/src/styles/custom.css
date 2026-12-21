@@ -10,6 +10,7 @@
   /* Raw brand colours, fonts, and status tokens come from @vaultlint/brand/tokens.css, shared with
      the Web UI. This file only maps them onto Starlight and Starwind. */
   scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--sl-nav-height, 3.5rem) + 1rem);
   --sl-font: var(--vl-font-sans);
   --sl-font-mono: var(--vl-font-mono);
 

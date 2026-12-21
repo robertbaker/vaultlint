@@ -109,6 +109,13 @@
     text-size-adjust: 100%;
   }
 
+  /* Keep keyboard-focused elements clear of the fixed mobile bottom nav (WCAG 2.4.11). */
+  @media (max-width: 767.98px) {
+    html {
+      scroll-padding-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   :where(button, [role="button"], a, summary, label, select, input):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
