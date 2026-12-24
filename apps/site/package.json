@@ -11,12 +11,12 @@
     "typecheck": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.3",
+    "@astrojs/starlight": "^0.43.4",
     "@iconify-json/material-symbols": "^1.2.103",
     "@vaultlint/brand": "workspace:*",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "astro-icon": "^1.2.0",
-    "satteri": "0.11.7",
+    "satteri": "0.12.0",
     "tailwind-merge": "^3.7.3",
     "tailwind-variants": "^4.1.0"
   },

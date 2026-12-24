@@ -45,10 +45,10 @@
     "@playwright/test": "^1.66.1",
     "@release-it/conventional-changelog": "^12.0.2",
     "bun-git-hooks": "^0.3.3",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "release-it": "^21.3.0",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },

@@ -18,10 +18,10 @@
     "@angular/forms": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
     "@angular/router": "^22.3.4",
-    "@ng-icons/core": "^36.2.0",
-    "@ng-icons/material-symbols": "^36.2.0",
+    "@ng-icons/core": "^36.2.1",
+    "@ng-icons/material-symbols": "^36.2.1",
     "@spartan-ng/brain": "^1.11.3",
-    "@tanstack/angular-table": "^9.3.2",
+    "@tanstack/angular-table": "^9.3.7",
     "@vaultlint/ai": "workspace:*",
     "@vaultlint/brand": "workspace:*",
     "@vaultlint/vault-formats": "workspace:*",
@@ -45,7 +45,7 @@
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0",
-    "typescript": "~6.0.3",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   },
   "packageManager": "bun@1.5.0"
