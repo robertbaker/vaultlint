@@ -24,37 +24,49 @@ import type { DuplicateGroup } from "../../core/vault.models";
       color: var(--muted-foreground);
       font-size: 0.6875rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
     .vl-cell {
       min-width: 0;
-      border-radius: 0.375rem;
-      padding: 0.25rem 0.375rem;
-      margin-inline: -0.375rem;
+      border-radius: 0.5rem;
+      padding: 0.375rem 0.5rem;
+      margin-inline: -0.5rem;
     }
     .vl-diff {
-      background: color-mix(in oklab, var(--warning, orange) 18%, transparent);
+      background: color-mix(in oklab, var(--warning, orange) 14%, transparent);
       box-shadow: inset 2px 0 0 var(--warning, orange);
     }
     .vl-dup-avatar {
       display: inline-grid;
       place-items: center;
-      width: 1.75rem;
-      height: 1.75rem;
-      border-radius: 0.5rem;
-      font-size: 0.8rem;
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+      border-radius: 0.625rem;
+      font-size: 0.8125rem;
       font-weight: 700;
-      background: color-mix(in oklab, var(--primary) 14%, transparent);
+      background: color-mix(in oklab, var(--primary) 12%, transparent);
       color: var(--primary-readable, var(--primary));
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
+    }
+    .vl-pw-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem;
+      border-radius: 0.5rem;
+      border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+      background: color-mix(in oklab, var(--muted) 45%, var(--background));
+      padding: 0.125rem 0.25rem 0.125rem 0.5rem;
     }
   `,
   template: `
     <div class="@container space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-semibold">Duplicate Entries</h3>
-          <p class="text-muted-foreground text-xs">
+        <div class="min-w-0 space-y-0.5">
+          <h3 class="text-sm font-semibold text-balance">Duplicate Entries</h3>
+          <p class="text-muted-foreground text-xs leading-relaxed text-pretty tabular-nums">
             @if (groups().length > 0) {
               Merging all combines {{ groups().length }}
               {{ groups().length === 1 ? "group" : "groups" }} and removes
@@ -81,12 +93,23 @@ import type { DuplicateGroup } from "../../core/vault.models";
       @for (group of groups(); track group.groupKey ?? group.key) {
         @let keeperIndex = newestIndex(group);
         @let keeper = keeperEntry(group);
-        <section hlmCard size="sm">
-          <div hlmCardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div
+            hlmCardHeader
+            class="border-border/70 bg-muted/20 flex flex-row flex-wrap items-center justify-between gap-3 border-b py-3"
+          >
+            <div class="flex min-w-0 flex-wrap items-center gap-2.5">
               <span class="vl-dup-avatar" aria-hidden="true">{{ initial(group.name) }}</span>
-              <h4 hlmCardTitle class="min-w-0 wrap-anywhere">{{ group.name }}</h4>
-              <span hlmBadge variant="warning" size="sm">{{ group.items.length }} entries</span>
+              <h4 hlmCardTitle class="min-w-0 text-sm font-semibold wrap-anywhere">
+                {{ group.name }}
+              </h4>
+              <span hlmBadge variant="warning" size="sm" class="tabular-nums">
+                {{ group.items.length }} entries
+              </span>
               @if (group.conflicts.hasDifferentUsernames) {
                 <span hlmBadge variant="destructive" size="sm">Different usernames</span>
               }
@@ -105,14 +128,14 @@ import type { DuplicateGroup } from "../../core/vault.models";
               Merge Group
             </button>
           </div>
-          <div hlmCardContent class="space-y-3 pt-2">
+          <div hlmCardContent class="space-y-3.5 pt-3.5">
             @if (hasConflict(group)) {
               <div hlmWarningBox color="warning" compact="true">
                 {{ conflictMessage(group) }}
               </div>
             }
             <div
-              class="scroll-fade-x -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1"
+              class="scroll-fade-x -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1"
               tabindex="0"
               role="group"
               [attr.aria-label]="'Compare ' + group.items.length + ' entries named ' + group.name"
@@ -121,12 +144,23 @@ import type { DuplicateGroup } from "../../core/vault.models";
                 @let isKeeper = entry.index === keeperIndex;
                 <article
                   [class]="
-                    'max-w-full min-w-60 flex-1 snap-start rounded-lg border p-3 text-xs ' +
-                    (isKeeper ? 'border-primary/50 bg-primary/5' : 'border-border bg-muted/30')
+                    'flex max-w-full min-w-64 flex-1 snap-start flex-col overflow-hidden rounded-xl border text-xs transition-colors ' +
+                    (isKeeper
+                      ? 'border-primary/45 bg-card ring-primary/15 shadow-xs ring-1'
+                      : 'border-border/75 bg-muted/25')
                   "
                 >
-                  <header class="mb-2 flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="text-muted-foreground font-semibold tracking-wide uppercase">
+                  <header
+                    [class]="
+                      'flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 ' +
+                      (isKeeper
+                        ? 'border-primary/20 bg-primary/6'
+                        : 'border-border/60 bg-muted/35')
+                    "
+                  >
+                    <span
+                      class="text-muted-foreground text-[0.6875rem] font-semibold tracking-wider uppercase"
+                    >
                       Entry {{ n + 1 }}
                     </span>
                     @if (isKeeper) {
@@ -135,47 +169,52 @@ import type { DuplicateGroup } from "../../core/vault.models";
                       <span hlmBadge variant="outline" size="sm">Merged in</span>
                     }
                   </header>
-                  <dl class="space-y-2">
+                  <dl class="flex-1 space-y-2.5 p-3.5">
                     <div [class]="cell(differs(group, entry, 'username'))">
                       <dt class="vl-dt">Username</dt>
-                      <dd class="truncate font-medium" [title]="entry.item.login?.username || ''">
+                      <dd
+                        class="mt-0.5 truncate text-xs font-medium"
+                        [title]="entry.item.login?.username || ''"
+                      >
                         {{ entry.item.login?.username || "(no username)" }}
                       </dd>
                     </div>
                     <div [class]="cell(differs(group, entry, 'password'))">
                       <dt class="vl-dt">Password</dt>
-                      <dd class="flex flex-wrap items-center gap-1.5 font-mono">
+                      <dd class="mt-1">
                         @if (entry.item.login?.password; as pw) {
-                          <span class="break-all">
-                            {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
-                          </span>
-                          <span class="text-muted-foreground tabular-nums"
-                            >({{ pw.length }} chars)</span
-                          >
-                          <button
-                            hlmBtn
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            class="touch-target"
-                            [attr.aria-pressed]="isRevealed(entry.index)"
-                            [attr.aria-label]="
-                              (isRevealed(entry.index) ? 'Hide' : 'Show') +
-                              ' password for ' +
-                              (entry.item.login?.username || group.name)
-                            "
-                            (click)="toggleReveal(entry.index)"
-                          >
-                            <ng-icon
-                              [name]="
-                                isRevealed(entry.index)
-                                  ? 'matVisibilityOffRound'
-                                  : 'matVisibilityRound'
+                          <span class="vl-pw-pill font-mono">
+                            <span class="break-all">
+                              {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
+                            </span>
+                            <span class="text-muted-foreground text-[0.6875rem] tabular-nums">
+                              {{ pw.length }} chars
+                            </span>
+                            <button
+                              hlmBtn
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              class="touch-target hover:bg-background"
+                              [attr.aria-pressed]="isRevealed(entry.index)"
+                              [attr.aria-label]="
+                                (isRevealed(entry.index) ? 'Hide' : 'Show') +
+                                ' password for ' +
+                                (entry.item.login?.username || group.name)
                               "
-                              class="size-3.5"
-                              aria-hidden="true"
-                            />
-                          </button>
+                              (click)="toggleReveal(entry.index)"
+                            >
+                              <ng-icon
+                                [name]="
+                                  isRevealed(entry.index)
+                                    ? 'matVisibilityOffRound'
+                                    : 'matVisibilityRound'
+                                "
+                                class="size-3.5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </span>
                         } @else {
                           <span class="text-muted-foreground">None</span>
                         }
@@ -183,13 +222,15 @@ import type { DuplicateGroup } from "../../core/vault.models";
                     </div>
                     <div [class]="cell(differs(group, entry, 'uris'))">
                       <dt class="vl-dt">Websites</dt>
-                      <dd class="break-all">{{ formatUris(entry.item.login?.uris) }}</dd>
+                      <dd class="mt-0.5 leading-relaxed break-all">
+                        {{ formatUris(entry.item.login?.uris) }}
+                      </dd>
                     </div>
                     <div class="vl-cell">
                       <dt class="vl-dt">Modified</dt>
-                      <dd>
+                      <dd class="mt-0.5">
                         <time
-                          class="tabular-nums"
+                          class="text-muted-foreground tabular-nums"
                           [attr.datetime]="
                             entry.item.lastModified || entry.item.revisionDate || null
                           "
@@ -205,7 +246,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
                     entry.item.notes?.trim() ||
                     ((entry.item.type === 1 || entry.item.login) && !entry.item.login?.password)
                   ) {
-                    <div class="mt-2 flex flex-wrap gap-1">
+                    <div class="border-border/60 flex flex-wrap gap-1.5 border-t px-3.5 py-2.5">
                       @if (entry.item.login?.totp) {
                         <span hlmBadge variant="info" size="sm">TOTP</span>
                       }
@@ -226,7 +267,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
               }
             </div>
             <p
-              class="border-border bg-muted/30 text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-3 py-2 text-xs"
+              class="border-border/70 bg-muted/25 text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed tabular-nums"
             >
               <ng-icon
                 name="matMergeRound"
@@ -234,9 +275,9 @@ import type { DuplicateGroup } from "../../core/vault.models";
                 aria-hidden="true"
               />
               <span>
-                <strong class="text-foreground">Result:</strong>
+                <strong class="text-foreground font-semibold">Result:</strong>
                 1 entry keeping
-                <strong class="text-foreground wrap-anywhere">{{
+                <strong class="text-foreground font-semibold wrap-anywhere">{{
                   keeper?.item?.login?.username || "no username"
                 }}</strong>
                 with {{ group.uris.length }} unique
@@ -247,17 +288,21 @@ import type { DuplicateGroup } from "../../core/vault.models";
           </div>
         </section>
       } @empty {
-        <hlm-empty class="border">
+        <hlm-empty class="border-border/80 bg-card/60 rounded-xl border border-dashed py-12">
           <div hlmEmptyHeader>
-            <div hlmEmptyMedia variant="icon">
+            <div
+              hlmEmptyMedia
+              variant="icon"
+              class="bg-success/12 ring-success/25 rounded-full ring-1 ring-inset"
+            >
               <ng-icon
                 name="matCheckCircleRound"
                 class="text-success-readable size-5"
                 aria-hidden="true"
               />
             </div>
-            <div hlmEmptyTitle>No duplicate entries detected</div>
-            <div hlmEmptyDescription>
+            <div hlmEmptyTitle class="text-balance">No duplicate entries detected</div>
+            <div hlmEmptyDescription class="text-pretty">
               Entries with matching names and login types will appear here for side-by-side merging.
             </div>
           </div>

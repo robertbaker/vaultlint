@@ -18,7 +18,7 @@
     "astro-icon": "^1.2.0",
     "satteri": "0.12.0",
     "tailwind-merge": "^3.7.3",
-    "tailwind-variants": "^4.1.0"
+    "tailwind-variants": "^4.2.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

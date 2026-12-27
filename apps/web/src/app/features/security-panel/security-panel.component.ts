@@ -28,6 +28,59 @@ import type {
     ...HlmNativeSelectImports,
     ...HlmProgressImports,
   ],
+  styles: `
+    .vl-sec-summary {
+      background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--_tone, var(--success)) 8%, var(--card)) 0%,
+        var(--card) 58%
+      );
+    }
+    .vl-sec-tone-danger {
+      --_tone: var(--destructive);
+    }
+    .vl-sec-tone-warning {
+      --_tone: var(--warning);
+    }
+    .vl-sec-tone-success {
+      --_tone: var(--success);
+    }
+    .vl-health-ring {
+      --_pct: 0%;
+      --_ring-color: var(--success);
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: conic-gradient(
+        var(--_ring-color) var(--_pct),
+        color-mix(in oklab, var(--muted) 90%, var(--border)) 0
+      );
+      padding: 4px;
+    }
+    .vl-health-ring-inner {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: var(--card);
+    }
+    .vl-ring-success {
+      --_ring-color: var(--success);
+    }
+    .vl-ring-warning {
+      --_ring-color: var(--warning);
+    }
+    .vl-ring-danger {
+      --_ring-color: var(--destructive);
+    }
+  `,
   template: `
     <div class="@container space-y-5">
       <p class="sr-only" role="status" aria-live="polite">
@@ -47,33 +100,36 @@ import type {
         size="sm"
         aria-label="Security summary"
         [class]="
-          'border-l-4 ' +
+          'vl-sec-summary overflow-hidden rounded-xl border border-border/80 border-l-[3px] shadow-xs ring-0 ' +
           (issueTotal() === 0
-            ? 'border-l-success'
+            ? 'vl-sec-tone-success border-l-success'
             : weakItems().length > 0
-              ? 'border-l-destructive'
-              : 'border-l-warning')
+              ? 'vl-sec-tone-danger border-l-destructive'
+              : 'vl-sec-tone-warning border-l-warning')
         "
       >
-        <div hlmCardContent class="space-y-3 py-3.5">
+        <div hlmCardContent class="space-y-4 py-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex min-w-0 items-center gap-3">
-              <span
-                class="flex size-11 shrink-0 flex-col items-center justify-center rounded-full text-sm leading-none font-bold tabular-nums"
+            <div class="flex min-w-0 items-center gap-3.5">
+              <div
+                class="vl-health-ring"
                 [class]="
                   healthScore() >= 80
-                    ? 'bg-success/15 text-success-readable'
+                    ? 'vl-ring-success text-success-readable'
                     : healthScore() >= 50
-                      ? 'bg-warning/15 text-warning-readable'
-                      : 'bg-destructive/12 text-destructive-readable'
+                      ? 'vl-ring-warning text-warning-readable'
+                      : 'vl-ring-danger text-destructive-readable'
                 "
+                [style.--_pct]="healthScore() + '%'"
                 [attr.aria-label]="'Password health ' + healthScore() + ' percent'"
               >
-                {{ healthScore() }}
-                <span class="text-xs font-medium">%</span>
-              </span>
-              <div class="min-w-0">
-                <h3 class="text-base leading-tight font-semibold">
+                <div class="vl-health-ring-inner tabular-nums">
+                  <span class="text-sm leading-none font-bold">{{ healthScore() }}</span>
+                  <span class="text-[0.625rem] leading-tight font-medium opacity-80">%</span>
+                </div>
+              </div>
+              <div class="min-w-0 space-y-0.5">
+                <h3 class="text-base leading-tight font-semibold text-balance">
                   {{
                     issueTotal() === 0
                       ? "No security issues found"
@@ -81,28 +137,39 @@ import type {
                         (issueTotal() === 1 ? " issue to review" : " issues to review")
                   }}
                 </h3>
-                <p class="text-muted-foreground text-xs text-pretty">
+                <p class="text-muted-foreground text-xs leading-relaxed text-pretty">
                   Checked locally. Network checks below only run when you start them.
                 </p>
               </div>
             </div>
           </div>
           <div
-            class="grid grid-cols-2 gap-2 @lg:grid-cols-4"
+            class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4"
             role="group"
             aria-label="Jump to findings"
           >
             @for (tile of summaryTiles(); track tile.id) {
               <button
                 type="button"
-                class="focus-visible:ring-ring/50 hover:bg-muted/60 flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
-                [class]="tile.count > 0 ? tile.alertClass : 'border-border bg-background'"
+                class="focus-visible:ring-ring/50 flex min-h-13 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-55"
+                [class]="
+                  findingFilter() === tile.id
+                    ? tile.activeClass + ' shadow-xs ring-1 ring-inset'
+                    : tile.count > 0
+                      ? tile.alertClass
+                      : 'border-border/80 bg-background/75 hover:border-border hover:bg-background'
+                "
                 [attr.aria-pressed]="findingFilter() === tile.id"
                 [disabled]="tile.id === 'network' && tile.count === 0"
                 (click)="findingFilter.set(tile.id)"
               >
-                <span class="text-xs font-medium">{{ tile.label }}</span>
-                <span class="text-lg font-semibold tabular-nums">{{ tile.count }}</span>
+                <span class="flex items-center gap-2 text-xs font-medium">
+                  <span class="size-2 shrink-0 rounded-full" [class]="tile.dotClass"></span>
+                  {{ tile.label }}
+                </span>
+                <span class="text-xl leading-none font-semibold tracking-tight tabular-nums">{{
+                  tile.count
+                }}</span>
               </button>
             }
           </div>
@@ -111,11 +178,15 @@ import type {
 
       <!-- Top Overview: Password Health + Item Breakdown -->
       <div class="grid gap-4 @2xl:grid-cols-2">
-        <section hlmCard size="sm" class="flex flex-col justify-between">
-          <div hlmCardHeader class="flex flex-row items-start justify-between gap-2">
-            <div>
-              <h3 hlmCardTitle>Password Health &amp; Generator</h3>
-              <p hlmCardDescription>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card flex flex-col justify-between overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div hlmCardHeader class="flex flex-row items-start justify-between gap-2.5 pb-2">
+            <div class="space-y-0.5">
+              <h3 hlmCardTitle class="text-sm text-balance">Password Health &amp; Generator</h3>
+              <p hlmCardDescription class="text-xs text-pretty">
                 @if (chartBreakdown(); as chart) {
                   Local breakdown across {{ chart.totalItems }} vault
                   {{ chart.totalItems === 1 ? "item" : "items" }}.
@@ -136,13 +207,13 @@ import type {
             </span>
           </div>
 
-          <div hlmCardContent class="space-y-4">
+          <div hlmCardContent class="space-y-4 pt-2">
             <div class="flex items-center gap-4">
               @if (chartBreakdown(); as chart) {
-                <div class="min-w-0 flex-1 space-y-2.5">
+                <div class="min-w-0 flex-1 space-y-3">
                   @let denom = barDenom(chart);
                   <div
-                    class="bg-muted flex h-2.5 w-full overflow-hidden rounded-full"
+                    class="bg-muted/80 ring-border/50 flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full p-0.5 ring-1 ring-inset"
                     role="img"
                     [attr.aria-label]="
                       'Password strength: ' +
@@ -156,56 +227,64 @@ import type {
                   >
                     @if (chart.strongCount > 0) {
                       <div
-                        class="bg-success h-full transition-all"
+                        class="bg-success h-full rounded-full transition-all duration-300"
                         [style.width.%]="pct(chart.strongCount, denom)"
                         title="Strong"
                       ></div>
                     }
                     @if (chart.weakCount > 0) {
                       <div
-                        class="bg-destructive h-full transition-all"
+                        class="bg-destructive h-full rounded-full transition-all duration-300"
                         [style.width.%]="pct(chart.weakCount, denom)"
                         title="Weak"
                       ></div>
                     }
                     @if (chart.reusedCount > 0) {
                       <div
-                        class="bg-warning h-full transition-all"
+                        class="bg-warning h-full rounded-full transition-all duration-300"
                         [style.width.%]="pct(chart.reusedCount, denom)"
                         title="Reused"
                       ></div>
                     }
                   </div>
-                  <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
-                    <div class="flex items-center justify-between">
+                  <div class="grid grid-cols-2 gap-2 text-xs tabular-nums">
+                    <div
+                      class="border-border/60 bg-muted/20 flex items-center justify-between rounded-lg border px-2.5 py-1.5"
+                    >
                       <span class="flex items-center gap-1.5">
                         <span class="bg-success inline-block size-2 rounded-full"></span>
                         Strong
                       </span>
-                      <span class="font-medium">{{ chart.strongCount }}</span>
+                      <span class="font-semibold">{{ chart.strongCount }}</span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div
+                      class="border-border/60 bg-muted/20 flex items-center justify-between rounded-lg border px-2.5 py-1.5"
+                    >
                       <span class="flex items-center gap-1.5">
                         <span class="bg-destructive inline-block size-2 rounded-full"></span>
                         Weak
                       </span>
-                      <span class="font-medium">{{ chart.weakCount }}</span>
+                      <span class="font-semibold">{{ chart.weakCount }}</span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div
+                      class="border-border/60 bg-muted/20 flex items-center justify-between rounded-lg border px-2.5 py-1.5"
+                    >
                       <span class="flex items-center gap-1.5">
                         <span class="bg-warning inline-block size-2 rounded-full"></span>
                         Reused
                       </span>
-                      <span class="font-medium">{{ chart.reusedCount }}</span>
+                      <span class="font-semibold">{{ chart.reusedCount }}</span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div
+                      class="border-border/60 bg-muted/20 flex items-center justify-between rounded-lg border px-2.5 py-1.5"
+                    >
                       <span class="flex items-center gap-1.5">
                         <span
-                          class="bg-muted-foreground/40 inline-block size-2 rounded-full"
+                          class="bg-muted-foreground/45 inline-block size-2 rounded-full"
                         ></span>
                         No Password
                       </span>
-                      <span class="font-medium">{{ chart.noPasswordCount }}</span>
+                      <span class="font-semibold">{{ chart.noPasswordCount }}</span>
                     </div>
                   </div>
                 </div>
@@ -213,9 +292,16 @@ import type {
             </div>
           </div>
 
-          <div hlmCardFooter class="flex flex-wrap items-center justify-between gap-2">
+          <div
+            hlmCardFooter
+            class="border-border/70 bg-muted/20 flex flex-wrap items-center justify-between gap-2.5 border-t py-3"
+          >
             <div class="flex items-center gap-2">
-              <label hlmLabel for="security-pw-length" class="text-muted-foreground text-xs">
+              <label
+                hlmLabel
+                for="security-pw-length"
+                class="text-muted-foreground text-xs font-medium"
+              >
                 Length
               </label>
               <hlm-native-select
@@ -246,26 +332,32 @@ import type {
         </section>
 
         @if (chartBreakdown(); as chart) {
-          <section hlmCard size="sm">
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>Vault Item Categories</h3>
-              <p hlmCardDescription>Logins, mobile apps, cards, notes, and identities.</p>
+          <section
+            hlmCard
+            size="sm"
+            class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+          >
+            <div hlmCardHeader class="space-y-0.5 pb-2">
+              <h3 hlmCardTitle class="text-sm text-balance">Vault Item Categories</h3>
+              <p hlmCardDescription class="text-xs text-pretty">
+                Logins, mobile apps, cards, notes, and identities.
+              </p>
             </div>
-            <div hlmCardContent class="space-y-2.5 text-xs">
+            <div hlmCardContent class="space-y-3 pt-2 text-xs">
               @for (bar of typeBars(); track bar.label) {
-                <div class="space-y-1">
+                <div class="space-y-1.5">
                   <div class="flex items-center justify-between">
-                    <span>{{ bar.label }}</span>
+                    <span class="font-medium">{{ bar.label }}</span>
                     <span class="text-muted-foreground font-medium tabular-nums">
                       {{ bar.count }}
                       @if (chart.totalItems > 0) {
-                        · {{ pct(bar.count, chart.totalItems) }}%
+                        <span class="opacity-70">· {{ pct(bar.count, chart.totalItems) }}%</span>
                       }
                     </span>
                   </div>
-                  <div class="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+                  <div class="bg-muted/80 h-2 w-full overflow-hidden rounded-full">
                     <div
-                      class="bg-primary h-full transition-all"
+                      class="bg-primary h-full rounded-full transition-[width] duration-300"
                       [style.width.%]="pct(bar.count, chart.totalItems)"
                     ></div>
                   </div>
@@ -277,114 +369,138 @@ import type {
       </div>
 
       <!-- Opt-In Network Checks -->
-      <section hlmCard size="sm">
-        <div hlmCardHeader>
+      <section
+        hlmCard
+        size="sm"
+        class="border-border/80 bg-muted/15 overflow-hidden rounded-xl border border-dashed shadow-none ring-0"
+      >
+        <div hlmCardHeader class="space-y-0.5 pb-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <h3 hlmCardTitle>Opt-In Network Checks</h3>
-            <span hlmBadge variant="outline" size="sm">External · Opt-in</span>
+            <h3 hlmCardTitle class="text-sm text-balance">Opt-In Network Checks</h3>
+            <span hlmBadge variant="outline" size="sm" class="bg-background/80">
+              External · Opt-in
+            </span>
           </div>
-          <p hlmCardDescription>
+          <p hlmCardDescription class="text-xs text-pretty">
             Nothing runs automatically. Each external lookup runs only when you start it.
           </p>
         </div>
-        <div hlmCardContent class="grid gap-3 @xl:grid-cols-3">
+        <div hlmCardContent class="grid gap-3 pt-1 @xl:grid-cols-3">
           <div
-            class="border-border bg-muted/20 flex flex-col justify-between gap-3 rounded-lg border p-3"
+            class="border-border/75 bg-card/90 hover:border-border flex flex-col justify-between gap-3.5 rounded-xl border p-3.5 transition-colors"
           >
-            <div class="space-y-1">
-              <div class="flex items-center gap-1.5 text-xs font-semibold">
-                <ng-icon name="matSecurityRound" class="text-primary size-4" aria-hidden="true" />
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-semibold">
+                <span
+                  class="bg-muted/60 ring-border/70 flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset"
+                >
+                  <ng-icon name="matSecurityRound" class="text-primary size-4" aria-hidden="true" />
+                </span>
                 <span>Breach check (HIBP)</span>
               </div>
-              <p class="text-muted-foreground text-xs">
+              <p class="text-muted-foreground text-xs leading-relaxed text-pretty">
                 Sends only the 5-character SHA-1 prefix (k-anonymity) to api.pwnedpasswords.com;
                 passwords stay local.
               </p>
             </div>
-            <button
-              hlmBtn
-              type="button"
-              variant="outline"
-              size="sm"
-              class="w-full"
-              [disabled]="checkingHibp()"
-              [attr.aria-busy]="checkingHibp()"
-              (click)="checkHibp.emit()"
-            >
-              <ng-icon name="matSecurityRound" class="size-4" aria-hidden="true" />
-              {{ checkingHibp() ? "Checking HIBP..." : "Check Breaches (HIBP)" }}
-            </button>
-            @if (checkingHibp()) {
-              <hlm-progress size="sm" aria-label="HIBP breach check in progress">
-                <hlm-progress-indicator />
-              </hlm-progress>
-            }
+            <div class="space-y-2">
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="sm"
+                class="w-full"
+                [disabled]="checkingHibp()"
+                [attr.aria-busy]="checkingHibp()"
+                (click)="checkHibp.emit()"
+              >
+                <ng-icon name="matSecurityRound" class="size-4" aria-hidden="true" />
+                {{ checkingHibp() ? "Checking HIBP..." : "Check Breaches (HIBP)" }}
+              </button>
+              @if (checkingHibp()) {
+                <hlm-progress size="sm" aria-label="HIBP breach check in progress">
+                  <hlm-progress-indicator />
+                </hlm-progress>
+              }
+            </div>
           </div>
 
           <div
-            class="border-border bg-muted/20 flex flex-col justify-between gap-3 rounded-lg border p-3"
+            class="border-border/75 bg-card/90 hover:border-border flex flex-col justify-between gap-3.5 rounded-xl border p-3.5 transition-colors"
           >
-            <div class="space-y-1">
-              <div class="flex items-center gap-1.5 text-xs font-semibold">
-                <ng-icon name="matLinkRound" class="text-primary size-4" aria-hidden="true" />
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-semibold">
+                <span
+                  class="bg-muted/60 ring-border/70 flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset"
+                >
+                  <ng-icon name="matLinkRound" class="text-primary size-4" aria-hidden="true" />
+                </span>
                 <span>Redirects &amp; dead links</span>
               </div>
-              <p class="text-muted-foreground text-xs">
+              <p class="text-muted-foreground text-xs leading-relaxed text-pretty">
                 Contacts each saved HTTPS site directly from your browser to see whether it
                 redirects or fails. Site operators will see the request.
               </p>
             </div>
-            <button
-              hlmBtn
-              type="button"
-              variant="outline"
-              size="sm"
-              class="w-full"
-              [disabled]="checkingLinks()"
-              [attr.aria-busy]="checkingLinks()"
-              (click)="checkLinks.emit()"
-            >
-              <ng-icon name="matLinkRound" class="size-4" aria-hidden="true" />
-              {{ checkingLinks() ? "Checking Links..." : "Check Redirects / Dead Links" }}
-            </button>
-            @if (checkingLinks()) {
-              <hlm-progress size="sm" aria-label="Redirect and dead link check in progress">
-                <hlm-progress-indicator />
-              </hlm-progress>
-            }
+            <div class="space-y-2">
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="sm"
+                class="w-full"
+                [disabled]="checkingLinks()"
+                [attr.aria-busy]="checkingLinks()"
+                (click)="checkLinks.emit()"
+              >
+                <ng-icon name="matLinkRound" class="size-4" aria-hidden="true" />
+                {{ checkingLinks() ? "Checking Links..." : "Check Redirects / Dead Links" }}
+              </button>
+              @if (checkingLinks()) {
+                <hlm-progress size="sm" aria-label="Redirect and dead link check in progress">
+                  <hlm-progress-indicator />
+                </hlm-progress>
+              }
+            </div>
           </div>
 
           <div
-            class="border-border bg-muted/20 flex flex-col justify-between gap-3 rounded-lg border p-3"
+            class="border-border/75 bg-card/90 hover:border-border flex flex-col justify-between gap-3.5 rounded-xl border p-3.5 transition-colors"
           >
-            <div class="space-y-1">
-              <div class="flex items-center gap-1.5 text-xs font-semibold">
-                <ng-icon name="matDevicesRound" class="text-primary size-4" aria-hidden="true" />
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-semibold">
+                <span
+                  class="bg-muted/60 ring-border/70 flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset"
+                >
+                  <ng-icon name="matDevicesRound" class="text-primary size-4" aria-hidden="true" />
+                </span>
                 <span>Mobile app URIs</span>
               </div>
-              <p class="text-muted-foreground text-xs">
+              <p class="text-muted-foreground text-xs leading-relaxed text-pretty">
                 Validates <code>androidapp://</code> &amp; <code>iosapp://</code> IDs and suggests
                 official app links. Looks up app IDs on the Apple App Store and Google Play.
               </p>
             </div>
-            <button
-              hlmBtn
-              type="button"
-              variant="outline"
-              size="sm"
-              class="w-full"
-              [disabled]="checkingMobileUris()"
-              [attr.aria-busy]="checkingMobileUris()"
-              (click)="checkMobileUris.emit()"
-            >
-              <ng-icon name="matDevicesRound" class="size-4" aria-hidden="true" />
-              {{ checkingMobileUris() ? "Checking Apps..." : "Validate Mobile App URIs" }}
-            </button>
-            @if (checkingMobileUris()) {
-              <hlm-progress size="sm" aria-label="Mobile app URI validation in progress">
-                <hlm-progress-indicator />
-              </hlm-progress>
-            }
+            <div class="space-y-2">
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="sm"
+                class="w-full"
+                [disabled]="checkingMobileUris()"
+                [attr.aria-busy]="checkingMobileUris()"
+                (click)="checkMobileUris.emit()"
+              >
+                <ng-icon name="matDevicesRound" class="size-4" aria-hidden="true" />
+                {{ checkingMobileUris() ? "Checking Apps..." : "Validate Mobile App URIs" }}
+              </button>
+              @if (checkingMobileUris()) {
+                <hlm-progress size="sm" aria-label="Mobile app URI validation in progress">
+                  <hlm-progress-indicator />
+                </hlm-progress>
+              }
+            </div>
           </div>
         </div>
       </section>
@@ -452,14 +568,26 @@ import type {
 
       <!-- Weak Passwords -->
       @if (findingFilter() === "all" || findingFilter() === "weak") {
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Weak Passwords ({{ weakItems().length }})</h3>
-            <p hlmCardDescription>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div
+            hlmCardHeader
+            [class]="
+              'space-y-0.5 ' +
+              (weakItems().length > 0 ? 'border-border/70 bg-muted/20 border-b pb-3' : 'pb-2')
+            "
+          >
+            <h3 hlmCardTitle class="text-sm text-balance tabular-nums">
+              Weak Passwords ({{ weakItems().length }})
+            </h3>
+            <p hlmCardDescription class="text-xs text-pretty">
               Passwords shorter than 12 characters or missing numbers and symbols.
             </p>
           </div>
-          <div hlmCardContent class="pt-0">
+          <div hlmCardContent [class]="weakItems().length > 0 ? 'p-0' : 'pt-1'">
             @if (weakItems().length === 0) {
               <p class="text-muted-foreground flex items-center gap-2 text-sm">
                 <ng-icon
@@ -470,26 +598,26 @@ import type {
                 All passwords meet strength requirements (12+ chars, digits, special characters).
               </p>
             } @else {
-              <div class="divide-border divide-y">
+              <div class="divide-border/65 divide-y">
                 @for (weak of weakItems(); track weak.index) {
                   <div
-                    class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5"
+                    class="content-auto hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
                   >
-                    <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="min-w-0 flex-1 space-y-1">
                       <div class="min-w-0 text-sm font-medium wrap-anywhere">
                         {{ weak.item.name || "Unnamed" }}
                         <span class="text-muted-foreground font-normal wrap-anywhere">
                           ({{ weak.item.login?.username || "no username" }})
                         </span>
                       </div>
-                      <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                      <div class="flex flex-wrap items-center gap-1.5 text-xs">
                         <span class="text-muted-foreground">Issues:</span>
                         @for (reason of weak.reasons; track reason) {
                           <span hlmBadge variant="destructive" size="sm">{{ reason }}</span>
                         }
                       </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex shrink-0 flex-wrap items-center gap-2">
                       <button
                         hlmBtn
                         type="button"
@@ -525,17 +653,27 @@ import type {
 
       <!-- Reused Passwords -->
       @if (findingFilter() === "all" || findingFilter() === "reused") {
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div
+            hlmCardHeader
+            [class]="
+              'space-y-0.5 ' +
+              (reusedGroups().length > 0 ? 'border-border/70 bg-muted/20 border-b pb-3' : 'pb-2')
+            "
+          >
+            <h3 hlmCardTitle class="text-sm text-balance tabular-nums">
               Reused Passwords ({{ reusedGroups().length }}
               {{ reusedGroups().length === 1 ? "group" : "groups" }})
             </h3>
-            <p hlmCardDescription>
+            <p hlmCardDescription class="text-xs text-pretty">
               Logins sharing the same password should be rotated to distinct values.
             </p>
           </div>
-          <div hlmCardContent class="pt-0">
+          <div hlmCardContent [class]="reusedGroups().length > 0 ? 'pt-3.5' : 'pt-1'">
             @if (reusedGroups().length === 0) {
               <p class="text-muted-foreground flex items-center gap-2 text-sm">
                 <ng-icon
@@ -548,27 +686,31 @@ import type {
             } @else {
               <div class="space-y-3">
                 @for (group of reusedGroups(); track $index) {
-                  <div class="border-border rounded-lg border p-3">
-                    <div class="mb-2 flex items-center gap-2">
+                  <div
+                    class="border-border/80 border-l-warning bg-background/60 overflow-hidden rounded-xl border border-l-[3px]"
+                  >
+                    <div
+                      class="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-3.5 py-2"
+                    >
                       <span class="text-xs font-semibold">Shared Password</span>
-                      <span hlmBadge variant="warning" size="sm"
-                        >{{ group.items.length }} items</span
-                      >
+                      <span hlmBadge variant="warning" size="sm" class="tabular-nums">
+                        {{ group.items.length }} items
+                      </span>
                     </div>
-                    <div class="divide-border divide-y">
+                    <div class="divide-border/65 divide-y">
                       @for (entry of group.items; track entry.index) {
                         <div
-                          class="flex flex-wrap items-center justify-between gap-2 py-1.5 text-xs"
+                          class="hover:bg-muted/25 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs transition-colors"
                         >
                           <span class="min-w-0 flex-1 wrap-anywhere">
-                            <strong class="wrap-anywhere">{{
+                            <strong class="font-medium wrap-anywhere">{{
                               entry.item.name || "Unnamed"
                             }}</strong>
                             <span class="text-muted-foreground wrap-anywhere">
                               ({{ entry.item.login?.username || "no username" }})
                             </span>
                           </span>
-                          <div class="flex flex-wrap items-center gap-1.5">
+                          <div class="flex shrink-0 flex-wrap items-center gap-1.5">
                             <button
                               hlmBtn
                               type="button"
@@ -607,12 +749,26 @@ import type {
 
       <!-- Invalid URIs -->
       @if (findingFilter() === "all" || findingFilter() === "uris") {
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Invalid / Malformed URIs ({{ invalidUriItems().length }})</h3>
-            <p hlmCardDescription>URIs missing a valid scheme or host.</p>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div
+            hlmCardHeader
+            [class]="
+              'space-y-0.5 ' +
+              (invalidUriItems().length > 0 ? 'border-border/70 bg-muted/20 border-b pb-3' : 'pb-2')
+            "
+          >
+            <h3 hlmCardTitle class="text-sm text-balance tabular-nums">
+              Invalid / Malformed URIs ({{ invalidUriItems().length }})
+            </h3>
+            <p hlmCardDescription class="text-xs text-pretty">
+              URIs missing a valid scheme or host.
+            </p>
           </div>
-          <div hlmCardContent class="pt-0">
+          <div hlmCardContent [class]="invalidUriItems().length > 0 ? 'p-0' : 'pt-1'">
             @if (invalidUriItems().length === 0) {
               <p class="text-muted-foreground flex items-center gap-2 text-sm">
                 <ng-icon
@@ -623,16 +779,16 @@ import type {
                 All vault URIs are valid.
               </p>
             } @else {
-              <div class="divide-border divide-y">
+              <div class="divide-border/65 divide-y">
                 @for (entry of invalidUriItems(); track entry.index) {
                   <div
-                    class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5"
+                    class="content-auto hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
                   >
                     <div class="min-w-0 flex-1 space-y-0.5">
                       <div class="min-w-0 text-sm font-medium wrap-anywhere">
                         {{ entry.item.name || "Unnamed" }}
                       </div>
-                      <p class="text-muted-foreground text-xs break-all">
+                      <p class="text-muted-foreground font-mono text-xs break-all">
                         {{ entry.invalidUris.length === 1 ? "Invalid URI:" : "Invalid URIs:" }}
                         {{ entry.invalidUris.join(", ") }}
                       </p>
@@ -642,7 +798,7 @@ import type {
                       type="button"
                       variant="outline"
                       size="sm"
-                      class="min-h-9"
+                      class="min-h-9 shrink-0"
                       [attr.aria-label]="'Edit URI for ' + (entry.item.name || 'Unnamed')"
                       (click)="editItem.emit(entry.index)"
                     >
@@ -661,30 +817,36 @@ import type {
         (findingFilter() === "all" || findingFilter() === "network") &&
         (redirectFindings().length > 0 || deadLinkFindings().length > 0)
       ) {
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div hlmCardHeader class="border-border/70 bg-muted/20 border-b pb-3">
+            <h3 hlmCardTitle class="text-sm text-balance tabular-nums">
               Redirects ({{ redirectFindings().length }}) &amp; Unreachable Links ({{
                 deadLinkFindings().length
               }})
             </h3>
           </div>
-          <div hlmCardContent class="divide-border divide-y pt-0">
+          <div hlmCardContent class="divide-border/65 divide-y p-0">
             @for (redir of redirectFindings(); track $index) {
-              <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
-                <div class="min-w-0 flex-1 space-y-0.5">
+              <div
+                class="content-auto hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
+              >
+                <div class="min-w-0 flex-1 space-y-1">
                   <div class="min-w-0 text-sm font-medium wrap-anywhere">{{ redir.itemName }}</div>
-                  <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs">
+                  <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs">
                     <span class="text-muted-foreground break-all line-through">{{
                       redir.originalUri
                     }}</span>
-                    <span aria-hidden="true">&rarr;</span>
+                    <span class="text-muted-foreground" aria-hidden="true">&rarr;</span>
                     <span class="text-primary-readable font-medium break-all">{{
                       redir.redirectedUri
                     }}</span>
                   </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex shrink-0 flex-wrap gap-2">
                   <button
                     hlmBtn
                     type="button"
@@ -709,14 +871,16 @@ import type {
               </div>
             }
             @for (dead of deadLinkFindings(); track $index) {
-              <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <div
+                class="content-auto hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
+              >
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="min-w-0 text-sm font-medium wrap-anywhere">{{ dead.itemName }}</div>
                   <p class="text-muted-foreground text-xs break-all">
                     {{ dead.uri }} ({{ dead.reason }})
                   </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex shrink-0 flex-wrap gap-2">
                   <button
                     hlmBtn
                     type="button"
@@ -749,13 +913,21 @@ import type {
         (findingFilter() === "all" || findingFilter() === "network") &&
         mobileUriFindings().length > 0
       ) {
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Mobile App URIs ({{ mobileUriFindings().length }})</h3>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div hlmCardHeader class="border-border/70 bg-muted/20 border-b pb-3">
+            <h3 hlmCardTitle class="text-sm text-balance tabular-nums">
+              Mobile App URIs ({{ mobileUriFindings().length }})
+            </h3>
           </div>
-          <div hlmCardContent class="divide-border divide-y pt-0">
+          <div hlmCardContent class="divide-border/65 divide-y p-0">
             @for (finding of mobileUriFindings(); track $index) {
-              <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <div
+                class="content-auto hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
+              >
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="min-w-0 text-sm font-medium wrap-anywhere">{{
@@ -781,7 +953,7 @@ import type {
                     {{ finding.uri }} — {{ finding.detail }}
                   </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex shrink-0 flex-wrap gap-2">
                   @if (finding.status === "suggested") {
                     <button
                       hlmBtn

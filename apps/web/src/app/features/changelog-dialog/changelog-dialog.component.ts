@@ -52,6 +52,40 @@ interface CachedChangelog {
     ...HlmEmptyImports,
     ...HlmSkeletonImports,
   ],
+  styles: `
+    .cl-shell {
+      border-color: color-mix(in oklab, var(--border) 90%, transparent);
+      box-shadow: 0 20px 50px color-mix(in oklab, var(--foreground) 16%, transparent);
+    }
+    .cl-band {
+      background: color-mix(in oklab, var(--muted) 30%, transparent);
+    }
+    .cl-icon-badge {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.625rem;
+      border: 1px solid color-mix(in oklab, var(--primary) 24%, transparent);
+      background: color-mix(in oklab, var(--primary) 12%, transparent);
+      color: var(--primary-readable, var(--primary));
+    }
+    .cl-release {
+      border-color: color-mix(in oklab, var(--border) 84%, transparent);
+    }
+    .cl-release[open] > summary {
+      background: color-mix(in oklab, var(--muted) 26%, transparent);
+    }
+    .cl-bullet {
+      width: 0.375rem;
+      height: 0.375rem;
+      margin-top: 0.45rem;
+      flex: none;
+      border-radius: 9999px;
+      background: color-mix(in oklab, var(--primary) 55%, var(--muted-foreground));
+    }
+  `,
   template: `
     <app-modal-dialog
       #modal
@@ -63,23 +97,35 @@ interface CachedChangelog {
       <div
         hlmCard
         size="sm"
-        class="flex max-h-[85dvh] w-full flex-col overflow-hidden"
+        class="cl-shell flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-xl p-0"
         id="changelog-dialog"
       >
-        <div hlmCardHeader class="border-border shrink-0 space-y-3 border-b pb-4">
+        <div hlmCardHeader class="cl-band border-border/80 shrink-0 space-y-3 border-b px-5 py-4">
           <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="changelog-title" hlmCardTitle class="text-lg">What's new</h2>
-                @if (badgeText()) {
-                  <span hlmBadge [variant]="newCount() > 0 ? 'default' : 'secondary'" role="status">
-                    {{ badgeText() }}
-                  </span>
-                }
+            <div class="flex min-w-0 items-start gap-3">
+              <span class="cl-icon-badge mt-0.5" aria-hidden="true">
+                <ng-icon name="matCampaignRound" class="size-4" />
+              </span>
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="changelog-title" hlmCardTitle class="text-lg leading-tight">
+                    What's new
+                  </h2>
+                  @if (badgeText()) {
+                    <span
+                      hlmBadge
+                      size="sm"
+                      [variant]="newCount() > 0 ? 'default' : 'secondary'"
+                      role="status"
+                    >
+                      {{ badgeText() }}
+                    </span>
+                  }
+                </div>
+                <p id="changelog-sub" class="text-muted-foreground text-xs">
+                  Read from vaultlint's changelog on GitHub.
+                </p>
               </div>
-              <p id="changelog-sub" class="text-muted-foreground text-xs">
-                Read from vaultlint's changelog on GitHub.
-              </p>
             </div>
             <button
               hlmBtn
@@ -96,7 +142,7 @@ interface CachedChangelog {
 
           <search
             aria-label="Filter changelog"
-            class="flex flex-col gap-2 sm:flex-row sm:items-center"
+            class="flex flex-col gap-2.5 sm:flex-row sm:items-center"
           >
             <app-search-box
               inputId="changelog-search"
@@ -119,6 +165,7 @@ interface CachedChangelog {
                     hlmBtn
                     type="button"
                     size="xs"
+                    class="rounded-full"
                     [variant]="selectedKinds().has(kind) ? 'default' : 'outline'"
                     [attr.aria-pressed]="selectedKinds().has(kind)"
                     (click)="toggleKind(kind)"
@@ -133,7 +180,7 @@ interface CachedChangelog {
 
         <div
           id="changelog-content"
-          class="scroll-shadow-y flex-1 space-y-3 overflow-y-auto p-4"
+          class="scroll-shadow-y flex-1 space-y-3.5 overflow-y-auto p-5"
           tabindex="0"
           role="region"
           aria-label="Release notes"
@@ -142,14 +189,14 @@ interface CachedChangelog {
           @if (loading()) {
             <p class="sr-only" role="status">Loading the changelog…</p>
             @for (item of [0, 1]; track item) {
-              <div class="border-border space-y-2 rounded-lg border p-4" aria-hidden="true">
+              <div class="border-border/80 space-y-2.5 rounded-xl border p-5" aria-hidden="true">
                 <hlm-skeleton class="h-5 w-32" />
                 <hlm-skeleton class="h-3.5 w-full" />
                 <hlm-skeleton class="h-3.5 w-4/5" />
               </div>
             }
           } @else if (errorMessage()) {
-            <div id="changelog-error" hlmAlert variant="destructive">
+            <div id="changelog-error" hlmAlert variant="destructive" class="rounded-xl">
               <h3 hlmAlertTitle>Could not load the changelog</h3>
               <p hlmAlertDescription>{{ errorMessage() }}</p>
               <div class="col-start-2 mt-2 flex flex-wrap gap-2">
@@ -168,13 +215,14 @@ interface CachedChangelog {
             </div>
           } @else {
             @if (shownReleases().length >= 2) {
-              <nav class="flex flex-wrap gap-1.5 pb-1" aria-label="Jump to a release">
+              <nav class="flex flex-wrap gap-1.5 pb-0.5" aria-label="Jump to a release">
                 @for (release of shownReleases(); track release.version; let i = $index) {
                   <button
                     hlmBtn
                     type="button"
                     variant="outline"
                     size="xs"
+                    class="rounded-full font-mono tabular-nums"
                     [attr.aria-label]="'Jump to version ' + release.version"
                     (click)="jumpTo(i)"
                   >
@@ -186,7 +234,7 @@ interface CachedChangelog {
 
             @for (message of statusMessages(); track message) {
               <p
-                class="bg-muted/60 text-muted-foreground rounded-md px-3 py-2 text-xs"
+                class="border-border/70 bg-muted/50 text-muted-foreground rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"
                 role="status"
               >
                 {{ message }}
@@ -197,11 +245,11 @@ interface CachedChangelog {
               @for (release of shownReleases(); track release.version; let i = $index) {
                 <details
                   [id]="'cl-release-' + i"
-                  class="animated-details group border-border bg-card rounded-lg border"
+                  class="animated-details cl-release group bg-card overflow-hidden rounded-xl border"
                   [open]="isFiltering() || i < openByDefault"
                 >
                   <summary
-                    class="hover:bg-muted/40 flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden"
+                    class="hover:bg-muted/35 flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 transition-colors [&::-webkit-details-marker]:hidden"
                   >
                     <div class="flex flex-wrap items-center gap-2">
                       <ng-icon
@@ -209,74 +257,84 @@ interface CachedChangelog {
                         class="text-muted-foreground size-4 shrink-0 -rotate-90 transition-transform duration-150 group-open:rotate-0"
                         aria-hidden="true"
                       />
-                      <span class="text-sm font-semibold">v{{ release.version }}</span>
+                      <span
+                        class="bg-muted/80 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
+                      >
+                        v{{ release.version }}
+                      </span>
                       @if (release.date) {
-                        <time class="text-muted-foreground text-xs" [attr.datetime]="release.date">
+                        <time
+                          class="text-muted-foreground text-xs tabular-nums"
+                          [attr.datetime]="release.date"
+                        >
                           {{ formatDate(release.date) }}
                         </time>
                       }
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       @if (newVersions().has(release.version)) {
-                        <span hlmBadge variant="default">New</span>
+                        <span hlmBadge variant="default" size="sm">New</span>
                       }
                       @if (release.version === currentVersion()) {
-                        <span hlmBadge variant="secondary">You are here</span>
+                        <span hlmBadge variant="secondary" size="sm">You are here</span>
                       }
-                      <span class="text-muted-foreground text-xs">
+                      <span class="text-muted-foreground text-xs tabular-nums">
                         {{ countItems(release) }}
                         {{ countItems(release) === 1 ? "change" : "changes" }}
                       </span>
                     </div>
                   </summary>
 
-                  <div class="border-border space-y-3 border-t px-4 py-3">
+                  <div class="border-border/75 space-y-4 border-t px-5 py-4">
                     @for (section of release.sections; track section.title) {
                       <section
-                        class="space-y-1.5"
+                        class="space-y-2"
                         [attr.data-kind]="sectionKind(section.title)"
                         [attr.aria-label]="section.title + ', version ' + release.version"
                       >
                         <h4
-                          class="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase"
+                          class="text-muted-foreground flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase"
                         >
                           <span>{{ section.title }}</span>
-                          <span>({{ section.items.length }})</span>
+                          <span class="tabular-nums">({{ section.items.length }})</span>
                         </h4>
-                        <ul class="space-y-1.5 text-sm">
+                        <ul class="space-y-2 text-sm leading-relaxed">
                           @for (item of section.items; track $index) {
-                            <li class="flex flex-wrap items-baseline gap-1.5">
-                              @if (item.scope) {
-                                <span
-                                  class="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-xs font-medium"
-                                >
-                                  {{ item.scope }}
-                                </span>
-                              }
-                              <span>{{ item.text }}</span>
-                              @if (item.commits.length > 0) {
-                                <span class="inline-flex gap-1 font-mono text-xs">
-                                  @for (commit of item.commits; track commit.hash) {
-                                    @if (commit.url) {
-                                      <a
-                                        class="text-primary-readable hover:underline"
-                                        [href]="commit.url"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        [attr.aria-label]="
-                                          'Commit ' + shortHash(commit.hash) + ' on GitHub'
-                                        "
-                                      >
-                                        {{ shortHash(commit.hash) }}
-                                      </a>
-                                    } @else {
-                                      <span class="text-muted-foreground">{{
-                                        shortHash(commit.hash)
-                                      }}</span>
+                            <li class="flex items-start gap-2.5">
+                              <span class="cl-bullet" aria-hidden="true"></span>
+                              <div class="flex min-w-0 flex-wrap items-baseline gap-1.5">
+                                @if (item.scope) {
+                                  <span
+                                    class="border-border/70 bg-muted/70 text-foreground rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium"
+                                  >
+                                    {{ item.scope }}
+                                  </span>
+                                }
+                                <span>{{ item.text }}</span>
+                                @if (item.commits.length > 0) {
+                                  <span class="inline-flex gap-1 font-mono text-xs">
+                                    @for (commit of item.commits; track commit.hash) {
+                                      @if (commit.url) {
+                                        <a
+                                          class="text-primary-readable hover:underline"
+                                          [href]="commit.url"
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          [attr.aria-label]="
+                                            'Commit ' + shortHash(commit.hash) + ' on GitHub'
+                                          "
+                                        >
+                                          {{ shortHash(commit.hash) }}
+                                        </a>
+                                      } @else {
+                                        <span class="text-muted-foreground">{{
+                                          shortHash(commit.hash)
+                                        }}</span>
+                                      }
                                     }
-                                  }
-                                </span>
-                              }
+                                  </span>
+                                }
+                              </div>
                             </li>
                           }
                         </ul>
@@ -284,9 +342,9 @@ interface CachedChangelog {
                     }
 
                     @if (release.url) {
-                      <p class="pt-1 text-xs">
+                      <p class="border-border/60 border-t pt-3 text-xs">
                         <a
-                          class="text-primary-readable hover:underline"
+                          class="text-primary-readable font-medium hover:underline"
                           [href]="release.url"
                           target="_blank"
                           rel="noopener noreferrer"
@@ -299,7 +357,7 @@ interface CachedChangelog {
                 </details>
               }
             } @else if (releases().length > 0) {
-              <hlm-empty class="border">
+              <hlm-empty class="border-border/80 bg-muted/15 rounded-xl border border-dashed py-10">
                 <div hlmEmptyHeader>
                   <div hlmEmptyTitle>No changes match.</div>
                   <div hlmEmptyDescription>Try a different word or turn off a type filter.</div>
@@ -311,7 +369,7 @@ interface CachedChangelog {
                 </div>
               </hlm-empty>
             } @else {
-              <hlm-empty class="border">
+              <hlm-empty class="border-border/80 bg-muted/15 rounded-xl border border-dashed py-10">
                 <div hlmEmptyHeader>
                   <div hlmEmptyTitle>No releases yet</div>
                   <div hlmEmptyDescription>The changelog has no releases yet.</div>
@@ -321,7 +379,7 @@ interface CachedChangelog {
 
             <p class="pt-2 text-center text-xs">
               <a
-                class="text-primary-readable hover:underline"
+                class="text-primary-readable font-medium hover:underline"
                 [href]="changelogPageUrl"
                 target="_blank"
                 rel="noopener noreferrer"

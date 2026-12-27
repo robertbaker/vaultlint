@@ -113,30 +113,93 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       width: 2.25rem;
       height: 2.25rem;
       border-radius: 0.625rem;
-      font-size: 0.9rem;
+      font-size: 0.875rem;
       font-weight: 700;
       line-height: 1;
-      background: light-dark(oklch(0.93 0.045 var(--vl-hue)), oklch(0.33 0.07 var(--vl-hue)));
-      color: light-dark(oklch(0.42 0.12 var(--vl-hue)), oklch(0.9 0.08 var(--vl-hue)));
+      letter-spacing: -0.02em;
+      background: light-dark(oklch(0.94 0.04 var(--vl-hue)), oklch(0.32 0.065 var(--vl-hue)));
+      color: light-dark(oklch(0.4 0.12 var(--vl-hue)), oklch(0.91 0.075 var(--vl-hue)));
+      box-shadow: inset 0 0 0 1px
+        light-dark(oklch(0.55 0.09 var(--vl-hue) / 0.18), oklch(0.8 0.08 var(--vl-hue) / 0.22));
     }
     .vl-avatar-sm {
       width: 1.5rem;
       height: 1.5rem;
-      border-radius: 0.4rem;
-      font-size: 0.7rem;
+      border-radius: 0.4375rem;
+      font-size: 0.6875rem;
     }
-    .vl-compact td {
-      padding-block: 0.25rem;
+    .vl-toolbar {
+      background: var(--card);
+      box-shadow:
+        0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent),
+        0 0 0 1px color-mix(in oklab, var(--border) 60%, transparent);
+    }
+    .vl-table-shell {
+      background: var(--card);
+      box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
+    }
+    .vl-table thead th {
+      background: color-mix(in oklab, var(--muted) 55%, var(--card));
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--muted-foreground);
+    }
+    .vl-table tbody tr {
+      transition: background-color 140ms ease;
+    }
+    .vl-table tbody tr:nth-child(even) {
+      background: color-mix(in oklab, var(--muted) 26%, transparent);
+    }
+    .vl-table tbody tr:hover {
+      background: color-mix(in oklab, var(--muted) 58%, transparent);
+    }
+    .vl-table tbody tr[data-state="selected"] {
+      background: color-mix(in oklab, var(--primary) 10%, var(--card));
+    }
+    .vl-table tbody tr[data-state="selected"]:hover {
+      background: color-mix(in oklab, var(--primary) 14%, var(--card));
+    }
+    .vl-table tbody tr[data-state="selected"] td:first-child {
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .vl-table tbody td {
+      padding-block: 0.625rem;
+      vertical-align: middle;
+    }
+    .vl-compact tbody td {
+      padding-block: 0.3125rem;
+    }
+    .vl-pass-chip {
+      background: color-mix(in oklab, var(--muted) 48%, transparent);
+      border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+    }
+    .vl-bulk-bar {
+      background: color-mix(in oklab, var(--card) 92%, transparent);
+      box-shadow:
+        0 10px 28px -6px color-mix(in oklab, var(--foreground) 16%, transparent),
+        0 2px 8px -2px color-mix(in oklab, var(--foreground) 8%, transparent),
+        0 0 0 1px color-mix(in oklab, var(--primary) 26%, var(--border));
+    }
+    .vl-chip-active {
+      background: color-mix(in oklab, var(--primary) 12%, var(--card));
+      border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+      color: var(--primary-readable);
     }
   `,
   template: `
-    <div class="@container space-y-3.5">
-      <!-- Primary search & filter toolbar -->
-      <search aria-label="Filter vault items" class="block space-y-2.5">
+    <div class="@container space-y-4">
+      <!-- Elevated search & filter toolbar -->
+      <search
+        aria-label="Filter vault items"
+        class="vl-toolbar border-border/80 block space-y-3 rounded-xl border p-3 sm:p-3.5"
+      >
         <div class="flex flex-wrap items-center gap-2">
           <div
             #searchContainer
-            class="min-w-0 basis-full @[44rem]:min-w-48 @[44rem]:flex-1 @[44rem]:basis-0"
+            class="min-w-0 basis-full @[44rem]:min-w-52 @[44rem]:flex-1 @[44rem]:basis-0"
           >
             <app-search-box
               #searchBox
@@ -155,7 +218,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             type="button"
             variant="outline"
             size="sm"
-            class="@[44rem]:hidden"
+            class="min-h-9 @[44rem]:hidden"
             aria-controls="explorer-mobile-filters"
             [attr.aria-expanded]="mobileFiltersOpen()"
             (click)="mobileFiltersOpen.set(!mobileFiltersOpen())"
@@ -163,7 +226,9 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             <ng-icon name="matFilterListRound" class="size-4" aria-hidden="true" />
             Filters
             @if (activeFilterCount() > 0) {
-              <span hlmBadge variant="default" size="sm">{{ activeFilterCount() }}</span>
+              <span hlmBadge variant="default" size="sm" class="tabular-nums">{{
+                activeFilterCount()
+              }}</span>
             }
           </button>
 
@@ -188,6 +253,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               type="button"
               variant="outline"
               size="icon-sm"
+              class="transition-colors"
+              [class.border-primary/40]="compact()"
+              [class.bg-primary/10]="compact()"
+              [class.text-primary-readable]="compact()"
               [attr.aria-pressed]="compact()"
               [attr.aria-label]="compact() ? 'Use comfortable rows' : 'Use compact rows'"
               [title]="compact() ? 'Comfortable rows' : 'Compact rows'"
@@ -220,14 +289,14 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         @if (mobileFiltersOpen()) {
           <div
             id="explorer-mobile-filters"
-            class="border-border bg-muted/30 grid grid-cols-1 gap-2.5 rounded-lg border p-3 sm:grid-cols-2 @[44rem]:hidden"
+            class="border-border/80 bg-muted/35 grid grid-cols-1 gap-2.5 rounded-lg border p-3 sm:grid-cols-2 @[44rem]:hidden"
           >
             <ng-container
               [ngTemplateOutlet]="filterControls"
               [ngTemplateOutletContext]="{ mobile: true }"
             />
             <label class="grid gap-1 text-xs font-medium">
-              <span>Sort by</span>
+              <span class="text-muted-foreground">Sort by</span>
               <hlm-native-select
                 class="w-full"
                 [value]="mobileSortValue()"
@@ -242,31 +311,56 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             </label>
           </div>
         }
+
+        @if (quickChips().length > 0) {
+          <div
+            class="border-border/60 flex flex-wrap items-center gap-1.5 border-t pt-2.5"
+            role="group"
+            aria-label="Quick filters"
+          >
+            <span
+              class="text-muted-foreground mr-0.5 text-[11px] font-semibold tracking-wider uppercase"
+            >
+              Quick filters
+            </span>
+            @for (chip of quickChips(); track chip.mode) {
+              <button
+                type="button"
+                class="touch-target border-border bg-background hover:bg-muted focus-visible:ring-ring/50 inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-all focus-visible:ring-[3px] focus-visible:outline-none"
+                [class.vl-chip-active]="filterMode() === chip.mode"
+                [attr.aria-pressed]="filterMode() === chip.mode"
+                [title]="
+                  filterMode() === chip.mode
+                    ? 'Clear ' + chip.label.toLowerCase() + ' filter'
+                    : 'Show ' + chip.label.toLowerCase() + ' only'
+                "
+                (click)="filterMode.set(filterMode() === chip.mode ? 'all' : chip.mode)"
+              >
+                <span class="size-1.5 rounded-full" [class]="chip.dot" aria-hidden="true"></span>
+                <span>{{ chip.short }}</span>
+                <span
+                  class="rounded-full px-1.5 py-0.25 text-[11px] leading-none tabular-nums"
+                  [class]="
+                    filterMode() === chip.mode
+                      ? 'bg-primary/15 text-primary-readable'
+                      : 'bg-muted text-muted-foreground'
+                  "
+                  >{{ chip.count }}</span
+                >
+              </button>
+            }
+          </div>
+        }
       </search>
 
-      @if (filterMode() === "all" && quickChips().length > 0) {
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick filters">
-          <span class="text-muted-foreground text-xs">Needs attention:</span>
-          @for (chip of quickChips(); track chip.mode) {
-            <button
-              type="button"
-              class="touch-target border-border bg-card hover:bg-muted focus-visible:ring-ring/50 inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
-              [title]="'Show ' + chip.label.toLowerCase() + ' only'"
-              (click)="filterMode.set(chip.mode)"
-            >
-              <span class="size-1.5 rounded-full" [class]="chip.dot" aria-hidden="true"></span>
-              {{ chip.short }}
-              <span class="text-muted-foreground tabular-nums">{{ chip.count }}</span>
-            </button>
-          }
-        </div>
-      }
-
       <!-- Summary, active filter chips & mobile select-all -->
-      <div class="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div
+        class="text-muted-foreground flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs"
+      >
         <div class="flex flex-wrap items-center gap-2">
-          <span aria-live="polite" aria-atomic="true">
-            {{ rows().length }} matching item{{ rows().length === 1 ? "" : "s" }}
+          <span class="tabular-nums" aria-live="polite" aria-atomic="true">
+            <strong class="text-foreground font-semibold">{{ rows().length }}</strong>
+            matching item{{ rows().length === 1 ? "" : "s" }}
           </span>
           @if (filterMode() !== "all") {
             <button
@@ -274,7 +368,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="touch-target max-w-44 truncate rounded-full"
+              class="touch-target border-border/70 max-w-44 truncate rounded-full border"
               [attr.aria-label]="'Remove ' + filterModeLabel(filterMode()) + ' filter'"
               (click)="filterMode.set('all')"
             >
@@ -287,7 +381,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="touch-target max-w-44 truncate rounded-full"
+              class="touch-target border-border/70 max-w-44 truncate rounded-full border"
               [attr.aria-label]="'Remove ' + typeFilterLabel(typeFilter()) + ' filter'"
               (click)="typeFilter.set('all')"
             >
@@ -300,7 +394,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="touch-target max-w-44 truncate rounded-full"
+              class="touch-target border-border/70 max-w-44 truncate rounded-full border"
               [attr.aria-label]="'Remove folder ' + folderLabel(folderFilter()) + ' filter'"
               (click)="folderFilter.set('all')"
             >
@@ -313,7 +407,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               hlmBtn
               variant="secondary"
               size="xs"
-              class="touch-target max-w-44 truncate rounded-full"
+              class="touch-target border-border/70 max-w-44 truncate rounded-full border"
               aria-label="Clear search query"
               (click)="searchQuery.set('')"
             >
@@ -336,7 +430,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
 
         @if (table.getRowModel().rows.length > 0) {
           <label
-            class="text-foreground inline-flex min-h-9 cursor-pointer items-center gap-2 font-medium @[44rem]:hidden"
+            class="text-foreground inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium @[44rem]:hidden"
           >
             <input
               type="checkbox"
@@ -350,18 +444,26 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
         }
       </div>
 
-      <!-- Bulk action bar -->
+      <!-- Floating bulk action bar -->
       @if (selectedIndices().length > 0) {
         <div
           role="region"
           aria-label="Bulk actions for selected items"
-          class="bulk-action-bar border-primary/30 bg-primary/5 sticky z-[15] flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs shadow-sm backdrop-blur"
+          class="bulk-action-bar vl-bulk-bar sticky z-[15] flex flex-wrap items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs backdrop-blur-md"
         >
-          <span class="font-medium" aria-live="polite">
-            {{ selectedIndices().length }}
-            {{ selectedIndices().length === 1 ? "item" : "items" }} selected
-          </span>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
+            <span
+              class="bg-primary text-primary-foreground inline-flex size-5 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
+              aria-hidden="true"
+            >
+              {{ selectedIndices().length }}
+            </span>
+            <span class="text-foreground font-semibold tabular-nums" aria-live="polite">
+              {{ selectedIndices().length }}
+              {{ selectedIndices().length === 1 ? "item" : "items" }} selected
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
             @if (folders().length > 0) {
               <hlm-native-select
                 size="sm"
@@ -383,6 +485,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               >
                 Move to Folder
               </button>
+              <span class="bg-border mx-0.5 hidden h-4 w-px sm:inline-block" aria-hidden="true"></span>
             }
             <button
               hlmBtn
@@ -412,19 +515,19 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       }
 
       @if (table.getRowModel().rows.length === 0) {
-        <hlm-empty class="border">
+        <hlm-empty class="border-border bg-card/60 rounded-xl border border-dashed py-12">
           <div hlmEmptyHeader>
-            <div hlmEmptyMedia variant="icon">
+            <div hlmEmptyMedia variant="icon" class="border-border bg-muted/60 rounded-xl border">
               <ng-icon
                 [name]="hasActiveFilters() ? 'matSearchRound' : 'matLockRound'"
-                class="size-5"
+                class="text-muted-foreground size-5"
                 aria-hidden="true"
               />
             </div>
-            <div hlmEmptyTitle>
+            <div hlmEmptyTitle class="text-balance">
               {{ hasActiveFilters() ? "No vault items match" : "No vault items yet" }}
             </div>
-            <div hlmEmptyDescription>
+            <div hlmEmptyDescription class="max-w-sm text-pretty">
               {{
                 hasActiveFilters()
                   ? "Try a different search query or clear your active filters."
@@ -452,14 +555,16 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
             <article
               role="listitem"
               [class]="
-                'border-border bg-card @container flex flex-col gap-2.5 rounded-xl border p-3 shadow-2xs transition-colors ' +
-                (row.getIsSelected() ? 'border-primary/60 bg-primary/5 ring-primary/25 ring-1' : '')
+                'border-border bg-card @container flex flex-col gap-3 rounded-xl border p-3.5 shadow-2xs transition-all ' +
+                (row.getIsSelected()
+                  ? 'border-primary/50 bg-primary/5 ring-primary/25 ring-1'
+                  : 'hover:border-border')
               "
             >
               <!-- Identity & metadata header -->
-              <header class="flex items-start gap-1.5">
-                <div class="-mt-1 -ml-2 flex shrink-0 items-center">
-                  <label class="grid size-11 cursor-pointer place-items-center rounded-md">
+              <header class="flex items-start gap-2">
+                <div class="-mt-1.5 -ml-2 flex shrink-0 items-center">
+                  <label class="grid size-11 cursor-pointer place-items-center rounded-lg">
                     <input
                       type="checkbox"
                       class="accent-primary size-[1.125rem]"
@@ -470,7 +575,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   </label>
                   <button
                     type="button"
-                    class="hover:bg-muted -ml-1 grid size-11 place-items-center rounded-md text-xl leading-none"
+                    class="hover:bg-muted focus-visible:ring-ring/50 -ml-1 grid size-11 place-items-center rounded-lg text-xl leading-none transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
                     [class.text-warning-text]="row.original.isFavorite"
                     [class.text-muted-foreground]="!row.original.isFavorite"
                     [attr.aria-pressed]="row.original.isFavorite"
@@ -542,125 +647,125 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                   [class]="
                     'grid gap-2 ' +
                     (row.original.username && row.original.password
-                      ? 'grid-cols-1 @[18rem]:grid-cols-2'
+                      ? 'grid-cols-1 @[20rem]:grid-cols-2'
                       : 'grid-cols-1')
                   "
                 >
                   @if (row.original.username) {
                     <div
-                      class="border-border/70 bg-muted/35 flex min-w-0 flex-col justify-between gap-1 rounded-lg border px-2.5 py-1.5"
+                      class="border-border/70 bg-muted/35 flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1.5 pr-1 pl-3"
                     >
-                      <div class="flex items-center justify-between gap-1">
+                      <div class="min-w-0 flex-1">
                         <span
-                          class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
+                          class="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase"
                         >
                           User
                         </span>
-                        <button
-                          hlmBtn
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          class="touch-target -mr-1"
-                          (click)="onCopyField(row.original.key, 'username', row.original.username)"
-                          [attr.aria-label]="'Copy username for ' + row.original.name"
+                        <span
+                          class="block min-w-0 truncate text-xs font-medium"
+                          [title]="row.original.username"
                         >
-                          <ng-icon
-                            [name]="
-                              copiedKey() === row.original.key + ':username'
-                                ? 'matCheckRound'
-                                : 'matContentCopyRound'
-                            "
-                            [class]="
-                              copiedKey() === row.original.key + ':username'
-                                ? 'text-success-readable size-3.5'
-                                : 'size-3.5'
-                            "
-                            aria-hidden="true"
-                          />
-                        </button>
+                          {{ row.original.username }}
+                        </span>
                       </div>
-                      <span
-                        class="min-w-0 truncate text-xs font-medium"
-                        [title]="row.original.username"
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        class="size-11 shrink-0 rounded-lg"
+                        (click)="onCopyField(row.original.key, 'username', row.original.username)"
+                        [attr.aria-label]="'Copy username for ' + row.original.name"
                       >
-                        {{ row.original.username }}
-                      </span>
+                        <ng-icon
+                          [name]="
+                            copiedKey() === row.original.key + ':username'
+                              ? 'matCheckRound'
+                              : 'matContentCopyRound'
+                          "
+                          [class]="
+                            copiedKey() === row.original.key + ':username'
+                              ? 'text-success-readable size-4'
+                              : 'size-4'
+                          "
+                          aria-hidden="true"
+                        />
+                      </button>
                     </div>
                   }
 
                   @if (row.original.password) {
                     <div
-                      class="border-border/70 bg-muted/35 flex min-w-0 flex-col justify-between gap-1 rounded-lg border px-2.5 py-1.5"
+                      class="border-border/70 bg-muted/35 flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1.5 pr-1 pl-3"
                     >
-                      <div class="flex items-center justify-between gap-1">
+                      <div class="min-w-0 flex-1">
                         <span
-                          class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
+                          class="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase"
                         >
                           Pass
                         </span>
-                        <div class="-mr-1 flex items-center">
-                          <button
-                            hlmBtn
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            class="touch-target"
-                            (click)="toggleReveal.emit(row.original.key)"
-                            [attr.aria-label]="
-                              (revealedIds().has(row.original.key) ? 'Hide' : 'Show') +
-                              ' password for ' +
-                              row.original.name
-                            "
-                          >
-                            <ng-icon
-                              [name]="
-                                revealedIds().has(row.original.key)
-                                  ? 'matVisibilityOffRound'
-                                  : 'matVisibilityRound'
-                              "
-                              class="size-3.5"
-                              aria-hidden="true"
-                            />
-                          </button>
-                          <button
-                            hlmBtn
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            class="touch-target"
-                            (click)="
-                              onCopyField(row.original.key, 'password', row.original.password)
-                            "
-                            [attr.aria-label]="
-                              (copiedKey() === row.original.key + ':password'
-                                ? 'Copied password for '
-                                : 'Copy password for ') + row.original.name
-                            "
-                          >
-                            <ng-icon
-                              [name]="
-                                copiedKey() === row.original.key + ':password'
-                                  ? 'matCheckRound'
-                                  : 'matContentCopyRound'
-                              "
-                              [class]="
-                                copiedKey() === row.original.key + ':password'
-                                  ? 'text-success-readable size-3.5'
-                                  : 'size-3.5'
-                              "
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
+                        <span class="block min-w-0 truncate font-mono text-xs tracking-wide">
+                          {{
+                            revealedIds().has(row.original.key)
+                              ? row.original.password
+                              : "••••••••••••"
+                          }}
+                        </span>
                       </div>
-                      <span class="min-w-0 truncate font-mono text-xs">
-                        {{
-                          revealedIds().has(row.original.key)
-                            ? row.original.password
-                            : "••••••••••••"
-                        }}
-                      </span>
+                      <div class="flex shrink-0 items-center">
+                        <button
+                          hlmBtn
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          class="size-11 rounded-lg"
+                          (click)="toggleReveal.emit(row.original.key)"
+                          [attr.aria-label]="
+                            (revealedIds().has(row.original.key) ? 'Hide' : 'Show') +
+                            ' password for ' +
+                            row.original.name
+                          "
+                        >
+                          <ng-icon
+                            [name]="
+                              revealedIds().has(row.original.key)
+                                ? 'matVisibilityOffRound'
+                                : 'matVisibilityRound'
+                            "
+                            class="size-4"
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <button
+                          hlmBtn
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          class="size-11 rounded-lg"
+                          (click)="
+                            onCopyField(row.original.key, 'password', row.original.password)
+                          "
+                          [attr.aria-label]="
+                            (copiedKey() === row.original.key + ':password'
+                              ? 'Copied password for '
+                              : 'Copy password for ') + row.original.name
+                          "
+                        >
+                          <ng-icon
+                            [name]="
+                              copiedKey() === row.original.key + ':password'
+                                ? 'matCheckRound'
+                                : 'matContentCopyRound'
+                            "
+                            [class]="
+                              copiedKey() === row.original.key + ':password'
+                                ? 'text-success-readable size-4'
+                                : 'size-4'
+                            "
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
                     </div>
                   }
                 </div>
@@ -668,7 +773,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
 
               <!-- Status & footer actions -->
               <footer
-                class="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-2"
+                class="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5"
               >
                 <ng-container
                   [ngTemplateOutlet]="statusBadges"
@@ -680,7 +785,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                     type="button"
                     variant="outline"
                     size="xs"
-                    class="min-h-9"
+                    class="min-h-11 px-3"
                     (click)="editRow.emit(row.original)"
                     [attr.aria-label]="'Edit ' + row.original.name"
                   >
@@ -692,7 +797,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                     type="button"
                     variant="outline"
                     size="xs"
-                    class="hover:bg-destructive/10 hover:text-destructive-readable hover:border-destructive/40 min-h-9"
+                    class="hover:bg-destructive/10 hover:text-destructive-readable hover:border-destructive/40 min-h-11 px-3"
                     (click)="deleteRow.emit(row.original)"
                     [attr.aria-label]="'Delete ' + row.original.name"
                   >
@@ -712,12 +817,12 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           role="region"
           aria-label="Vault items table"
           [class.vl-compact]="compact()"
-          class="border-border scroll-shadow-y hidden max-h-[640px] [scrollbar-gutter:stable] overscroll-contain rounded-md border @[44rem]:block"
+          class="vl-table-shell border-border scroll-shadow-y hidden max-h-[640px] [scrollbar-gutter:stable] overflow-auto overscroll-contain rounded-xl border @[44rem]:block"
         >
-          <table hlmTable>
-            <thead hlmTHead class="bg-card sticky top-0 z-[5]">
+          <table hlmTable class="vl-table">
+            <thead hlmTHead class="sticky top-0 z-[5]">
               @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr>
+                <tr hlmTr class="border-border/80 hover:bg-transparent">
                   @for (header of headerGroup.headers; track header.id) {
                     <th
                       hlmTh
@@ -731,13 +836,19 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                               : 'none'
                           : null
                       "
-                      [class]="header.id === 'actions' ? 'text-right' : ''"
+                      [class]="
+                        header.id === 'actions'
+                          ? 'text-right'
+                          : header.id === 'select'
+                            ? 'w-11'
+                            : ''
+                      "
                     >
                       @if (!header.isPlaceholder) {
                         @if (header.column.getCanSort()) {
                           <button
                             type="button"
-                            class="group hover:text-foreground inline-flex min-h-9 items-center gap-1 font-medium"
+                            class="group hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-8 items-center gap-1 rounded px-1 -mx-1 font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
                             (click)="header.column.getToggleSortingHandler()?.($event)"
                           >
                             <ng-container *flexRenderHeader="header; let text">
@@ -746,19 +857,19 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                             @if (header.column.getIsSorted() === "asc") {
                               <ng-icon
                                 name="matArrowUpwardRound"
-                                class="size-3.5 shrink-0"
+                                class="text-primary-readable size-3.5 shrink-0"
                                 aria-hidden="true"
                               />
                             } @else if (header.column.getIsSorted() === "desc") {
                               <ng-icon
                                 name="matArrowDownwardRound"
-                                class="size-3.5 shrink-0"
+                                class="text-primary-readable size-3.5 shrink-0"
                                 aria-hidden="true"
                               />
                             } @else {
                               <ng-icon
                                 name="matSwapVertRound"
-                                class="text-muted-foreground size-3.5 shrink-0 opacity-40 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                                class="text-muted-foreground size-3.5 shrink-0 opacity-45 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                                 aria-hidden="true"
                               />
                             }
@@ -774,7 +885,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                 </tr>
               }
             </thead>
-            <tbody hlmTBody>
+            <tbody hlmTBody class="divide-border/60 divide-y">
               @for (row of table.getRowModel().rows; track row.original.key) {
                 <tr
                   hlmTr
@@ -798,7 +909,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       <!-- Pagination Controls -->
       @if (rows().length > 0) {
         <div
-          class="text-muted-foreground flex flex-wrap items-center justify-between gap-3 text-xs"
+          class="border-border bg-card text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs shadow-2xs"
         >
           <span class="tabular-nums">
             Showing {{ pageRangeStart() }}–{{ pageRangeEnd() }} of {{ rows().length }}
@@ -1085,17 +1196,17 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     </ng-template>
 
     <ng-template #passwordCell let-context>
-      <div class="flex items-center gap-1.5 font-mono text-xs">
-        <span class="inline-block max-w-44 truncate align-bottom">
-          {{
-            context.row.original.password
-              ? revealedIds().has(context.row.original.key)
+      @if (context.row.original.password) {
+        <div class="vl-pass-chip inline-flex items-center gap-0.5 rounded-lg py-0.5 pr-0.5 pl-2">
+          <span
+            class="inline-block max-w-40 truncate align-bottom font-mono text-xs tracking-wide"
+          >
+            {{
+              revealedIds().has(context.row.original.key)
                 ? context.row.original.password
                 : "••••••••••••"
-              : "—"
-          }}
-        </span>
-        @if (context.row.original.password) {
+            }}
+          </span>
           <button
             hlmBtn
             variant="ghost"
@@ -1142,8 +1253,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               aria-hidden="true"
             />
           </button>
-        }
-      </div>
+        </div>
+      } @else {
+        <span class="text-muted-foreground font-mono text-xs">—</span>
+      }
     </ng-template>
 
     <ng-template #statusCell let-context>
@@ -1215,6 +1328,13 @@ export class VaultExplorerComponent {
         label: FILTER_MODE_LABELS.duplicate,
         dot: "bg-warning",
         count: rows.filter((r) => r.isDup).length,
+      },
+      {
+        mode: "fido",
+        short: "FIDO",
+        label: FILTER_MODE_LABELS.fido,
+        dot: "bg-info",
+        count: rows.filter((r) => r.hasFido).length,
       },
       {
         mode: "favorite",

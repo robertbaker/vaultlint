@@ -57,41 +57,50 @@ export interface EditItemResult {
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
+    .vl-dlg-shell {
+      border-color: color-mix(in oklab, var(--border) 90%, transparent);
+      box-shadow: 0 20px 50px color-mix(in oklab, var(--foreground) 16%, transparent);
+    }
+    .vl-dlg-band {
+      background: color-mix(in oklab, var(--muted) 30%, transparent);
+    }
     .vl-dlg-avatar {
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 0.5rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.625rem;
+      border: 1px solid color-mix(in oklab, var(--primary) 24%, transparent);
       font-weight: 700;
-      background: color-mix(in oklab, var(--primary) 14%, transparent);
+      font-size: 0.9375rem;
+      background: color-mix(in oklab, var(--primary) 12%, transparent);
       color: var(--primary-readable, var(--primary));
     }
   `,
   template: `
     <app-modal-dialog
       #modal
-      dialogClass="w-[min(32rem,calc(100dvw-1.5rem))] rounded-xl border-0 bg-transparent p-0"
+      dialogClass="w-[min(34rem,calc(100dvw-1.5rem))] rounded-xl border-0 bg-transparent p-0"
       ariaLabelledBy="edit-modal-title"
     >
       <form
         hlmCard
         size="sm"
         novalidate
-        class="flex max-h-[85dvh] w-full flex-col overflow-hidden"
+        class="vl-dlg-shell flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-xl p-0"
         (submit)="onSave($event)"
       >
         <div
           hlmCardHeader
-          class="border-border flex shrink-0 flex-row items-center justify-between gap-2 border-b pb-3"
+          class="vl-dlg-band border-border/80 flex shrink-0 flex-row items-center justify-between gap-3 border-b px-5 py-4"
         >
-          <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex min-w-0 items-center gap-3">
             <span class="vl-dlg-avatar" aria-hidden="true">{{
               (name().trim()[0] || "+").toUpperCase()
             }}</span>
-            <div class="min-w-0">
-              <h2 id="edit-modal-title" hlmCardTitle>
+            <div class="min-w-0 space-y-0.5">
+              <h2 id="edit-modal-title" hlmCardTitle class="text-base leading-tight">
                 {{ editingIndex() === -1 ? "Add Vault Item" : "Edit Vault Item" }}
               </h2>
               <p class="text-muted-foreground truncate text-xs">
@@ -111,243 +120,261 @@ export interface EditItemResult {
             <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
           </button>
         </div>
-        <div hlmCardContent class="scroll-shadow-y flex-1 space-y-3 overflow-y-auto py-3">
-          <p class="vl-sec">Details</p>
-          <div class="space-y-1">
-            <div class="flex items-center gap-1">
-              <label hlmLabel for="edit-name">Name</label>
-              <span
-                class="text-destructive-readable text-xs leading-none font-medium"
-                aria-hidden="true"
-                >*</span
-              >
-            </div>
-            <input
-              #nameInput
-              hlmInput
-              id="edit-name"
-              autofocus
-              aria-required="true"
-              enterkeyhint="next"
-              class="validated-field"
-              [forceInvalid]="showNameError()"
-              [attr.aria-describedby]="showNameError() ? 'edit-name-error' : null"
-              [value]="name()"
-              (input)="name.set($any($event.target).value)"
-              (blur)="nameTouched.set(true)"
-            />
-            @if (showNameError()) {
-              <p id="edit-name-error" class="text-destructive-readable text-xs" role="alert">
-                Name is required.
-              </p>
-            }
-          </div>
-          <div class="space-y-1">
-            <label hlmLabel for="edit-folder">Folder</label>
-            <div class="flex flex-col gap-2 sm:flex-row">
-              <hlm-native-select
-                class="min-w-0 flex-1"
-                selectId="edit-folder"
-                [value]="folderId() || ''"
-                (valueChange)="folderId.set($event || null)"
-              >
-                <option hlmNativeSelectOption value="">No folder</option>
-                @for (f of folders(); track f.id) {
-                  <option hlmNativeSelectOption [value]="f.id">{{ f.name }}</option>
-                }
-              </hlm-native-select>
-              <div class="flex gap-2">
-                <input
-                  hlmInput
-                  class="min-w-0 flex-1 sm:w-36 sm:flex-none"
-                  placeholder="New folder..."
-                  [value]="newFolderName()"
-                  (input)="newFolderName.set($any($event.target).value)"
-                  (keydown.enter)="onNewFolderEnter($event)"
-                  aria-label="New folder name"
-                />
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  [disabled]="!newFolderName().trim()"
-                  (click)="onCreateFolder()"
+        <div hlmCardContent class="scroll-shadow-y flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          <div class="space-y-3">
+            <p class="vl-sec">Details</p>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-1">
+                <label hlmLabel for="edit-name">Name</label>
+                <span
+                  class="text-destructive-readable text-xs leading-none font-medium"
+                  aria-hidden="true"
+                  >*</span
                 >
-                  Add
-                </button>
               </div>
-            </div>
-          </div>
-          <p class="vl-sec border-border border-t pt-3">Sign-in</p>
-          <div class="space-y-1">
-            <label hlmLabel for="edit-username">Username</label>
-            <input
-              hlmInput
-              id="edit-username"
-              autocomplete="off"
-              autocapitalize="none"
-              autocorrect="off"
-              spellcheck="false"
-              enterkeyhint="next"
-              [value]="username()"
-              (input)="username.set($any($event.target).value)"
-            />
-          </div>
-          <div class="space-y-1">
-            <label hlmLabel for="edit-password">Password</label>
-            <div class="flex flex-wrap gap-2">
               <input
+                #nameInput
                 hlmInput
-                id="edit-password"
-                class="min-w-44 flex-1"
-                autocomplete="off"
-                spellcheck="false"
-                [type]="showPassword() ? 'text' : 'password'"
-                [attr.aria-describedby]="password() ? 'edit-password-strength' : null"
-                [value]="password()"
-                (input)="password.set($any($event.target).value)"
+                id="edit-name"
+                autofocus
+                aria-required="true"
+                enterkeyhint="next"
+                class="validated-field"
+                [forceInvalid]="showNameError()"
+                [attr.aria-describedby]="showNameError() ? 'edit-name-error' : null"
+                [value]="name()"
+                (input)="name.set($any($event.target).value)"
+                (blur)="nameTouched.set(true)"
               />
-              <div class="flex shrink-0 gap-1.5">
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  [attr.aria-pressed]="showPassword()"
-                  aria-controls="edit-password"
-                  (click)="showPassword.set(!showPassword())"
-                >
-                  <ng-icon
-                    [name]="showPassword() ? 'matVisibilityOffRound' : 'matVisibilityRound'"
-                    class="size-4"
-                    aria-hidden="true"
-                  />
-                  {{ showPassword() ? "Hide" : "Show" }}
-                </button>
-                @if (password()) {
-                  <button hlmBtn type="button" variant="outline" size="sm" (click)="copyPassword()">
-                    <ng-icon
-                      [name]="copiedPassword() ? 'matCheckRound' : 'matContentCopyRound'"
-                      [class]="copiedPassword() ? 'text-success-readable size-4' : 'size-4'"
-                      aria-hidden="true"
-                    />
-                    {{ copiedPassword() ? "Copied" : "Copy" }}
-                  </button>
-                }
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  (click)="requestGeneratePassword.emit()"
-                >
-                  <ng-icon name="matRefreshRound" class="size-4" aria-hidden="true" />
-                  Generate
-                </button>
-              </div>
-            </div>
-            @if (password()) {
-              <div
-                id="edit-password-strength"
-                class="space-y-1.5 pt-1 text-xs"
-                role="status"
-                aria-live="polite"
-              >
-                <div class="grid grid-cols-3 gap-1.5" aria-hidden="true">
-                  <div
-                    class="h-1.5 rounded-full transition-colors"
-                    [class]="
-                      passwordStrength().score >= 1
-                        ? passwordStrength().strong
-                          ? 'bg-success'
-                          : 'bg-warning'
-                        : 'bg-border'
-                    "
-                  ></div>
-                  <div
-                    class="h-1.5 rounded-full transition-colors"
-                    [class]="
-                      passwordStrength().score >= 2
-                        ? passwordStrength().strong
-                          ? 'bg-success'
-                          : 'bg-warning'
-                        : 'bg-border'
-                    "
-                  ></div>
-                  <div
-                    class="h-1.5 rounded-full transition-colors"
-                    [class]="passwordStrength().strong ? 'bg-success' : 'bg-border'"
-                  ></div>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span
-                    hlmBadge
-                    [variant]="passwordStrength().strong ? 'success' : 'warning'"
-                    size="sm"
-                  >
-                    {{ passwordStrength().strong ? "Strong" : "Weak" }}
-                  </span>
-                  @if (!passwordStrength().strong) {
-                    <span class="text-muted-foreground">
-                      Missing: {{ passwordStrength().missing.join(", ") }}
-                    </span>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-          <p class="vl-sec border-border border-t pt-3">Websites &amp; notes</p>
-          <div class="space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <label hlmLabel for="edit-uris">URIs (one per line)</label>
-              @if (uriCount() > 0) {
-                <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                  {{ uriCount() }}
-                </span>
+              @if (showNameError()) {
+                <p id="edit-name-error" class="text-destructive-readable text-xs" role="alert">
+                  Name is required.
+                </p>
               }
             </div>
-            <textarea
-              hlmTextarea
-              id="edit-uris"
-              rows="3"
-              class="auto-grow-textarea font-mono text-xs"
-              autocapitalize="none"
-              autocorrect="off"
-              spellcheck="false"
-              [attr.aria-describedby]="
-                uriWarnings().length > 0 ? 'edit-uris-warning edit-uris-hint' : 'edit-uris-hint'
-              "
-              [value]="uris()"
-              (input)="uris.set($any($event.target).value)"
-            ></textarea>
-            @if (uriWarnings().length > 0) {
-              <p id="edit-uris-warning" class="text-warning-readable text-xs" role="status">
-                {{
-                  uriWarnings().length === 1 ? "1 line has" : uriWarnings().length + " lines have"
-                }}
-                no scheme (e.g. <code>{{ uriWarnings()[0] }}</code>). Add <code>https://</code> so
-                it matches reliably.
-              </p>
-            }
-            <p id="edit-uris-hint" class="text-muted-foreground text-xs">
-              Include <code>https://</code> (or <code>androidapp://</code> / <code>iosapp://</code>
-              for mobile apps).
-            </p>
+            <div class="space-y-1.5">
+              <label hlmLabel for="edit-folder">Folder</label>
+              <div class="flex flex-col gap-2 sm:flex-row">
+                <hlm-native-select
+                  class="min-w-0 flex-1"
+                  selectId="edit-folder"
+                  [value]="folderId() || ''"
+                  (valueChange)="folderId.set($event || null)"
+                >
+                  <option hlmNativeSelectOption value="">No folder</option>
+                  @for (f of folders(); track f.id) {
+                    <option hlmNativeSelectOption [value]="f.id">{{ f.name }}</option>
+                  }
+                </hlm-native-select>
+                <div class="flex gap-1.5">
+                  <input
+                    hlmInput
+                    class="min-w-0 flex-1 sm:w-40 sm:flex-none"
+                    placeholder="New folder..."
+                    [value]="newFolderName()"
+                    (input)="newFolderName.set($any($event.target).value)"
+                    (keydown.enter)="onNewFolderEnter($event)"
+                    aria-label="New folder name"
+                  />
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    class="shrink-0"
+                    [disabled]="!newFolderName().trim()"
+                    (click)="onCreateFolder()"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="space-y-1">
-            <label hlmLabel for="edit-notes">Notes</label>
-            <textarea
-              hlmTextarea
-              id="edit-notes"
-              rows="2"
-              class="auto-grow-textarea"
-              [value]="notes()"
-              (input)="notes.set($any($event.target).value)"
-            ></textarea>
+
+          <div class="border-border/75 space-y-3 border-t pt-4">
+            <p class="vl-sec">Sign-in</p>
+            <div class="space-y-1.5">
+              <label hlmLabel for="edit-username">Username</label>
+              <input
+                hlmInput
+                id="edit-username"
+                autocomplete="off"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="next"
+                [value]="username()"
+                (input)="username.set($any($event.target).value)"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label hlmLabel for="edit-password">Password</label>
+              <div class="flex flex-wrap gap-2">
+                <input
+                  hlmInput
+                  id="edit-password"
+                  class="min-w-44 flex-1 font-mono"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  [attr.aria-describedby]="password() ? 'edit-password-strength' : null"
+                  [value]="password()"
+                  (input)="password.set($any($event.target).value)"
+                />
+                <div class="flex shrink-0 gap-1.5">
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    [attr.aria-pressed]="showPassword()"
+                    aria-controls="edit-password"
+                    (click)="showPassword.set(!showPassword())"
+                  >
+                    <ng-icon
+                      [name]="showPassword() ? 'matVisibilityOffRound' : 'matVisibilityRound'"
+                      class="size-4"
+                      aria-hidden="true"
+                    />
+                    {{ showPassword() ? "Hide" : "Show" }}
+                  </button>
+                  @if (password()) {
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      (click)="copyPassword()"
+                    >
+                      <ng-icon
+                        [name]="copiedPassword() ? 'matCheckRound' : 'matContentCopyRound'"
+                        [class]="copiedPassword() ? 'text-success-readable size-4' : 'size-4'"
+                        aria-hidden="true"
+                      />
+                      {{ copiedPassword() ? "Copied" : "Copy" }}
+                    </button>
+                  }
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    (click)="requestGeneratePassword.emit()"
+                  >
+                    <ng-icon name="matRefreshRound" class="size-4" aria-hidden="true" />
+                    Generate
+                  </button>
+                </div>
+              </div>
+              @if (password()) {
+                <div
+                  id="edit-password-strength"
+                  class="border-border/70 bg-muted/20 space-y-1.5 rounded-lg border px-3 py-2 text-xs"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div class="grid grid-cols-3 gap-1.5" aria-hidden="true">
+                    <div
+                      class="h-1.5 rounded-full transition-colors"
+                      [class]="
+                        passwordStrength().score >= 1
+                          ? passwordStrength().strong
+                            ? 'bg-success'
+                            : 'bg-warning'
+                          : 'bg-border'
+                      "
+                    ></div>
+                    <div
+                      class="h-1.5 rounded-full transition-colors"
+                      [class]="
+                        passwordStrength().score >= 2
+                          ? passwordStrength().strong
+                            ? 'bg-success'
+                            : 'bg-warning'
+                          : 'bg-border'
+                      "
+                    ></div>
+                    <div
+                      class="h-1.5 rounded-full transition-colors"
+                      [class]="passwordStrength().strong ? 'bg-success' : 'bg-border'"
+                    ></div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      hlmBadge
+                      [variant]="passwordStrength().strong ? 'success' : 'warning'"
+                      size="sm"
+                    >
+                      {{ passwordStrength().strong ? "Strong" : "Weak" }}
+                    </span>
+                    @if (!passwordStrength().strong) {
+                      <span class="text-muted-foreground">
+                        Missing: {{ passwordStrength().missing.join(", ") }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="border-border/75 space-y-3 border-t pt-4">
+            <p class="vl-sec">Websites &amp; notes</p>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label hlmLabel for="edit-uris">URIs (one per line)</label>
+                @if (uriCount() > 0) {
+                  <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                    {{ uriCount() }}
+                  </span>
+                }
+              </div>
+              <textarea
+                hlmTextarea
+                id="edit-uris"
+                rows="3"
+                class="auto-grow-textarea font-mono text-xs"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                [attr.aria-describedby]="
+                  uriWarnings().length > 0 ? 'edit-uris-warning edit-uris-hint' : 'edit-uris-hint'
+                "
+                [value]="uris()"
+                (input)="uris.set($any($event.target).value)"
+              ></textarea>
+              @if (uriWarnings().length > 0) {
+                <p id="edit-uris-warning" class="text-warning-readable text-xs" role="status">
+                  {{
+                    uriWarnings().length === 1 ? "1 line has" : uriWarnings().length + " lines have"
+                  }}
+                  no scheme (e.g. <code>{{ uriWarnings()[0] }}</code
+                  >). Add <code>https://</code> so it matches reliably.
+                </p>
+              }
+              <p id="edit-uris-hint" class="text-muted-foreground text-xs leading-relaxed">
+                Include <code>https://</code> (or <code>androidapp://</code> /
+                <code>iosapp://</code> for mobile apps).
+              </p>
+            </div>
+            <div class="space-y-1.5">
+              <label hlmLabel for="edit-notes">Notes</label>
+              <textarea
+                hlmTextarea
+                id="edit-notes"
+                rows="2"
+                class="auto-grow-textarea"
+                [value]="notes()"
+                (input)="notes.set($any($event.target).value)"
+              ></textarea>
+            </div>
           </div>
         </div>
-        <div hlmCardFooter class="border-border shrink-0 justify-end gap-2 border-t pt-3">
+        <div
+          hlmCardFooter
+          class="vl-dlg-band border-border/80 shrink-0 justify-end gap-2 border-t px-5 py-3.5"
+        >
           <span class="text-muted-foreground mr-auto hidden text-xs sm:inline">
             <kbd hlmKbd>Esc</kbd> to cancel
           </span>

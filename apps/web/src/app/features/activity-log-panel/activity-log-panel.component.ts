@@ -19,21 +19,54 @@ import type { AuditLogEntry } from "../../core/vault.models";
     ...HlmCardImports,
     ...HlmEmptyImports,
   ],
+  styles: `
+    .log-surface {
+      border-color: color-mix(in oklab, var(--border) 88%, transparent);
+      box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
+    }
+    .log-band {
+      background: color-mix(in oklab, var(--muted) 28%, transparent);
+    }
+    .log-icon-badge {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.625rem;
+      border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+      background: color-mix(in oklab, var(--muted) 55%, transparent);
+      color: var(--foreground);
+    }
+    .log-rail {
+      background: color-mix(in oklab, var(--border) 80%, transparent);
+    }
+    .log-node-latest {
+      border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+      background: color-mix(in oklab, var(--primary) 12%, var(--card));
+      color: var(--primary-readable, var(--primary));
+    }
+  `,
   template: `
-    <div class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-sm font-semibold">Session Activity Log</h3>
-            @if (entries().length > 0) {
-              <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                {{ entries().length }}
-              </span>
-            }
+    <div class="@container space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 items-start gap-3">
+          <span class="log-icon-badge mt-0.5" aria-hidden="true">
+            <ng-icon name="matHistoryRound" class="size-4" />
+          </span>
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base leading-tight font-semibold">Session Activity Log</h3>
+              @if (entries().length > 0) {
+                <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                  {{ entries().length }}
+                </span>
+              }
+            </div>
+            <p class="text-muted-foreground text-xs leading-relaxed">
+              Recent local operations performed on your vault during this session.
+            </p>
           </div>
-          <p class="text-muted-foreground text-xs">
-            Recent local operations performed on your vault during this session.
-          </p>
         </div>
         <div class="flex flex-wrap gap-2">
           @if (store.canUndo()) {
@@ -79,9 +112,9 @@ import type { AuditLogEntry } from "../../core/vault.models";
       }
 
       @if (entries().length === 0) {
-        <hlm-empty class="border">
+        <hlm-empty class="border-border/80 bg-muted/15 rounded-xl border border-dashed py-10">
           <div hlmEmptyHeader>
-            <div hlmEmptyMedia variant="icon">
+            <div hlmEmptyMedia variant="icon" class="rounded-xl">
               <ng-icon name="matHistoryRound" class="size-5" aria-hidden="true" />
             </div>
             <div hlmEmptyTitle>No actions recorded yet</div>
@@ -92,7 +125,7 @@ import type { AuditLogEntry } from "../../core/vault.models";
           </div>
         </hlm-empty>
       } @else if (filteredEntries().length === 0) {
-        <hlm-empty class="border">
+        <hlm-empty class="border-border/80 bg-muted/15 rounded-xl border border-dashed py-10">
           <div hlmEmptyHeader>
             <div hlmEmptyTitle>No matching activity entries</div>
             <div hlmEmptyDescription>No activity entries match your current filter query.</div>
@@ -104,11 +137,22 @@ import type { AuditLogEntry } from "../../core/vault.models";
           </div>
         </hlm-empty>
       } @else {
-        <section hlmCard size="sm">
+        <section hlmCard size="sm" class="log-surface overflow-hidden rounded-xl p-0">
+          <div
+            class="log-band border-border/75 flex items-center justify-between gap-2 border-b px-5 py-2.5 text-xs"
+          >
+            <span class="text-muted-foreground font-medium tracking-wide uppercase">
+              Session timeline
+            </span>
+            <span class="text-muted-foreground tabular-nums">
+              {{ filteredEntries().length }}
+              {{ filteredEntries().length === 1 ? "entry" : "entries" }} · newest first
+            </span>
+          </div>
           <ol
             hlmCardContent
             tabindex="0"
-            class="scroll-shadow-y max-h-[32rem] overflow-y-auto py-2"
+            class="scroll-shadow-y max-h-[32rem] overflow-y-auto px-5 py-4"
             aria-label="Session activity entries, newest first as recorded"
           >
             @for (
@@ -117,29 +161,36 @@ import type { AuditLogEntry } from "../../core/vault.models";
               let last = $last;
               let first = $first
             ) {
-              <li class="relative flex gap-3 pb-4 text-xs last:pb-1">
+              <li class="relative flex gap-3.5 pb-4 text-xs last:pb-0.5">
                 @if (!last) {
                   <span
-                    class="bg-border absolute top-5 bottom-0 left-[9px] w-px"
+                    class="log-rail absolute top-6 bottom-0 left-[11px] w-px"
                     aria-hidden="true"
                   ></span>
                 }
                 <span
-                  class="bg-card relative mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border"
+                  class="bg-card relative mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border"
                   [class]="
-                    first ? 'border-primary text-primary' : 'border-border text-muted-foreground'
+                    first ? 'log-node-latest' : 'border-border/85 text-muted-foreground shadow-2xs'
                   "
                   aria-hidden="true"
                 >
-                  <ng-icon [name]="iconFor(entry.action)" class="size-3" />
+                  <ng-icon [name]="iconFor(entry.action)" class="size-3.5" />
                 </span>
                 <div
-                  class="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1"
+                  class="border-border/60 bg-background/50 flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1.5 rounded-lg border px-3 py-2"
                 >
-                  <span class="min-w-0 pt-0.5 text-sm font-medium break-words">{{
-                    entry.action
-                  }}</span>
-                  <time class="text-muted-foreground shrink-0 pt-0.5 font-mono tabular-nums">
+                  <div class="flex min-w-0 flex-wrap items-center gap-2">
+                    <span hlmBadge [variant]="actionBadgeVariant(entry.action)" size="sm">
+                      {{ actionTypeLabel(entry.action) }}
+                    </span>
+                    <span class="min-w-0 text-sm leading-snug font-medium break-words">
+                      {{ entry.action }}
+                    </span>
+                  </div>
+                  <time
+                    class="text-muted-foreground shrink-0 pt-0.5 font-mono text-[11px] tabular-nums"
+                  >
                     {{ entry.timestamp }}
                   </time>
                 </div>
@@ -168,6 +219,26 @@ export class ActivityLogPanelComponent {
     if (/load|import|added|add /.test(a)) return "matAddRound";
     if (/undo|redo|restor/.test(a)) return "matUndoRound";
     return "matEditRound";
+  }
+
+  protected actionTypeLabel(action: string): string {
+    const a = action.toLowerCase();
+    if (/delet|remov|clear/.test(a)) return "Removed";
+    if (/export|download/.test(a)) return "Exported";
+    if (/merg/.test(a)) return "Merged";
+    if (/load|import|added|add /.test(a)) return "Added";
+    if (/undo|redo|restor/.test(a)) return "History";
+    return "Edited";
+  }
+
+  protected actionBadgeVariant(
+    action: string,
+  ): "default" | "secondary" | "destructive" | "warning" {
+    const a = action.toLowerCase();
+    if (/delet|remov|clear/.test(a)) return "destructive";
+    if (/export|download/.test(a)) return "default";
+    if (/merg/.test(a)) return "warning";
+    return "secondary";
   }
   protected readonly filteredEntries = computed(() => {
     const q = this.query().trim().toLowerCase();

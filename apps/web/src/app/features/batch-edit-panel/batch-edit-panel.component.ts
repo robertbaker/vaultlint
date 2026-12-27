@@ -1,5 +1,15 @@
 import { Component, computed, input, output, signal } from "@angular/core";
-import { NgIcon } from "@ng-icons/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import {
+  matAddRound,
+  matArrowForwardRound,
+  matAutoFixHighRound,
+  matDeleteOutlineRound,
+  matFindReplaceRound,
+  matLanguageRound,
+  matSmartToyRound,
+} from "@ng-icons/material-symbols/round";
+import { HlmBadgeImports } from "@spartan-ng/helm/badge";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 import { HlmCardImports } from "@spartan-ng/helm/card";
 import { HlmInputImports } from "@spartan-ng/helm/input";
@@ -19,9 +29,21 @@ export interface BatchEditRequest {
 
 @Component({
   selector: "app-batch-edit-panel",
+  providers: [
+    provideIcons({
+      matAddRound,
+      matArrowForwardRound,
+      matAutoFixHighRound,
+      matDeleteOutlineRound,
+      matFindReplaceRound,
+      matLanguageRound,
+      matSmartToyRound,
+    }),
+  ],
   imports: [
     NgIcon,
     HlmWarningBox,
+    ...HlmBadgeImports,
     ...HlmButtonImports,
     ...HlmCardImports,
     ...HlmInputImports,
@@ -29,325 +51,485 @@ export interface BatchEditRequest {
     ...HlmNativeSelectImports,
   ],
   styles: `
+    .vl-panel-card {
+      border-radius: 0.75rem;
+      border-color: color-mix(in oklab, var(--border) 88%, transparent);
+      box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--foreground) 4%, transparent);
+    }
+    .vl-icon-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: color-mix(in oklab, var(--primary) 12%, transparent);
+      color: var(--primary-text);
+      border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+      flex-shrink: 0;
+    }
+    .vl-step-group {
+      border-radius: 0.625rem;
+      border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+      background: color-mix(in oklab, var(--muted) 28%, transparent);
+      padding: 0.875rem;
+    }
     .vl-step-title {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       font-size: 0.8125rem;
       font-weight: 600;
+      text-wrap: balance;
     }
     .vl-step-n {
       display: inline-grid;
       place-items: center;
-      width: 1.25rem;
-      height: 1.25rem;
+      width: 1.375rem;
+      height: 1.375rem;
       border-radius: 9999px;
       font-size: 0.7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       background: var(--primary);
       color: var(--primary-foreground);
+      flex-shrink: 0;
     }
     .vl-diff-row {
       display: grid;
       grid-template-columns: 1rem 1fr;
-      gap: 0.25rem;
-      border-radius: 0.25rem;
-      padding: 0.125rem 0.375rem;
+      gap: 0.375rem;
+      border-radius: 0.375rem;
+      padding: 0.2rem 0.5rem;
+      line-height: 1.4;
     }
     .vl-diff-del {
       background: color-mix(in oklab, var(--destructive) 12%, transparent);
+      border-left: 2px solid color-mix(in oklab, var(--destructive) 55%, transparent);
       color: var(--muted-foreground);
       text-decoration: line-through;
     }
     .vl-diff-add {
-      background: color-mix(in oklab, var(--success, green) 16%, transparent);
+      background: color-mix(in oklab, var(--success, green) 15%, transparent);
+      border-left: 2px solid color-mix(in oklab, var(--success, green) 65%, transparent);
       font-weight: 500;
+    }
+    .vl-ai-banner {
+      border-radius: 0.75rem;
+      background: color-mix(in oklab, var(--primary) 6%, var(--card));
+      border-color: color-mix(in oklab, var(--primary) 24%, var(--border));
+    }
+    .vl-mapping-row {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+    }
+    .vl-mapping-row:hover {
+      background: color-mix(in oklab, var(--muted) 42%, transparent);
+      border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
     }
   `,
   template: `
-    <div class="@container space-y-4">
-      <div class="grid gap-4 @2xl:grid-cols-2">
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Regex Batch Edit</h3>
-            <p hlmCardDescription>Preview regex replacements before applying them.</p>
-          </div>
-          <div hlmCardContent class="space-y-4">
-            <form class="space-y-4" (submit)="$event.preventDefault(); onPreview()">
-              <div class="vl-step-title"><span class="vl-step-n">1</span>Choose what to edit</div>
-              <div class="grid gap-3 @lg:grid-cols-2">
-                <div class="space-y-1.5">
-                  <label hlmLabel for="batch-field">Target Field</label>
-                  <hlm-native-select
-                    class="w-full"
-                    selectId="batch-field"
-                    [value]="field()"
-                    (valueChange)="field.set($event || 'name')"
-                  >
-                    <option hlmNativeSelectOption value="name">Name</option>
-                    <option hlmNativeSelectOption value="uri">URI</option>
-                    <option hlmNativeSelectOption value="username">Username</option>
-                    <option hlmNativeSelectOption value="notes">Notes</option>
-                  </hlm-native-select>
-                </div>
-                <div class="space-y-1.5">
-                  <label hlmLabel for="batch-target-mode">Target Mode</label>
-                  <hlm-native-select
-                    class="w-full"
-                    selectId="batch-target-mode"
-                    [value]="targetMode()"
-                    (valueChange)="onTargetModeChange($event)"
-                  >
-                    <option hlmNativeSelectOption value="all">All values</option>
-                    <option hlmNativeSelectOption value="non-empty">Non-empty only</option>
-                    <option hlmNativeSelectOption value="empty">Empty only</option>
-                    <option hlmNativeSelectOption value="clear">Clear matching</option>
-                  </hlm-native-select>
-                </div>
-              </div>
-              <p class="text-muted-foreground -mt-1 text-xs">{{ targetModeHint() }}</p>
-              <div class="vl-step-title"><span class="vl-step-n">2</span>Describe the change</div>
-              <div class="space-y-1.5">
-                <label hlmLabel for="batch-pattern">Regex Pattern</label>
-                <input
-                  hlmInput
-                  id="batch-pattern"
-                  placeholder="e.g. ^https?://www."
-                  autocomplete="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  class="font-mono text-xs"
-                  [forceInvalid]="Boolean(patternError())"
-                  [attr.aria-describedby]="patternError() ? 'batch-pattern-error' : null"
-                  [value]="pattern()"
-                  (input)="pattern.set($any($event.target).value)"
-                />
-                @if (patternError()) {
-                  <p
-                    id="batch-pattern-error"
-                    class="text-destructive-readable text-xs"
-                    role="alert"
-                  >
-                    Invalid regex: {{ patternError() }}
+    <div class="@container space-y-5">
+      <div class="grid gap-5 @3xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div class="space-y-4">
+          <section hlmCard size="sm" class="vl-panel-card">
+            <div hlmCardHeader class="border-border/60 border-b pb-3.5">
+              <div class="flex items-start gap-3">
+                <span class="vl-icon-badge" aria-hidden="true">
+                  <ng-icon name="matFindReplaceRound" class="size-4.5" />
+                </span>
+                <div class="min-w-0">
+                  <h3 hlmCardTitle class="text-balance">Regex Batch Edit</h3>
+                  <p hlmCardDescription class="mt-0.5 text-pretty">
+                    Preview regex find-and-replace changes across your vault before applying them.
                   </p>
-                }
+                </div>
               </div>
-              <div class="space-y-1.5">
-                <label hlmLabel for="batch-replacement">Replacement</label>
-                <input
-                  hlmInput
-                  id="batch-replacement"
-                  aria-describedby="batch-replacement-hint"
-                  [placeholder]="replacementPlaceholder"
-                  [value]="replacement()"
-                  (input)="replacement.set($any($event.target).value)"
-                />
-                <p id="batch-replacement-hint" class="text-muted-foreground text-xs">
-                  Variables: <code>{{ varHint }}</code>
+            </div>
+            <div hlmCardContent class="space-y-4 pt-4">
+              <form class="space-y-3.5" (submit)="$event.preventDefault(); onPreview()">
+                <fieldset class="vl-step-group space-y-3">
+                  <legend class="vl-step-title mb-1">
+                    <span class="vl-step-n" aria-hidden="true">1</span>
+                    Choose what to edit
+                  </legend>
+                  <div class="grid gap-3 @lg:grid-cols-2">
+                    <div class="space-y-1.5">
+                      <label hlmLabel for="batch-field" class="text-xs font-medium"
+                        >Target Field</label
+                      >
+                      <hlm-native-select
+                        class="w-full"
+                        selectId="batch-field"
+                        [value]="field()"
+                        (valueChange)="field.set($event || 'name')"
+                      >
+                        <option hlmNativeSelectOption value="name">Name</option>
+                        <option hlmNativeSelectOption value="uri">URI</option>
+                        <option hlmNativeSelectOption value="username">Username</option>
+                        <option hlmNativeSelectOption value="notes">Notes</option>
+                      </hlm-native-select>
+                    </div>
+                    <div class="space-y-1.5">
+                      <label hlmLabel for="batch-target-mode" class="text-xs font-medium"
+                        >Target Mode</label
+                      >
+                      <hlm-native-select
+                        class="w-full"
+                        selectId="batch-target-mode"
+                        [value]="targetMode()"
+                        (valueChange)="onTargetModeChange($event)"
+                      >
+                        <option hlmNativeSelectOption value="all">All values</option>
+                        <option hlmNativeSelectOption value="non-empty">Non-empty only</option>
+                        <option hlmNativeSelectOption value="empty">Empty only</option>
+                        <option hlmNativeSelectOption value="clear">Clear matching</option>
+                      </hlm-native-select>
+                    </div>
+                  </div>
+                  <p class="text-muted-foreground text-xs text-pretty">{{ targetModeHint() }}</p>
+                </fieldset>
+
+                <fieldset class="vl-step-group space-y-3">
+                  <legend class="vl-step-title mb-1">
+                    <span class="vl-step-n" aria-hidden="true">2</span>
+                    Describe the change
+                  </legend>
+                  <div class="space-y-1.5">
+                    <label hlmLabel for="batch-pattern" class="text-xs font-medium"
+                      >Regex Pattern</label
+                    >
+                    <input
+                      hlmInput
+                      id="batch-pattern"
+                      placeholder="e.g. ^https?://www."
+                      autocomplete="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      class="bg-background font-mono text-xs"
+                      [forceInvalid]="Boolean(patternError())"
+                      [attr.aria-describedby]="patternError() ? 'batch-pattern-error' : null"
+                      [value]="pattern()"
+                      (input)="pattern.set($any($event.target).value)"
+                    />
+                    @if (patternError()) {
+                      <p
+                        id="batch-pattern-error"
+                        class="text-destructive-readable text-xs font-medium"
+                        role="alert"
+                      >
+                        Invalid regex: {{ patternError() }}
+                      </p>
+                    }
+                  </div>
+                  <div class="space-y-1.5">
+                    <label hlmLabel for="batch-replacement" class="text-xs font-medium"
+                      >Replacement</label
+                    >
+                    <input
+                      hlmInput
+                      id="batch-replacement"
+                      aria-describedby="batch-replacement-hint"
+                      class="bg-background font-mono text-xs"
+                      [placeholder]="replacementPlaceholder"
+                      [value]="replacement()"
+                      (input)="replacement.set($any($event.target).value)"
+                    />
+                    <p
+                      id="batch-replacement-hint"
+                      class="text-muted-foreground text-xs leading-relaxed text-pretty"
+                    >
+                      Variables:
+                      <code
+                        class="bg-background/80 border-border/70 rounded border px-1 py-0.5 font-mono text-[11px]"
+                        >{{ varHint }}</code
+                      >
+                    </p>
+                  </div>
+
+                  <div class="space-y-1.5 pt-0.5">
+                    <span
+                      class="text-muted-foreground block text-[11px] font-medium tracking-wide uppercase"
+                    >
+                      Quick presets
+                    </span>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        class="bg-background hover:border-primary/40 hover:bg-primary/5"
+                        (click)="applyPreset('uri', '^http://', 'https://')"
+                      >
+                        Preset: HTTP &rarr; HTTPS
+                      </button>
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        class="bg-background hover:border-primary/40 hover:bg-primary/5"
+                        (click)="applyPreset('uri', '^(https?://)www\\\\.', '$1')"
+                      >
+                        Preset: Strip www.
+                      </button>
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        class="bg-background hover:border-primary/40 hover:bg-primary/5"
+                        (click)="applyPreset('uri', '\\\\?.*$', '')"
+                      >
+                        Preset: Strip Query Params
+                      </button>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="vl-step-group space-y-2.5">
+                  <div class="vl-step-title">
+                    <span class="vl-step-n" aria-hidden="true">3</span>
+                    Preview, then apply
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      hlmBtn
+                      type="submit"
+                      variant="outline"
+                      size="sm"
+                      class="bg-background min-h-9"
+                      [disabled]="Boolean(patternError())"
+                    >
+                      Preview Matches
+                    </button>
+                    <button
+                      hlmBtn
+                      type="button"
+                      [variant]="canApply() ? 'default' : 'outline'"
+                      size="sm"
+                      class="min-h-9"
+                      [disabled]="!canApply() || Boolean(patternError())"
+                      (click)="onApply()"
+                    >
+                      Apply Batch Edit
+                    </button>
+                    @if (canApply() && !previewRan()) {
+                      <span class="text-muted-foreground text-xs">
+                        Preview first to review changes.
+                      </span>
+                    }
+                  </div>
+                </div>
+              </form>
+
+              @if (previewError()) {
+                <div hlmWarningBox color="destructive" compact="true">
+                  {{ previewError() }}
+                </div>
+              }
+
+              @if (previewRan() && previewMatches().length === 0 && !previewError()) {
+                <p
+                  class="text-muted-foreground border-border/80 bg-muted/20 rounded-lg border border-dashed px-3.5 py-3 text-center text-xs"
+                  role="status"
+                >
+                  No items match this pattern. Nothing would change.
                 </p>
-              </div>
+              }
 
-              <div class="flex flex-wrap gap-1.5">
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  (click)="applyPreset('uri', '^http://', 'https://')"
+              @if (previewMatches().length > 0) {
+                <div
+                  class="border-border/80 bg-background/80 max-h-72 space-y-2.5 overflow-y-auto rounded-lg border p-3 text-xs"
+                  role="status"
                 >
-                  Preset: HTTP &rarr; HTTPS
-                </button>
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  (click)="applyPreset('uri', '^(https?://)www\\\\.', '$1')"
-                >
-                  Preset: Strip www.
-                </button>
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  (click)="applyPreset('uri', '\\\\?.*$', '')"
-                >
-                  Preset: Strip Query Params
-                </button>
-              </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-foreground font-medium tabular-nums">
+                      Showing {{ Math.min(15, previewMatches().length) }} of
+                      {{ previewMatches().length }} match(es)
+                    </p>
+                    <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                      {{ previewMatches().length }} affected
+                    </span>
+                  </div>
+                  <ul class="divide-border/70 divide-y">
+                    @for (m of previewMatches().slice(0, 15); track $index) {
+                      <li class="py-2.5 first:pt-0 last:pb-0">
+                        <div class="mb-1.5 font-medium">{{ m.label }}</div>
+                        <div class="grid gap-1 font-mono text-[11px]">
+                          <div class="vl-diff-row vl-diff-del">
+                            <span aria-hidden="true">−</span>
+                            <span class="break-all">{{ m.before || "(empty)" }}</span>
+                          </div>
+                          <div class="vl-diff-row vl-diff-add">
+                            <span aria-hidden="true">+</span>
+                            <span class="break-all">{{ m.after || "(empty)" }}</span>
+                          </div>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          </section>
 
-              <div class="vl-step-title"><span class="vl-step-n">3</span>Preview, then apply</div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button
-                  hlmBtn
-                  type="submit"
-                  variant="outline"
-                  size="sm"
-                  [disabled]="Boolean(patternError())"
-                >
-                  Preview Matches
-                </button>
-                <button
-                  hlmBtn
-                  type="button"
-                  [variant]="canApply() ? 'default' : 'outline'"
-                  size="sm"
-                  [disabled]="!canApply() || Boolean(patternError())"
-                  (click)="onApply()"
-                >
-                  Apply Batch Edit
-                </button>
-                @if (canApply() && !previewRan()) {
-                  <span class="text-muted-foreground text-xs"
-                    >Preview first to review changes.</span
-                  >
-                }
+          <section hlmCard size="sm" class="vl-panel-card">
+            <div hlmCardContent class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+              <div class="flex min-w-0 items-start gap-3">
+                <span class="vl-icon-badge" aria-hidden="true">
+                  <ng-icon name="matAutoFixHighRound" class="size-4.5" />
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-semibold text-balance">Quick Normalization</h3>
+                  <p class="text-muted-foreground mt-0.5 text-xs text-pretty">
+                    Clean up extra whitespace and apply standard URI formatting across all items.
+                  </p>
+                </div>
               </div>
-            </form>
-
-            <div
-              class="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3"
-            >
-              <span class="text-muted-foreground text-xs">
-                Clean up whitespace and standard URI formatting across all items.
-              </span>
               <button
                 hlmBtn
                 type="button"
                 variant="secondary"
                 size="sm"
+                class="min-h-9 shrink-0"
                 (click)="normalizeAll.emit()"
               >
                 Normalize All Names &amp; URIs
               </button>
             </div>
+          </section>
+        </div>
 
-            @if (previewError()) {
-              <div hlmWarningBox color="destructive" compact="true">
-                {{ previewError() }}
+        <section hlmCard size="sm" class="vl-panel-card flex flex-col">
+          <div hlmCardHeader class="border-border/60 border-b pb-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="vl-icon-badge" aria-hidden="true">
+                  <ng-icon name="matLanguageRound" class="size-4.5" />
+                </span>
+                <div class="min-w-0">
+                  <h3 hlmCardTitle class="text-balance">Domain Mappings</h3>
+                  <p hlmCardDescription class="mt-0.5 text-pretty">
+                    Map subdomains (e.g.
+                    <code class="font-mono text-[11px]">mail.google.com</code>) to a primary
+                    domain (<code class="font-mono text-[11px]">google.com</code>).
+                  </p>
+                </div>
               </div>
-            }
+              <span hlmBadge variant="secondary" size="sm" class="shrink-0 tabular-nums">
+                {{ mappingEntries().length }}
+                {{ mappingEntries().length === 1 ? "rule" : "rules" }}
+              </span>
+            </div>
+          </div>
 
-            @if (previewRan() && previewMatches().length === 0 && !previewError()) {
-              <p
-                class="text-muted-foreground rounded-md border border-dashed px-3 py-2.5 text-xs"
-                role="status"
+          <div hlmCardContent class="flex flex-1 flex-col gap-4 pt-4">
+            <form class="vl-step-group space-y-2.5" (submit)="$event.preventDefault(); onAddMapping()">
+              <span
+                class="text-muted-foreground block text-[11px] font-medium tracking-wide uppercase"
               >
-                No items match this pattern. Nothing would change.
-              </p>
-            }
-
-            @if (previewMatches().length > 0) {
+                Add mapping rule
+              </span>
               <div
-                class="border-border bg-muted/40 max-h-72 space-y-2 overflow-y-auto rounded-md border p-2.5 text-xs"
-                role="status"
+                class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content] sm:items-end"
               >
-                <p class="text-muted-foreground font-medium">
-                  Showing {{ Math.min(15, previewMatches().length) }} of
-                  {{ previewMatches().length }} match(es)
-                </p>
-                <ul class="divide-border divide-y">
-                  @for (m of previewMatches().slice(0, 15); track $index) {
-                    <li class="py-2 first:pt-0 last:pb-0">
-                      <div class="mb-1 font-medium">{{ m.label }}</div>
-                      <div class="grid gap-1 font-mono">
-                        <div class="vl-diff-row vl-diff-del">
-                          <span aria-hidden="true">−</span>
-                          <span class="break-all">{{ m.before || "(empty)" }}</span>
-                        </div>
-                        <div class="vl-diff-row vl-diff-add">
-                          <span aria-hidden="true">+</span>
-                          <span class="break-all">{{ m.after || "(empty)" }}</span>
-                        </div>
-                      </div>
+                <div class="space-y-1">
+                  <label for="batch-map-from" class="text-muted-foreground block text-[11px]">
+                    Source domain
+                  </label>
+                  <input
+                    hlmInput
+                    id="batch-map-from"
+                    class="bg-background min-w-0 font-mono text-xs"
+                    placeholder="From (mail.google.com)"
+                    [value]="mapFrom()"
+                    (input)="mapFrom.set($any($event.target).value)"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="batch-map-to" class="text-muted-foreground block text-[11px]">
+                    Target domain
+                  </label>
+                  <input
+                    hlmInput
+                    id="batch-map-to"
+                    class="bg-background min-w-0 font-mono text-xs"
+                    placeholder="To (google.com)"
+                    [value]="mapTo()"
+                    (input)="mapTo.set($any($event.target).value)"
+                  />
+                </div>
+                <button
+                  hlmBtn
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  class="bg-background h-9 w-full shrink-0 sm:w-auto"
+                  [disabled]="!mapFrom().trim() || !mapTo().trim()"
+                >
+                  <ng-icon name="matAddRound" class="size-4" aria-hidden="true" />
+                  Add
+                </button>
+              </div>
+            </form>
+
+            <div class="flex-1 space-y-2">
+              @if (mappingEntries().length === 0) {
+                <div
+                  class="text-muted-foreground border-border/80 bg-muted/15 flex flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-6 text-center text-xs"
+                >
+                  <ng-icon
+                    name="matLanguageRound"
+                    class="text-muted-foreground/70 size-5"
+                    aria-hidden="true"
+                  />
+                  <p class="max-w-xs text-pretty">
+                    No domain mappings configured yet. Add a pair above or detect subdomains from
+                    your vault.
+                  </p>
+                </div>
+              } @else {
+                <ul class="space-y-1.5" aria-label="Configured domain mappings">
+                  @for (entry of mappingEntries(); track entry[0]) {
+                    <li
+                      class="vl-mapping-row border-border/80 bg-background/70 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
+                    >
+                      <span class="flex min-w-0 flex-wrap items-center gap-1.5 font-mono break-all">
+                        <span class="text-muted-foreground">{{ entry[0] }}</span>
+                        <ng-icon
+                          name="matArrowForwardRound"
+                          class="text-muted-foreground/70 size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span class="text-foreground font-medium">{{ entry[1] }}</span>
+                      </span>
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        class="text-muted-foreground hover:text-destructive-readable hover:bg-destructive/10 shrink-0"
+                        [attr.aria-label]="'Remove mapping ' + entry[0] + ' to ' + entry[1]"
+                        (click)="removeMapping.emit(entry[0])"
+                      >
+                        <ng-icon name="matDeleteOutlineRound" class="size-3.5" aria-hidden="true" />
+                        Remove
+                      </button>
                     </li>
                   }
                 </ul>
-              </div>
-            }
-          </div>
-        </section>
+              }
+            </div>
 
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Domain Mappings</h3>
-            <p hlmCardDescription>
-              Map subdomains (e.g. <code>mail.google.com</code>) to a primary domain
-              (<code>google.com</code>).
-            </p>
-          </div>
-          <div hlmCardContent class="space-y-3">
-            <form
-              class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content]"
-              (submit)="$event.preventDefault(); onAddMapping()"
-            >
-              <label for="batch-map-from" class="sr-only">Source domain</label>
-              <input
-                hlmInput
-                id="batch-map-from"
-                class="min-w-0"
-                placeholder="From (mail.google.com)"
-                [value]="mapFrom()"
-                (input)="mapFrom.set($any($event.target).value)"
-              />
-              <label for="batch-map-to" class="sr-only">Target domain</label>
-              <input
-                hlmInput
-                id="batch-map-to"
-                class="min-w-0"
-                placeholder="To (google.com)"
-                [value]="mapTo()"
-                (input)="mapTo.set($any($event.target).value)"
-              />
-              <button
-                hlmBtn
-                type="submit"
-                variant="outline"
-                size="sm"
-                class="w-full shrink-0 sm:w-auto"
-                [disabled]="!mapFrom().trim() || !mapTo().trim()"
-              >
-                <ng-icon name="matAddRound" class="size-4" aria-hidden="true" />
-                Add
-              </button>
-            </form>
-
-            @if (mappingEntries().length === 0) {
-              <p class="text-muted-foreground rounded-md border border-dashed px-3 py-2.5 text-xs">
-                No domain mappings configured yet. Add a pair above or detect subdomains from your
-                vault.
-              </p>
-            } @else {
-              <ul class="space-y-1.5">
-                @for (entry of mappingEntries(); track entry[0]) {
-                  <li
-                    class="border-border flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs"
-                  >
-                    <span class="min-w-0 font-mono break-all"
-                      >{{ entry[0] }} &rarr; {{ entry[1] }}</span
-                    >
-                    <button
-                      hlmBtn
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      class="hover:text-destructive-readable"
-                      [attr.aria-label]="'Remove mapping ' + entry[0] + ' to ' + entry[1]"
-                      (click)="removeMapping.emit(entry[0])"
-                    >
-                      Remove
-                    </button>
-                  </li>
-                }
-              </ul>
-            }
-
-            <div class="flex flex-wrap gap-2">
+            <div class="border-border/60 flex flex-wrap gap-2 border-t pt-3">
               <button
                 hlmBtn
                 type="button"
                 variant="default"
                 size="sm"
+                class="min-h-9"
                 [disabled]="mappingEntries().length === 0"
                 (click)="applyMappings.emit()"
               >
@@ -358,6 +540,7 @@ export interface BatchEditRequest {
                 type="button"
                 variant="outline"
                 size="sm"
+                class="min-h-9"
                 (click)="suggestMappings.emit()"
               >
                 Detect Subdomains
@@ -370,17 +553,24 @@ export interface BatchEditRequest {
       <section
         hlmCard
         size="sm"
-        class="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+        class="vl-ai-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
       >
-        <div class="flex items-center gap-2.5 text-xs">
-          <ng-icon
-            name="matSmartToyRound"
-            class="text-primary size-4 shrink-0"
-            aria-hidden="true"
-          />
-          <span> Want AI folder suggestions, name cleanup, or semantic duplicate checks? </span>
+        <div class="flex min-w-0 items-center gap-3 text-xs">
+          <span class="vl-icon-badge" aria-hidden="true">
+            <ng-icon name="matSmartToyRound" class="size-4.5" />
+          </span>
+          <span class="text-pretty">
+            Want AI folder suggestions, name cleanup, or semantic duplicate checks?
+          </span>
         </div>
-        <button hlmBtn type="button" variant="outline" size="xs" (click)="openAi.emit()">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="sm"
+          class="bg-background shrink-0"
+          (click)="openAi.emit()"
+        >
           Open AI Assistant
         </button>
       </section>

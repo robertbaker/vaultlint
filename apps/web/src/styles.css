@@ -647,16 +647,16 @@ progress.progress-ring::-moz-progress-bar {
 .health-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   border-radius: 999px;
-  padding: 0.125rem 0.6rem;
+  padding: 0.175rem 0.65rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--tone-text);
-  background: color-mix(in oklch, var(--tone) 14%, transparent);
-  border: 1px solid color-mix(in oklch, var(--tone) 35%, transparent);
+  background: color-mix(in oklab, var(--tone) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--tone) 30%, transparent);
 
   &::before {
     content: "";
@@ -664,6 +664,7 @@ progress.progress-ring::-moz-progress-bar {
     block-size: 0.4rem;
     border-radius: 50%;
     background: var(--tone);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--tone) 20%, transparent);
   }
 
   &[data-tone="success"] {
@@ -689,16 +690,17 @@ progress.progress-ring::-moz-progress-bar {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.35rem;
-  min-block-size: 4.5rem;
-  min-inline-size: 7.5rem;
-  padding: 0.6rem 0.75rem;
+  gap: 0.5rem;
+  min-block-size: 5rem;
+  min-inline-size: 7.75rem;
+  padding: 0.75rem 0.875rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: color-mix(in oklch, var(--background) 60%, var(--card));
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle, color-mix(in oklab, var(--background) 60%, var(--card)));
   text-align: start;
   cursor: pointer;
   outline: none;
+  box-shadow: var(--av-ui-shadow-sm);
   transition:
     border-color var(--vl-motion-fast) var(--vl-easing),
     background-color var(--vl-motion-fast) var(--vl-easing),
@@ -721,13 +723,13 @@ progress.progress-ring::-moz-progress-bar {
   }
 
   &:not([data-tone="neutral"]) {
-    border-color: color-mix(in oklch, var(--tone) 40%, transparent);
-    background: color-mix(in oklch, var(--tone) 9%, var(--card));
+    border-color: color-mix(in oklab, var(--tone) 34%, var(--border));
+    background: color-mix(in oklab, var(--tone) var(--tint-fill, 8%), var(--card));
   }
 
   &:hover {
-    border-color: color-mix(in oklch, var(--tone) 60%, var(--border));
-    box-shadow: var(--av-ui-shadow-sm, 0 2px 6px oklch(0 0 0 / 0.08));
+    border-color: color-mix(in oklab, var(--tone) 52%, var(--border));
+    box-shadow: var(--av-ui-shadow-md);
   }
 
   &:focus-visible {
@@ -741,7 +743,11 @@ progress.progress-ring::-moz-progress-bar {
     animation-delay: calc(var(--i, 0) * 50ms);
 
     &:hover {
-      translate: 0 -1px;
+      translate: 0 -2px;
+    }
+
+    &:active {
+      translate: 0 0;
     }
   }
 }
@@ -754,8 +760,9 @@ progress.progress-ring::-moz-progress-bar {
 }
 
 .stat-card-label {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--tone-text);
 }
 
@@ -767,13 +774,15 @@ progress.progress-ring::-moz-progress-bar {
   flex-shrink: 0;
   font-size: 1.1rem;
   color: var(--tone);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .stat-card-value {
-  font-size: 1.5rem;
+  font-family: var(--vl-font-brand);
+  font-size: 1.65rem;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   color: var(--tone-text);
 }

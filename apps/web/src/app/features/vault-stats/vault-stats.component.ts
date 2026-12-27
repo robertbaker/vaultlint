@@ -23,15 +23,15 @@ interface StatCard {
   imports: [NgIcon, ...HlmButtonImports],
   template: `
     <section
-      class="border-border bg-card stats-panel @container rounded-xl border p-3 shadow-xs sm:p-4"
+      class="border-border/80 bg-card stats-panel @container rounded-2xl border p-4 shadow-sm ring-1 ring-black/[0.03] sm:p-5 dark:ring-white/[0.04]"
       aria-label="Vault health summary"
     >
-      <div class="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
-        <div class="flex min-w-0 items-start gap-4 sm:items-center">
+      <div class="flex flex-col gap-5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+        <div class="flex min-w-0 items-start gap-4 sm:items-center sm:gap-5">
           <div class="progress-ring-wrapper">
             <progress
               class="progress-ring"
-              style="--size: 4.75rem; --thickness: 7px"
+              style="--size: 5rem; --thickness: 7px"
               [value]="healthScore()"
               max="100"
               aria-label="Password health score"
@@ -49,22 +49,22 @@ interface StatCard {
               class="progress-ring-content flex flex-col items-center leading-none"
               aria-hidden="true"
             >
-              <span class="text-lg font-bold">{{ healthScore() }}%</span>
-              <span class="text-muted-foreground text-[0.6875rem] font-semibold">Health</span>
+              <span class="text-xl font-bold tracking-tight tabular-nums">{{ healthScore() }}%</span>
+              <span class="text-muted-foreground mt-0.5 text-[0.6875rem] font-semibold">Health</span>
             </span>
           </div>
 
-          <div class="min-w-0 flex-1 space-y-2">
+          <div class="min-w-0 flex-1 space-y-2.5">
             <div>
               <span class="health-pill" [attr.data-tone]="tier().tone">{{ tier().label }}</span>
-              <h2 class="mt-1 text-base leading-snug font-semibold">
+              <h2 class="mt-1.5 text-base leading-snug font-semibold tracking-tight sm:text-lg">
                 @if (duplicateCount() + weakCount() > 0) {
                   Review items that need attention
                 } @else {
                   Vault password health looks good
                 }
               </h2>
-              <p class="text-muted-foreground text-sm">
+              <p class="text-muted-foreground mt-0.5 text-sm leading-relaxed">
                 @if (duplicateCount() > 0 || weakCount() > 0) {
                   @if (duplicateCount() > 0) {
                     {{ duplicateCount() }} duplicate group{{ duplicateCount() === 1 ? "" : "s" }}
@@ -84,7 +84,7 @@ interface StatCard {
               </p>
             </div>
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
               @if (duplicateCount() > 0) {
                 <button
                   hlmBtn

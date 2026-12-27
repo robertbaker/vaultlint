@@ -68,8 +68,26 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
     ...HlmLabelImports,
     ...HlmNativeSelectImports,
   ],
+  styles: `
+    .vl-lint-summary {
+      background: linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--_tone, var(--success)) 8%, var(--card)) 0%,
+        var(--card) 58%
+      );
+    }
+    .vl-lint-tone-danger {
+      --_tone: var(--destructive);
+    }
+    .vl-lint-tone-warning {
+      --_tone: var(--warning);
+    }
+    .vl-lint-tone-success {
+      --_tone: var(--success);
+    }
+  `,
   template: `
-    <div class="@container space-y-3 sm:space-y-4">
+    <div class="@container space-y-4">
       <!-- Summary header: status, severity breakdown (also filters) and primary fix actions -->
       @if (lintResult(); as res) {
         <section
@@ -77,33 +95,37 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
           size="sm"
           aria-label="Vault check summary"
           [class]="
-            'border-l-4 ' +
+            'vl-lint-summary overflow-hidden rounded-xl border border-border/80 border-l-[3px] shadow-xs ring-0 ' +
             (status().tone === 'danger'
-              ? 'border-l-destructive'
+              ? 'vl-lint-tone-danger border-l-destructive'
               : status().tone === 'warning'
-                ? 'border-l-warning'
-                : 'border-l-success')
+                ? 'vl-lint-tone-warning border-l-warning'
+                : 'vl-lint-tone-success border-l-success')
           "
         >
-          <div hlmCardContent class="space-y-3.5 py-3.5">
+          <div hlmCardContent class="space-y-4 py-4">
             <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-              <div class="flex min-w-0 items-center gap-3">
+              <div class="flex min-w-0 items-center gap-3.5">
                 <span
-                  class="flex size-11 shrink-0 items-center justify-center rounded-full"
+                  class="flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset"
                   [class]="
                     status().tone === 'danger'
-                      ? 'bg-destructive/12 text-destructive-readable'
+                      ? 'bg-destructive/12 text-destructive-readable ring-destructive/25'
                       : status().tone === 'warning'
-                        ? 'bg-warning/15 text-warning-readable'
-                        : 'bg-success/15 text-success-readable'
+                        ? 'bg-warning/15 text-warning-readable ring-warning/30'
+                        : 'bg-success/15 text-success-readable ring-success/25'
                   "
                   aria-hidden="true"
                 >
                   <ng-icon [name]="status().icon" class="size-6" />
                 </span>
-                <div class="min-w-0">
-                  <h3 class="text-base leading-tight font-semibold">{{ status().title }}</h3>
-                  <p class="text-muted-foreground text-xs text-pretty">{{ status().detail }}</p>
+                <div class="min-w-0 space-y-0.5">
+                  <h3 class="text-base leading-tight font-semibold text-balance">
+                    {{ status().title }}
+                  </h3>
+                  <p class="text-muted-foreground text-xs leading-relaxed text-pretty">
+                    {{ status().detail }}
+                  </p>
                 </div>
               </div>
 
@@ -127,7 +149,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     hlmBtn
                     type="button"
                     variant="outline"
-                    class="border-warning/50 text-warning-readable hover:bg-warning/10"
+                    class="border-warning/45 bg-background/70 text-warning-readable hover:bg-warning/12"
                     size="sm"
                     (click)="autofixAll.emit()"
                   >
@@ -137,7 +159,9 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     >
                   </button>
                 } @else if (res.counts.total > 0) {
-                  <span class="text-muted-foreground text-xs">
+                  <span
+                    class="border-border/70 bg-background/70 text-muted-foreground rounded-lg border px-2.5 py-1.5 text-xs"
+                  >
                     Nothing here can be fixed automatically. Open an item to edit it.
                   </span>
                 }
@@ -146,7 +170,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
 
             @if (res.counts.total > 0) {
               <div
-                class="bg-muted flex h-2 w-full overflow-hidden rounded-full"
+                class="bg-muted/80 ring-border/50 flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full p-0.5 ring-1 ring-inset"
                 role="img"
                 [attr.aria-label]="
                   res.counts.error +
@@ -157,34 +181,40 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   ' hints'
                 "
               >
-                <div
-                  class="bg-destructive h-full transition-[width]"
-                  [style.width.%]="share(res.counts.error, res.counts.total)"
-                ></div>
-                <div
-                  class="bg-warning h-full transition-[width]"
-                  [style.width.%]="share(res.counts.warning, res.counts.total)"
-                ></div>
-                <div
-                  class="bg-muted-foreground/50 h-full transition-[width]"
-                  [style.width.%]="share(res.counts.hint, res.counts.total)"
-                ></div>
+                @if (res.counts.error > 0) {
+                  <div
+                    class="bg-destructive h-full rounded-full transition-[width] duration-300"
+                    [style.width.%]="share(res.counts.error, res.counts.total)"
+                  ></div>
+                }
+                @if (res.counts.warning > 0) {
+                  <div
+                    class="bg-warning h-full rounded-full transition-[width] duration-300"
+                    [style.width.%]="share(res.counts.warning, res.counts.total)"
+                  ></div>
+                }
+                @if (res.counts.hint > 0) {
+                  <div
+                    class="bg-muted-foreground/55 h-full rounded-full transition-[width] duration-300"
+                    [style.width.%]="share(res.counts.hint, res.counts.total)"
+                  ></div>
+                }
               </div>
             }
 
             <div
-              class="grid grid-cols-2 gap-2 @lg:grid-cols-4"
+              class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4"
               role="group"
               aria-label="Filter by severity"
             >
               @for (tile of severityTiles(res); track tile.id) {
                 <button
                   type="button"
-                  class="focus-visible:ring-ring/50 flex min-h-12 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+                  class="focus-visible:ring-ring/50 flex min-h-13 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all outline-none focus-visible:ring-[3px]"
                   [class]="
                     severityFilter() === tile.id
-                      ? tile.activeClass
-                      : 'border-border bg-background hover:bg-muted/60'
+                      ? tile.activeClass + ' shadow-xs ring-1 ring-inset'
+                      : 'border-border/80 bg-background/75 hover:border-border hover:bg-background'
                   "
                   [attr.aria-pressed]="severityFilter() === tile.id"
                   (click)="severityFilter.set(tile.id)"
@@ -193,7 +223,9 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     <span class="size-2 shrink-0 rounded-full" [class]="tile.dotClass"></span>
                     {{ tile.label }}
                   </span>
-                  <span class="text-lg font-semibold tabular-nums">{{ tile.count }}</span>
+                  <span class="text-xl leading-none font-semibold tracking-tight tabular-nums">{{
+                    tile.count
+                  }}</span>
                 </button>
               }
             </div>
@@ -202,16 +234,26 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
       }
 
       <!-- Compact Primary Toolbar -->
-      <section hlmCard size="sm">
+      <section
+        hlmCard
+        size="sm"
+        class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+      >
         <div
           hlmCardContent
-          class="flex flex-wrap items-center justify-between gap-2.5 py-2.5 sm:gap-3 sm:py-3"
+          class="flex flex-wrap items-center justify-between gap-3 py-2.5 sm:py-3"
         >
           <div
-            class="grid w-full grid-cols-2 items-center gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-3"
+            class="grid w-full grid-cols-2 items-center gap-3 sm:flex sm:w-auto sm:flex-wrap sm:gap-4"
           >
             <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
-              <label hlmLabel for="lint-ruleset" class="text-xs">Ruleset</label>
+              <label
+                hlmLabel
+                for="lint-ruleset"
+                class="text-muted-foreground text-[0.6875rem] font-semibold tracking-wider uppercase sm:text-xs sm:font-medium sm:tracking-normal sm:normal-case"
+              >
+                Ruleset
+              </label>
               <hlm-native-select
                 size="sm"
                 selectId="lint-ruleset"
@@ -226,8 +268,16 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
               </hlm-native-select>
             </div>
 
+            <div class="bg-border/70 hidden h-5 w-px sm:block" aria-hidden="true"></div>
+
             <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
-              <label hlmLabel for="lint-profile" class="text-xs">Profile</label>
+              <label
+                hlmLabel
+                for="lint-profile"
+                class="text-muted-foreground text-[0.6875rem] font-semibold tracking-wider uppercase sm:text-xs sm:font-medium sm:tracking-normal sm:normal-case"
+              >
+                Profile
+              </label>
               <hlm-native-select
                 size="sm"
                 selectId="lint-profile"
@@ -241,48 +291,54 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                 }
               </hlm-native-select>
             </div>
-
-            <button
-              hlmBtn
-              type="button"
-              variant="outline"
-              size="sm"
-              class="col-span-2 sm:col-span-1"
-              [attr.aria-expanded]="showRulesConfig()"
-              (click)="showRulesConfig.set(!showRulesConfig())"
-            >
-              <ng-icon name="matTuneRound" class="size-4" aria-hidden="true" />
-              <span>{{ showRulesConfig() ? "Hide Settings" : "Profiles & Rules" }}</span>
-              @if (overrideCount() > 0) {
-                <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                  {{ overrideCount() }}
-                </span>
-              }
-            </button>
           </div>
+
+          <button
+            hlmBtn
+            type="button"
+            [variant]="showRulesConfig() ? 'secondary' : 'outline'"
+            size="sm"
+            class="w-full sm:w-auto"
+            [attr.aria-expanded]="showRulesConfig()"
+            (click)="showRulesConfig.set(!showRulesConfig())"
+          >
+            <ng-icon name="matTuneRound" class="size-4" aria-hidden="true" />
+            <span>{{ showRulesConfig() ? "Hide Settings" : "Profiles & Rules" }}</span>
+            @if (overrideCount() > 0) {
+              <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                {{ overrideCount() }}
+              </span>
+            }
+          </button>
         </div>
       </section>
 
       <!-- Collapsible Profiles & Rule Severities Panel -->
       @if (showRulesConfig()) {
-        <section hlmCard size="sm">
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>Profiles &amp; Rule Severities</h3>
-            <p hlmCardDescription>
+        <section
+          hlmCard
+          size="sm"
+          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+        >
+          <div hlmCardHeader class="border-border/70 bg-muted/20 border-b pb-3">
+            <h3 hlmCardTitle class="text-sm text-balance">Profiles &amp; Rule Severities</h3>
+            <p hlmCardDescription class="text-xs text-pretty">
               Save named lint profiles locally or customize individual rule levels (error, warning,
               hint, or off).
             </p>
           </div>
-          <div hlmCardContent class="space-y-4">
-            <div class="border-border bg-muted/20 space-y-3 rounded-lg border p-3">
-              <div class="grid gap-3 @lg:grid-cols-2">
-                <div class="space-y-1">
-                  <label hlmLabel for="lint-new-profile" class="text-xs">Save as new profile</label>
+          <div hlmCardContent class="space-y-4 pt-4">
+            <div class="border-border/75 bg-muted/20 space-y-3.5 rounded-xl border p-3.5">
+              <div class="grid gap-3.5 @lg:grid-cols-2">
+                <div class="space-y-1.5">
+                  <label hlmLabel for="lint-new-profile" class="text-xs font-medium">
+                    Save as new profile
+                  </label>
                   <div class="flex gap-2">
                     <input
                       hlmInput
                       id="lint-new-profile"
-                      class="h-8 flex-1 text-xs"
+                      class="bg-background h-8 flex-1 text-xs"
                       [value]="newProfileName()"
                       (input)="newProfileName.set($any($event.target).value)"
                       placeholder="Profile name"
@@ -300,15 +356,15 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                   </div>
                 </div>
 
-                <div class="space-y-1">
-                  <label hlmLabel for="lint-rename-profile" class="text-xs"
-                    >Rename current profile</label
-                  >
+                <div class="space-y-1.5">
+                  <label hlmLabel for="lint-rename-profile" class="text-xs font-medium">
+                    Rename current profile
+                  </label>
                   <div class="flex gap-2">
                     <input
                       hlmInput
                       id="lint-rename-profile"
-                      class="h-8 flex-1 text-xs"
+                      class="bg-background h-8 flex-1 text-xs"
                       [value]="renameProfileName()"
                       (input)="renameProfileName.set($any($event.target).value)"
                       placeholder="Rename profile"
@@ -327,7 +383,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="border-border/60 flex flex-wrap items-center gap-2 border-t pt-3">
                 <button hlmBtn type="button" variant="outline" size="xs" (click)="exportProfile()">
                   Export JSON
                 </button>
@@ -367,13 +423,13 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
             <div class="grid gap-2 @lg:grid-cols-2">
               @for (rule of allRules; track rule.id) {
                 <div
-                  class="border-border flex items-center justify-between gap-3 rounded-md border px-3 py-2"
+                  class="border-border/75 bg-background/60 hover:border-border hover:bg-muted/20 flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors"
                 >
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-mono text-xs font-semibold">{{ rule.id }}</span>
                       @if (rule.fixable) {
-                        <span hlmBadge variant="secondary" class="text-xs">
+                        <span hlmBadge variant="secondary" size="sm" class="text-[0.6875rem]">
                           {{ rule.fixable }} fix
                         </span>
                       }
@@ -402,8 +458,12 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
 
       <!-- Summary Chips, Severity Filter & View Mode -->
       @if (lintResult(); as res) {
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-muted-foreground text-xs tabular-nums" role="status" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+          <p
+            class="text-muted-foreground text-xs font-medium tabular-nums"
+            role="status"
+            aria-live="polite"
+          >
             Showing {{ filteredFindings().length }} of {{ res.counts.total }} findings
           </p>
 
@@ -465,20 +525,24 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
         }
         <!-- Findings Presentation -->
         @if (filteredFindings().length === 0) {
-          <hlm-empty class="border">
+          <hlm-empty class="border-border/80 bg-card/60 rounded-xl border border-dashed py-10">
             <div hlmEmptyHeader>
-              <div hlmEmptyMedia variant="icon">
+              <div
+                hlmEmptyMedia
+                variant="icon"
+                class="bg-success/12 ring-success/25 rounded-full ring-1 ring-inset"
+              >
                 <ng-icon name="matCheckCircleRound" class="text-success-readable size-5" />
               </div>
               @if (res.counts.total === 0) {
-                <div hlmEmptyTitle>All clear</div>
-                <div hlmEmptyDescription>
+                <div hlmEmptyTitle class="text-balance">All clear</div>
+                <div hlmEmptyDescription class="text-pretty">
                   No lint findings for the {{ res.ruleset }} ruleset. Your vault passes every active
                   check.
                 </div>
               } @else {
-                <div hlmEmptyTitle>No lint findings</div>
-                <div hlmEmptyDescription>
+                <div hlmEmptyTitle class="text-balance">No lint findings</div>
+                <div hlmEmptyDescription class="text-pretty">
                   No lint findings match the current filter and ruleset.
                 </div>
               }
@@ -508,17 +572,17 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
             </div>
           </hlm-empty>
         } @else if (viewMode() === "grouped") {
-          <div class="space-y-2.5">
+          <div class="space-y-3">
             @for (group of groupedFindings(); track group.ruleId; let i = $index) {
               <details
-                class="animated-details group border-border bg-card overflow-hidden rounded-lg border border-l-4"
+                class="animated-details group border-border/80 bg-card overflow-hidden rounded-xl border border-l-[3px] shadow-xs"
                 [class.border-l-destructive]="group.severity === 'error'"
                 [class.border-l-warning]="group.severity === 'warning'"
                 [class.border-l-muted-foreground]="group.severity === 'hint'"
                 [open]="i < 2"
               >
                 <summary
-                  class="hover:bg-muted/40 flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden"
+                  class="hover:bg-muted/35 group-open:bg-muted/20 flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3 transition-colors [&::-webkit-details-marker]:hidden"
                 >
                   <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     <ng-icon
@@ -528,6 +592,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     />
                     <span
                       hlmBadge
+                      size="sm"
                       [variant]="
                         group.severity === 'error'
                           ? 'destructive'
@@ -539,24 +604,28 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     >
                       {{ group.severity }}
                     </span>
-                    <span class="font-mono text-xs font-semibold">{{ group.ruleId }}</span>
+                    <span class="font-mono text-xs font-semibold tracking-tight">{{
+                      group.ruleId
+                    }}</span>
                     <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
                       {{ group.findings.length }} item{{ group.findings.length === 1 ? "" : "s" }}
                     </span>
                     @if (group.fixable) {
-                      <span hlmBadge variant="outline" size="sm">
+                      <span hlmBadge variant="outline" size="sm" class="text-[0.6875rem]">
                         {{ group.fixable }} autofix
                       </span>
                     }
                   </div>
-                  <p class="text-muted-foreground w-full pl-6 text-xs text-pretty">
+                  <p class="text-muted-foreground w-full pl-6 text-xs leading-relaxed text-pretty">
                     {{ group.description }}
                   </p>
                 </summary>
 
-                <div class="border-border divide-border divide-y border-t px-3.5">
+                <div class="border-border/75 divide-border/65 divide-y border-t">
                   @if (group.fixable === "safe") {
-                    <div class="flex items-center justify-between gap-2 py-2">
+                    <div
+                      class="bg-muted/25 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+                    >
                       <span class="text-muted-foreground text-xs">
                         Safe to fix automatically for all {{ group.findings.length }} matching
                         item{{ group.findings.length === 1 ? "" : "s" }}.
@@ -574,12 +643,16 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                     </div>
                   }
                   @for (finding of group.findings; track finding.ruleId + ":" + finding.itemIndex) {
-                    <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                    <div
+                      class="hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
+                    >
                       <div class="min-w-0 flex-1 space-y-0.5">
                         <div class="min-w-0 text-sm font-medium wrap-anywhere">
                           {{ finding.itemName }}
                         </div>
-                        <p class="text-muted-foreground min-w-0 text-xs wrap-anywhere">
+                        <p
+                          class="text-muted-foreground min-w-0 text-xs leading-relaxed wrap-anywhere"
+                        >
                           {{ finding.message }}
                         </p>
                       </div>
@@ -588,7 +661,7 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         type="button"
                         variant="outline"
                         size="sm"
-                        class="min-h-9"
+                        class="min-h-9 shrink-0"
                         [attr.aria-label]="'Edit item ' + finding.itemName"
                         (click)="editItem.emit(finding.itemIndex)"
                       >
@@ -601,14 +674,21 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
             }
           </div>
         } @else {
-          <section hlmCard size="sm">
-            <div hlmCardContent class="divide-border divide-y py-1">
+          <section
+            hlmCard
+            size="sm"
+            class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+          >
+            <div hlmCardContent class="divide-border/65 divide-y p-0">
               @for (finding of filteredFindings(); track finding.ruleId + ":" + finding.itemIndex) {
-                <div class="content-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
-                  <div class="min-w-0 flex-1 space-y-0.5">
+                <div
+                  class="content-auto hover:bg-muted/25 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors"
+                >
+                  <div class="min-w-0 flex-1 space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
                       <span
                         hlmBadge
+                        size="sm"
                         [variant]="
                           finding.severity === 'error'
                             ? 'destructive'
@@ -625,16 +705,16 @@ const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
                         finding.itemName
                       }}</span>
                       @if (finding.fixable) {
-                        <span hlmBadge variant="outline" class="text-xs">
+                        <span hlmBadge variant="outline" size="sm" class="text-[0.6875rem]">
                           {{ finding.fixable }} autofix
                         </span>
                       }
                     </div>
-                    <p class="text-muted-foreground min-w-0 text-xs wrap-anywhere">
+                    <p class="text-muted-foreground min-w-0 text-xs leading-relaxed wrap-anywhere">
                       {{ finding.message }}
                     </p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex shrink-0 items-center gap-2">
                     @if (finding.fixable === "safe") {
                       <button
                         hlmBtn

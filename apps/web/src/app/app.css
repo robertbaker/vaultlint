@@ -4,14 +4,19 @@
   --landing-coral: var(--warning);
   background:
     radial-gradient(
-      ellipse at 13% 4%,
-      color-mix(in oklch, var(--primary) 8%, transparent),
-      transparent 34rem
+      ellipse 46rem 28rem at 12% 0%,
+      color-mix(in oklab, var(--primary) 10%, transparent),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse at 90% 16%,
-      color-mix(in oklch, var(--landing-coral) 8%, transparent),
-      transparent 30rem
+      ellipse 36rem 24rem at 92% 10%,
+      color-mix(in oklab, var(--landing-coral) 8%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--muted) 28%, transparent),
+      transparent 22rem
     ),
     var(--background);
 }
@@ -63,16 +68,19 @@ app-vault-upload {
   align-items: center;
   gap: 0.9rem;
   padding: 1rem 1.15rem;
-  border: 1px solid color-mix(in oklch, var(--border) 85%, var(--primary));
-  border-radius: 1rem;
-  background: color-mix(in oklch, var(--card) 78%, var(--primary) 4%);
+  border: 1px solid color-mix(in oklab, var(--border) 82%, var(--primary));
+  border-radius: 1.1rem;
+  background: color-mix(in oklab, var(--card) 92%, var(--primary) 4%);
+  box-shadow: var(--av-ui-shadow-sm);
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
+    border-color 160ms var(--vl-easing),
+    background-color 160ms var(--vl-easing),
+    box-shadow 160ms var(--vl-easing);
 }
 
 .landing-recovery-panel:focus-within {
-  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+  box-shadow: var(--av-ui-shadow-md);
 }
 
 .landing-recovery-icon {
@@ -474,25 +482,29 @@ h3,
 
 .landing-dropzone {
   overflow: hidden;
-  border-color: color-mix(in oklch, var(--primary) 70%, var(--border));
-  border-radius: 1.15rem;
+  border-color: color-mix(in oklab, var(--primary) 52%, var(--border));
+  border-radius: 1.25rem;
   background:
     radial-gradient(
       ellipse at 12% 0%,
-      color-mix(in oklch, var(--primary) 8%, transparent),
+      color-mix(in oklab, var(--primary) 10%, transparent),
       transparent 65%
     ),
-    var(--card);
-  box-shadow: 0 12px 32px color-mix(in oklch, var(--primary) 8%, transparent);
+    var(--surface-elevated, var(--card));
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent),
+    0 16px 40px -12px color-mix(in oklab, var(--primary) 14%, transparent);
   transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    translate 160ms ease;
+    border-color 180ms var(--vl-easing),
+    box-shadow 180ms var(--vl-easing),
+    translate 180ms var(--vl-easing);
 }
 
 .landing-dropzone:hover {
   border-color: var(--primary);
-  box-shadow: 0 16px 40px color-mix(in oklch, var(--primary) 13%, transparent);
+  box-shadow:
+    0 2px 6px color-mix(in oklab, var(--foreground) 5%, transparent),
+    0 20px 48px -12px color-mix(in oklab, var(--primary) 20%, transparent);
   translate: 0 -2px;
 }
 
@@ -705,13 +717,14 @@ h3,
 }
 
 .landing-format-rail > span:not(.format-rail-label, .format-more) {
-  padding: 0.28rem 0.68rem;
-  border: 1px solid color-mix(in oklch, var(--border) 85%, var(--primary));
+  padding: 0.3rem 0.72rem;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: color-mix(in oklch, var(--card) 82%, transparent);
+  background: var(--card);
   color: var(--foreground);
   font-size: 0.76rem;
   font-weight: 600;
+  box-shadow: var(--av-ui-shadow-sm);
 }
 
 .format-rail-label {
@@ -766,36 +779,48 @@ h3,
 .feature-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
+  gap: 0.9rem;
 }
 
 .feature-item {
   display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr);
-  gap: 0.8rem;
-  padding: 1.25rem 0.9rem 1.45rem 0;
-  border-bottom: 1px solid var(--border);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--av-ui-shadow-sm);
+  transition:
+    border-color var(--vl-motion-fast) var(--vl-easing),
+    box-shadow var(--vl-motion-fast) var(--vl-easing),
+    translate var(--vl-motion-fast) var(--vl-easing);
 }
 
-.feature-item:nth-child(odd) {
-  padding-right: 1.3rem;
-  border-right: 1px solid var(--border);
+.feature-item:hover {
+  border-color: color-mix(in oklab, var(--primary) 32%, var(--border));
+  box-shadow: var(--av-ui-shadow-md);
 }
 
-.feature-item:nth-child(even) {
-  padding-left: 1.3rem;
+@media (prefers-reduced-motion: no-preference) {
+  .feature-item:hover {
+    translate: 0 -1px;
+  }
 }
 
 .feature-icon {
   display: grid;
-  width: 2.3rem;
+  width: 2.75rem;
   aspect-ratio: 1;
   place-items: center;
+  border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--primary) 8%, var(--card));
   color: var(--primary);
 }
 
 .feature-icon svg {
-  width: 2rem;
+  width: 1.55rem;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -896,6 +921,8 @@ h3,
 
 .workspace-main {
   min-width: 0;
+  border-radius: 1rem;
+  box-shadow: var(--av-ui-shadow-sm);
 }
 
 .workspace-heading {
@@ -904,15 +931,17 @@ h3,
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  padding: 1.1rem 1.25rem;
+  padding: 1.15rem 1.35rem;
   border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 22%, var(--card));
 }
 
 .workspace-heading :is(h1, h2) {
   margin: 0;
   font-family: var(--vl-font-brand);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -995,9 +1024,10 @@ h3,
 }
 
 .workspace-nav-btn.is-active {
-  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  background: color-mix(in oklab, var(--primary) 11%, transparent);
   color: var(--primary-readable);
   font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent);
 }
 
 .workspace-nav-btn.is-active::before {
@@ -1530,10 +1560,8 @@ h3,
     grid-template-columns: 1fr;
   }
 
-  .feature-item:nth-child(odd),
-  .feature-item:nth-child(even) {
-    padding: 1rem 0 1.15rem;
-    border-right: 0;
+  .feature-item {
+    padding: 1.05rem;
   }
 
   .landing-eyebrow {
