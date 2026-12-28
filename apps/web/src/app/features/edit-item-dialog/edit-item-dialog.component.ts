@@ -61,39 +61,72 @@ export interface EditItemResult {
       border-color: color-mix(in oklab, var(--border) 90%, transparent);
       box-shadow: 0 20px 50px color-mix(in oklab, var(--foreground) 16%, transparent);
     }
-    .vl-dlg-band {
-      background: color-mix(in oklab, var(--muted) 30%, transparent);
-    }
     .vl-dlg-avatar {
       display: inline-grid;
       flex: none;
       place-items: center;
       width: 2.25rem;
       height: 2.25rem;
-      border-radius: 0.625rem;
+      border-radius: 0.75rem;
       border: 1px solid color-mix(in oklab, var(--primary) 24%, transparent);
       font-weight: 700;
       font-size: 0.9375rem;
       background: color-mix(in oklab, var(--primary) 12%, transparent);
       color: var(--primary-readable, var(--primary));
     }
+    .vl-pw-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      overflow: hidden;
+      border-radius: 0.625rem;
+      border: 1px solid var(--input);
+      background: var(--background);
+      transition:
+        border-color 140ms ease,
+        box-shadow 140ms ease;
+    }
+    .vl-pw-cluster:focus-within {
+      border-color: var(--ring);
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 22%, transparent);
+    }
+    .vl-pw-actions {
+      display: flex;
+      flex: none;
+      align-items: center;
+      border-inline-start: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+      background: color-mix(in oklab, var(--muted) 28%, transparent);
+    }
+    .vl-pw-actions button {
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .vl-pw-actions button + button {
+      border-inline-start: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+    }
+    .vl-pw-actions button:hover {
+      background: color-mix(in oklab, var(--muted) 65%, transparent);
+    }
   `,
   template: `
     <app-modal-dialog
       #modal
-      dialogClass="w-[min(34rem,calc(100dvw-1.5rem))] rounded-xl border-0 bg-transparent p-0"
+      dialogClass="w-[min(34rem,calc(100dvw-1.5rem))] rounded-2xl border-0 bg-transparent p-0"
       ariaLabelledBy="edit-modal-title"
     >
       <form
         hlmCard
         size="sm"
         novalidate
-        class="vl-dlg-shell flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-xl p-0"
+        class="vl-dlg-shell flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-2xl p-0"
         (submit)="onSave($event)"
       >
         <div
           hlmCardHeader
-          class="vl-dlg-band border-border/80 flex shrink-0 flex-row items-center justify-between gap-3 border-b px-5 py-4"
+          class="bg-muted/25 border-border/70 flex shrink-0 flex-row items-center justify-between gap-3 border-b px-5 py-4"
         >
           <div class="flex min-w-0 items-center gap-3">
             <span class="vl-dlg-avatar" aria-hidden="true">{{
@@ -121,8 +154,8 @@ export interface EditItemResult {
           </button>
         </div>
         <div hlmCardContent class="scroll-shadow-y flex-1 space-y-5 overflow-y-auto px-5 py-4">
-          <div class="space-y-3">
-            <p class="vl-sec">Details</p>
+          <section class="space-y-3" aria-labelledby="edit-sec-identity">
+            <p id="edit-sec-identity" class="vl-sec">Identity</p>
             <div class="space-y-1.5">
               <div class="flex items-center gap-1">
                 <label hlmLabel for="edit-name">Name</label>
@@ -190,10 +223,13 @@ export interface EditItemResult {
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div class="border-border/75 space-y-3 border-t pt-4">
-            <p class="vl-sec">Sign-in</p>
+          <section
+            class="border-border/70 space-y-3 border-t pt-4"
+            aria-labelledby="edit-sec-credentials"
+          >
+            <p id="edit-sec-credentials" class="vl-sec">Credentials</p>
             <div class="space-y-1.5">
               <label hlmLabel for="edit-username">Username</label>
               <input
@@ -210,11 +246,11 @@ export interface EditItemResult {
             </div>
             <div class="space-y-1.5">
               <label hlmLabel for="edit-password">Password</label>
-              <div class="flex flex-wrap gap-2">
+              <div class="vl-pw-cluster">
                 <input
                   hlmInput
                   id="edit-password"
-                  class="min-w-44 flex-1 font-mono"
+                  class="min-w-40 flex-1 rounded-none border-0 bg-transparent font-mono shadow-none focus-visible:ring-0"
                   autocomplete="off"
                   spellcheck="false"
                   [type]="showPassword() ? 'text' : 'password'"
@@ -222,11 +258,11 @@ export interface EditItemResult {
                   [value]="password()"
                   (input)="password.set($any($event.target).value)"
                 />
-                <div class="flex shrink-0 gap-1.5">
+                <div class="vl-pw-actions">
                   <button
                     hlmBtn
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     [attr.aria-pressed]="showPassword()"
                     aria-controls="edit-password"
@@ -240,13 +276,7 @@ export interface EditItemResult {
                     {{ showPassword() ? "Hide" : "Show" }}
                   </button>
                   @if (password()) {
-                    <button
-                      hlmBtn
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      (click)="copyPassword()"
-                    >
+                    <button hlmBtn type="button" variant="ghost" size="sm" (click)="copyPassword()">
                       <ng-icon
                         [name]="copiedPassword() ? 'matCheckRound' : 'matContentCopyRound'"
                         [class]="copiedPassword() ? 'text-success-readable size-4' : 'size-4'"
@@ -258,7 +288,7 @@ export interface EditItemResult {
                   <button
                     hlmBtn
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     (click)="requestGeneratePassword.emit()"
                   >
@@ -270,7 +300,7 @@ export interface EditItemResult {
               @if (password()) {
                 <div
                   id="edit-password-strength"
-                  class="border-border/70 bg-muted/20 space-y-1.5 rounded-lg border px-3 py-2 text-xs"
+                  class="border-border/70 bg-muted/20 space-y-1.5 rounded-xl border px-3 py-2 text-xs"
                   role="status"
                   aria-live="polite"
                 >
@@ -317,10 +347,13 @@ export interface EditItemResult {
                 </div>
               }
             </div>
-          </div>
+          </section>
 
-          <div class="border-border/75 space-y-3 border-t pt-4">
-            <p class="vl-sec">Websites &amp; notes</p>
+          <section
+            class="border-border/70 space-y-3 border-t pt-4"
+            aria-labelledby="edit-sec-websites"
+          >
+            <p id="edit-sec-websites" class="vl-sec">Websites &amp; Notes</p>
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <label hlmLabel for="edit-uris">URIs (one per line)</label>
@@ -349,8 +382,8 @@ export interface EditItemResult {
                   {{
                     uriWarnings().length === 1 ? "1 line has" : uriWarnings().length + " lines have"
                   }}
-                  no scheme (e.g. <code>{{ uriWarnings()[0] }}</code
-                  >). Add <code>https://</code> so it matches reliably.
+                  no scheme (e.g. <code>{{ uriWarnings()[0] }}</code>). Add <code>https://</code> so
+                  it matches reliably.
                 </p>
               }
               <p id="edit-uris-hint" class="text-muted-foreground text-xs leading-relaxed">
@@ -369,11 +402,11 @@ export interface EditItemResult {
                 (input)="notes.set($any($event.target).value)"
               ></textarea>
             </div>
-          </div>
+          </section>
         </div>
         <div
           hlmCardFooter
-          class="vl-dlg-band border-border/80 shrink-0 justify-end gap-2 border-t px-5 py-3.5"
+          class="bg-muted/25 border-border/70 shrink-0 justify-end gap-2 border-t px-5 py-3.5"
         >
           <span class="text-muted-foreground mr-auto hidden text-xs sm:inline">
             <kbd hlmKbd>Esc</kbd> to cancel

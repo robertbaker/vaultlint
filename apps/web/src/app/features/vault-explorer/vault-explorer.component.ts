@@ -129,18 +129,13 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       font-size: 0.6875rem;
     }
     .vl-toolbar {
-      background: var(--card);
-      box-shadow:
-        0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent),
-        0 0 0 1px color-mix(in oklab, var(--border) 60%, transparent);
-    }
-    .vl-table-shell {
-      background: var(--card);
       box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
     }
-    .vl-table thead th {
-      background: color-mix(in oklab, var(--muted) 55%, var(--card));
+    .vl-table thead {
+      background: color-mix(in oklab, var(--muted) 85%, transparent);
       backdrop-filter: blur(8px);
+    }
+    .vl-table thead th {
       border-bottom: 1px solid var(--border);
       font-size: 0.75rem;
       font-weight: 600;
@@ -151,10 +146,16 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       transition: background-color 140ms ease;
     }
     .vl-table tbody tr:nth-child(even) {
-      background: color-mix(in oklab, var(--muted) 26%, transparent);
+      background: color-mix(in oklab, var(--muted) 22%, transparent);
     }
     .vl-table tbody tr:hover {
-      background: color-mix(in oklab, var(--muted) 58%, transparent);
+      background: color-mix(in oklab, var(--muted) 52%, transparent);
+    }
+    .vl-table tbody tr[data-attention="critical"] td:first-child {
+      box-shadow: inset 3px 0 0 var(--destructive);
+    }
+    .vl-table tbody tr[data-attention="warning"] td:first-child {
+      box-shadow: inset 3px 0 0 var(--warning);
     }
     .vl-table tbody tr[data-state="selected"] {
       background: color-mix(in oklab, var(--primary) 10%, var(--card));
@@ -164,6 +165,21 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     }
     .vl-table tbody tr[data-state="selected"] td:first-child {
       box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .vl-mobile-card[data-attention="critical"] {
+      box-shadow: inset 3px 0 0 var(--destructive);
+    }
+    .vl-mobile-card[data-attention="warning"] {
+      box-shadow: inset 3px 0 0 var(--warning);
+    }
+    .vl-mobile-card[data-state="selected"] {
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vl-table tbody tr,
+      .vl-mobile-card {
+        transition: none;
+      }
     }
     .vl-table tbody td {
       padding-block: 0.625rem;
@@ -194,7 +210,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
       <!-- Elevated search & filter toolbar -->
       <search
         aria-label="Filter vault items"
-        class="vl-toolbar border-border/80 block space-y-3 rounded-xl border p-3 sm:p-3.5"
+        class="vl-toolbar border-border/80 bg-muted/20 block space-y-3 rounded-2xl border p-3"
       >
         <div class="flex flex-wrap items-center gap-2">
           <div
@@ -485,7 +501,10 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               >
                 Move to Folder
               </button>
-              <span class="bg-border mx-0.5 hidden h-4 w-px sm:inline-block" aria-hidden="true"></span>
+              <span
+                class="bg-border mx-0.5 hidden h-4 w-px sm:inline-block"
+                aria-hidden="true"
+              ></span>
             }
             <button
               hlmBtn
@@ -549,216 +568,152 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
           </div>
         </hlm-empty>
       } @else {
-        <!-- Touch-friendly mobile card list -->
-        <div role="list" aria-label="Vault items" class="space-y-3 @[44rem]:hidden">
-          @for (row of table.getRowModel().rows; track row.original.key) {
-            <article
-              role="listitem"
-              [class]="
-                'border-border bg-card @container flex flex-col gap-3 rounded-xl border p-3.5 shadow-2xs transition-all ' +
-                (row.getIsSelected()
-                  ? 'border-primary/50 bg-primary/5 ring-primary/25 ring-1'
-                  : 'hover:border-border')
-              "
-            >
-              <!-- Identity & metadata header -->
-              <header class="flex items-start gap-2">
-                <div class="-mt-1.5 -ml-2 flex shrink-0 items-center">
-                  <label class="grid size-11 cursor-pointer place-items-center rounded-lg">
-                    <input
-                      type="checkbox"
-                      class="accent-primary size-[1.125rem]"
-                      [checked]="row.getIsSelected()"
-                      (change)="row.toggleSelected($any($event.target).checked)"
-                      [attr.aria-label]="'Select ' + row.original.name"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    class="hover:bg-muted focus-visible:ring-ring/50 -ml-1 grid size-11 place-items-center rounded-lg text-xl leading-none transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
-                    [class.text-warning-text]="row.original.isFavorite"
-                    [class.text-muted-foreground]="!row.original.isFavorite"
-                    [attr.aria-pressed]="row.original.isFavorite"
-                    (click)="toggleFavorite.emit(row.original.index)"
-                    [attr.aria-label]="
-                      row.original.isFavorite
-                        ? 'Unstar ' + row.original.name
-                        : 'Favorite ' + row.original.name
-                    "
-                  >
-                    <ng-icon
-                      [name]="row.original.isFavorite ? 'matStarFillRound' : 'matStarRound'"
-                      class="size-5"
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-
-                <span
-                  class="vl-avatar mt-0.5"
-                  [style.--vl-hue]="avatarHue(row.original.name)"
-                  aria-hidden="true"
-                  >{{ avatarInitial(row.original.name) }}</span
-                >
-                <div class="min-w-0 flex-1 space-y-1 pt-0.5">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <h3 class="min-w-0 flex-1 text-sm leading-snug font-semibold">
-                      <button
-                        type="button"
-                        class="min-h-6 max-w-full truncate py-0.5 text-left hover:underline"
-                        (click)="editRow.emit(row.original)"
-                      >
-                        {{ row.original.name }}
-                      </button>
-                    </h3>
-                    @if (row.original.itemType !== 1 || row.original.isMobileApp) {
-                      <span hlmBadge variant="secondary" size="sm" class="shrink-0">
-                        {{ itemTypeLabel(row.original) }}
-                      </span>
-                    }
-                    @if (row.original.folderName) {
-                      <span hlmBadge variant="outline" size="sm" class="max-w-28 shrink-0 truncate">
-                        {{ row.original.folderName }}
-                      </span>
-                    }
+        <div
+          class="@[44rem]:border-border/85 @[44rem]:bg-card @[44rem]:overflow-hidden @[44rem]:rounded-2xl @[44rem]:border @[44rem]:shadow-xs"
+        >
+          <!-- Touch-friendly mobile card list -->
+          <div role="list" aria-label="Vault items" class="space-y-3 @[44rem]:hidden">
+            @for (row of table.getRowModel().rows; track row.original.key) {
+              <article
+                role="listitem"
+                [attr.data-attention]="rowAttentionState(row.original)"
+                [attr.data-state]="row.getIsSelected() ? 'selected' : null"
+                [class]="
+                  'vl-mobile-card border-border bg-card @container flex flex-col gap-3 rounded-xl border p-3.5 shadow-2xs transition-colors motion-reduce:transition-none ' +
+                  (row.getIsSelected()
+                    ? 'border-primary/50 bg-primary/5 ring-primary/25 ring-1'
+                    : 'hover:border-border')
+                "
+              >
+                <!-- Identity & metadata header -->
+                <header class="flex items-start gap-2">
+                  <div class="-mt-1.5 -ml-2 flex shrink-0 items-center">
+                    <label class="grid size-11 cursor-pointer place-items-center rounded-lg">
+                      <input
+                        type="checkbox"
+                        class="accent-primary size-[1.125rem]"
+                        [checked]="row.getIsSelected()"
+                        (change)="row.toggleSelected($any($event.target).checked)"
+                        [attr.aria-label]="'Select ' + row.original.name"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      class="hover:bg-muted focus-visible:ring-ring/50 -ml-1 grid size-11 place-items-center rounded-lg text-xl leading-none transition-colors focus-visible:ring-[3px] focus-visible:outline-none"
+                      [class.text-warning-text]="row.original.isFavorite"
+                      [class.text-muted-foreground]="!row.original.isFavorite"
+                      [attr.aria-pressed]="row.original.isFavorite"
+                      (click)="toggleFavorite.emit(row.original.index)"
+                      [attr.aria-label]="
+                        row.original.isFavorite
+                          ? 'Unstar ' + row.original.name
+                          : 'Favorite ' + row.original.name
+                      "
+                    >
+                      <ng-icon
+                        [name]="row.original.isFavorite ? 'matStarFillRound' : 'matStarRound'"
+                        class="size-5"
+                        aria-hidden="true"
+                      />
+                    </button>
                   </div>
 
-                  @if (row.original.uris.length > 0) {
-                    <div class="flex min-w-0 items-center gap-1.5 text-xs">
-                      <p
-                        class="text-muted-foreground min-w-0 flex-1 truncate"
-                        [title]="row.original.uris.join(', ')"
-                      >
-                        {{ row.original.uris[0] }}
-                      </p>
-                      @if (extraUriCount(row.original.uris) > 0) {
-                        <span hlmBadge variant="outline" size="sm" class="shrink-0 tabular-nums">
-                          +{{ extraUriCount(row.original.uris) }}
+                  <span
+                    class="vl-avatar mt-0.5"
+                    [style.--vl-hue]="avatarHue(row.original.name)"
+                    aria-hidden="true"
+                    >{{ avatarInitial(row.original.name) }}</span
+                  >
+                  <div class="min-w-0 flex-1 space-y-1 pt-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h3 class="min-w-0 flex-1 text-sm leading-snug font-semibold">
+                        <button
+                          type="button"
+                          class="min-h-6 max-w-full truncate py-0.5 text-left hover:underline"
+                          (click)="editRow.emit(row.original)"
+                        >
+                          {{ row.original.name }}
+                        </button>
+                      </h3>
+                      @if (row.original.itemType !== 1 || row.original.isMobileApp) {
+                        <span hlmBadge variant="secondary" size="sm" class="shrink-0">
+                          {{ itemTypeLabel(row.original) }}
+                        </span>
+                      }
+                      @if (row.original.folderName) {
+                        <span
+                          hlmBadge
+                          variant="outline"
+                          size="sm"
+                          class="max-w-28 shrink-0 truncate"
+                        >
+                          {{ row.original.folderName }}
                         </span>
                       }
                     </div>
-                  }
-                </div>
-              </header>
 
-              <!-- Side-by-side credentials group -->
-              @if (row.original.username || row.original.password) {
-                <div
-                  [class]="
-                    'grid gap-2 ' +
-                    (row.original.username && row.original.password
-                      ? 'grid-cols-1 @[20rem]:grid-cols-2'
-                      : 'grid-cols-1')
-                  "
-                >
-                  @if (row.original.username) {
-                    <div
-                      class="border-border/70 bg-muted/35 flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1.5 pr-1 pl-3"
-                    >
-                      <div class="min-w-0 flex-1">
-                        <span
-                          class="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase"
+                    @if (row.original.uris.length > 0) {
+                      <div class="flex min-w-0 items-center gap-1.5 text-xs">
+                        <p
+                          class="text-muted-foreground min-w-0 flex-1 truncate"
+                          [title]="row.original.uris.join(', ')"
                         >
-                          User
-                        </span>
-                        <span
-                          class="block min-w-0 truncate text-xs font-medium"
-                          [title]="row.original.username"
-                        >
-                          {{ row.original.username }}
-                        </span>
+                          {{ row.original.uris[0] }}
+                        </p>
+                        @if (extraUriCount(row.original.uris) > 0) {
+                          <span hlmBadge variant="outline" size="sm" class="shrink-0 tabular-nums">
+                            +{{ extraUriCount(row.original.uris) }}
+                          </span>
+                        }
                       </div>
-                      <button
-                        hlmBtn
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        class="size-11 shrink-0 rounded-lg"
-                        (click)="onCopyField(row.original.key, 'username', row.original.username)"
-                        [attr.aria-label]="'Copy username for ' + row.original.name"
+                    }
+                  </div>
+                </header>
+
+                <!-- Side-by-side credentials group -->
+                @if (row.original.username || row.original.password) {
+                  <div
+                    [class]="
+                      'grid gap-2 ' +
+                      (row.original.username && row.original.password
+                        ? 'grid-cols-1 @[20rem]:grid-cols-2'
+                        : 'grid-cols-1')
+                    "
+                  >
+                    @if (row.original.username) {
+                      <div
+                        class="border-border/70 bg-muted/35 flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1.5 pr-1 pl-3"
                       >
-                        <ng-icon
-                          [name]="
-                            copiedKey() === row.original.key + ':username'
-                              ? 'matCheckRound'
-                              : 'matContentCopyRound'
-                          "
-                          [class]="
-                            copiedKey() === row.original.key + ':username'
-                              ? 'text-success-readable size-4'
-                              : 'size-4'
-                          "
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </div>
-                  }
-
-                  @if (row.original.password) {
-                    <div
-                      class="border-border/70 bg-muted/35 flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1.5 pr-1 pl-3"
-                    >
-                      <div class="min-w-0 flex-1">
-                        <span
-                          class="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase"
-                        >
-                          Pass
-                        </span>
-                        <span class="block min-w-0 truncate font-mono text-xs tracking-wide">
-                          {{
-                            revealedIds().has(row.original.key)
-                              ? row.original.password
-                              : "••••••••••••"
-                          }}
-                        </span>
-                      </div>
-                      <div class="flex shrink-0 items-center">
+                        <div class="min-w-0 flex-1">
+                          <span
+                            class="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase"
+                          >
+                            User
+                          </span>
+                          <span
+                            class="block min-w-0 truncate text-xs font-medium"
+                            [title]="row.original.username"
+                          >
+                            {{ row.original.username }}
+                          </span>
+                        </div>
                         <button
                           hlmBtn
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          class="size-11 rounded-lg"
-                          (click)="toggleReveal.emit(row.original.key)"
-                          [attr.aria-label]="
-                            (revealedIds().has(row.original.key) ? 'Hide' : 'Show') +
-                            ' password for ' +
-                            row.original.name
-                          "
+                          class="size-11 shrink-0 rounded-lg"
+                          (click)="onCopyField(row.original.key, 'username', row.original.username)"
+                          [attr.aria-label]="'Copy username for ' + row.original.name"
                         >
                           <ng-icon
                             [name]="
-                              revealedIds().has(row.original.key)
-                                ? 'matVisibilityOffRound'
-                                : 'matVisibilityRound'
-                            "
-                            class="size-4"
-                            aria-hidden="true"
-                          />
-                        </button>
-                        <button
-                          hlmBtn
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          class="size-11 rounded-lg"
-                          (click)="
-                            onCopyField(row.original.key, 'password', row.original.password)
-                          "
-                          [attr.aria-label]="
-                            (copiedKey() === row.original.key + ':password'
-                              ? 'Copied password for '
-                              : 'Copy password for ') + row.original.name
-                          "
-                        >
-                          <ng-icon
-                            [name]="
-                              copiedKey() === row.original.key + ':password'
+                              copiedKey() === row.original.key + ':username'
                                 ? 'matCheckRound'
                                 : 'matContentCopyRound'
                             "
                             [class]="
-                              copiedKey() === row.original.key + ':password'
+                              copiedKey() === row.original.key + ':username'
                                 ? 'text-success-readable size-4'
                                 : 'size-4'
                             "
@@ -766,190 +721,270 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                           />
                         </button>
                       </div>
-                    </div>
-                  }
-                </div>
-              }
+                    }
 
-              <!-- Status & footer actions -->
-              <footer
-                class="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5"
-              >
-                <ng-container
-                  [ngTemplateOutlet]="statusBadges"
-                  [ngTemplateOutletContext]="{ $implicit: row.original }"
-                />
-                <div class="ml-auto flex items-center gap-1.5">
-                  <button
-                    hlmBtn
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    class="min-h-11 px-3"
-                    (click)="editRow.emit(row.original)"
-                    [attr.aria-label]="'Edit ' + row.original.name"
-                  >
-                    <ng-icon name="matEditRound" class="size-3.5" aria-hidden="true" />
-                    Edit
-                  </button>
-                  <button
-                    hlmBtn
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    class="hover:bg-destructive/10 hover:text-destructive-readable hover:border-destructive/40 min-h-11 px-3"
-                    (click)="deleteRow.emit(row.original)"
-                    [attr.aria-label]="'Delete ' + row.original.name"
-                  >
-                    <ng-icon name="matDeleteRound" class="size-3.5" aria-hidden="true" />
-                    Delete
-                  </button>
-                </div>
-              </footer>
-            </article>
-          }
-        </div>
-
-        <!-- Dense sticky-header desktop data table -->
-        <div
-          hlmTableContainer
-          tabindex="0"
-          role="region"
-          aria-label="Vault items table"
-          [class.vl-compact]="compact()"
-          class="vl-table-shell border-border scroll-shadow-y hidden max-h-[640px] [scrollbar-gutter:stable] overflow-auto overscroll-contain rounded-xl border @[44rem]:block"
-        >
-          <table hlmTable class="vl-table">
-            <thead hlmTHead class="sticky top-0 z-[5]">
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr class="border-border/80 hover:bg-transparent">
-                  @for (header of headerGroup.headers; track header.id) {
-                    <th
-                      hlmTh
-                      scope="col"
-                      [attr.aria-sort]="
-                        header.column.getCanSort()
-                          ? header.column.getIsSorted() === 'asc'
-                            ? 'ascending'
-                            : header.column.getIsSorted() === 'desc'
-                              ? 'descending'
-                              : 'none'
-                          : null
-                      "
-                      [class]="
-                        header.id === 'actions'
-                          ? 'text-right'
-                          : header.id === 'select'
-                            ? 'w-11'
-                            : ''
-                      "
-                    >
-                      @if (!header.isPlaceholder) {
-                        @if (header.column.getCanSort()) {
-                          <button
-                            type="button"
-                            class="group hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-8 items-center gap-1 rounded px-1 -mx-1 font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                            (click)="header.column.getToggleSortingHandler()?.($event)"
+                    @if (row.original.password) {
+                      <div
+                        class="border-border/70 bg-muted/35 flex min-w-0 items-center justify-between gap-2 rounded-lg border py-1.5 pr-1 pl-3"
+                      >
+                        <div class="min-w-0 flex-1">
+                          <span
+                            class="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase"
                           >
+                            Pass
+                          </span>
+                          <span class="block min-w-0 truncate font-mono text-xs tracking-wide">
+                            {{
+                              revealedIds().has(row.original.key)
+                                ? row.original.password
+                                : "••••••••••••"
+                            }}
+                          </span>
+                        </div>
+                        <div class="flex shrink-0 items-center">
+                          <button
+                            hlmBtn
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            class="size-11 rounded-lg"
+                            (click)="toggleReveal.emit(row.original.key)"
+                            [attr.aria-label]="
+                              (revealedIds().has(row.original.key) ? 'Hide' : 'Show') +
+                              ' password for ' +
+                              row.original.name
+                            "
+                          >
+                            <ng-icon
+                              [name]="
+                                revealedIds().has(row.original.key)
+                                  ? 'matVisibilityOffRound'
+                                  : 'matVisibilityRound'
+                              "
+                              class="size-4"
+                              aria-hidden="true"
+                            />
+                          </button>
+                          <button
+                            hlmBtn
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            class="size-11 rounded-lg"
+                            (click)="
+                              onCopyField(row.original.key, 'password', row.original.password)
+                            "
+                            [attr.aria-label]="
+                              (copiedKey() === row.original.key + ':password'
+                                ? 'Copied password for '
+                                : 'Copy password for ') + row.original.name
+                            "
+                          >
+                            <ng-icon
+                              [name]="
+                                copiedKey() === row.original.key + ':password'
+                                  ? 'matCheckRound'
+                                  : 'matContentCopyRound'
+                              "
+                              [class]="
+                                copiedKey() === row.original.key + ':password'
+                                  ? 'text-success-readable size-4'
+                                  : 'size-4'
+                              "
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <!-- Status & footer actions -->
+                <footer
+                  class="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="statusBadges"
+                    [ngTemplateOutletContext]="{ $implicit: row.original }"
+                  />
+                  <div class="ml-auto flex items-center gap-1.5">
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      class="min-h-11 px-3"
+                      (click)="editRow.emit(row.original)"
+                      [attr.aria-label]="'Edit ' + row.original.name"
+                    >
+                      <ng-icon name="matEditRound" class="size-3.5" aria-hidden="true" />
+                      Edit
+                    </button>
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      class="hover:bg-destructive/10 hover:text-destructive-readable hover:border-destructive/40 min-h-11 px-3"
+                      (click)="deleteRow.emit(row.original)"
+                      [attr.aria-label]="'Delete ' + row.original.name"
+                    >
+                      <ng-icon name="matDeleteRound" class="size-3.5" aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
+                </footer>
+              </article>
+            }
+          </div>
+
+          <!-- Dense sticky-header desktop data table -->
+          <div
+            hlmTableContainer
+            tabindex="0"
+            role="region"
+            aria-label="Vault items table"
+            [class.vl-compact]="compact()"
+            class="scroll-shadow-y hidden max-h-[640px] [scrollbar-gutter:stable] overflow-auto overscroll-contain @[44rem]:block"
+          >
+            <table hlmTable class="vl-table">
+              <thead
+                hlmTHead
+                class="bg-muted/85 border-border sticky top-0 z-10 border-b backdrop-blur-sm"
+              >
+                @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+                  <tr hlmTr class="border-border/80 hover:bg-transparent">
+                    @for (header of headerGroup.headers; track header.id) {
+                      <th
+                        hlmTh
+                        scope="col"
+                        [attr.aria-sort]="
+                          header.column.getCanSort()
+                            ? header.column.getIsSorted() === 'asc'
+                              ? 'ascending'
+                              : header.column.getIsSorted() === 'desc'
+                                ? 'descending'
+                                : 'none'
+                            : null
+                        "
+                        [class]="
+                          header.id === 'actions'
+                            ? 'text-right'
+                            : header.id === 'select'
+                              ? 'w-11'
+                              : ''
+                        "
+                      >
+                        @if (!header.isPlaceholder) {
+                          @if (header.column.getCanSort()) {
+                            <button
+                              type="button"
+                              class="group hover:text-foreground focus-visible:ring-ring/50 -mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                              (click)="header.column.getToggleSortingHandler()?.($event)"
+                            >
+                              <ng-container *flexRenderHeader="header; let text">
+                                {{ text }}
+                              </ng-container>
+                              @if (header.column.getIsSorted() === "asc") {
+                                <ng-icon
+                                  name="matArrowUpwardRound"
+                                  class="text-primary-readable size-3.5 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              } @else if (header.column.getIsSorted() === "desc") {
+                                <ng-icon
+                                  name="matArrowDownwardRound"
+                                  class="text-primary-readable size-3.5 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              } @else {
+                                <ng-icon
+                                  name="matSwapVertRound"
+                                  class="text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground size-3.5 shrink-0 transition-colors motion-reduce:transition-none"
+                                  aria-hidden="true"
+                                />
+                              }
+                            </button>
+                          } @else {
                             <ng-container *flexRenderHeader="header; let text">
                               {{ text }}
                             </ng-container>
-                            @if (header.column.getIsSorted() === "asc") {
-                              <ng-icon
-                                name="matArrowUpwardRound"
-                                class="text-primary-readable size-3.5 shrink-0"
-                                aria-hidden="true"
-                              />
-                            } @else if (header.column.getIsSorted() === "desc") {
-                              <ng-icon
-                                name="matArrowDownwardRound"
-                                class="text-primary-readable size-3.5 shrink-0"
-                                aria-hidden="true"
-                              />
-                            } @else {
-                              <ng-icon
-                                name="matSwapVertRound"
-                                class="text-muted-foreground size-3.5 shrink-0 opacity-45 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                                aria-hidden="true"
-                              />
-                            }
-                          </button>
-                        } @else {
-                          <ng-container *flexRenderHeader="header; let text">
-                            {{ text }}
-                          </ng-container>
+                          }
                         }
-                      }
-                    </th>
-                  }
-                </tr>
-              }
-            </thead>
-            <tbody hlmTBody class="divide-border/60 divide-y">
-              @for (row of table.getRowModel().rows; track row.original.key) {
-                <tr
-                  hlmTr
-                  class="content-auto group/row"
-                  [attr.data-state]="row.getIsSelected() ? 'selected' : null"
-                >
-                  @for (cell of row.getAllCells(); track cell.id) {
-                    <td hlmTd [class]="cell.column.id === 'actions' ? 'text-right' : ''">
-                      <ng-container *flexRenderCell="cell; let value">
-                        {{ value }}
-                      </ng-container>
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-
-      <!-- Pagination Controls -->
-      @if (rows().length > 0) {
-        <div
-          class="border-border bg-card text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs shadow-2xs"
-        >
-          <span class="tabular-nums">
-            Showing {{ pageRangeStart() }}–{{ pageRangeEnd() }} of {{ rows().length }}
-            {{ rows().length === 1 ? "item" : "items" }} · Page {{ pagination().pageIndex + 1 }} of
-            {{ table.getPageCount() }}
-          </span>
-          <div class="flex items-center gap-2">
-            <hlm-native-select
-              size="sm"
-              [value]="String(pagination().pageSize)"
-              (valueChange)="onPageSizeChange($event)"
-              aria-label="Rows per page"
-            >
-              <option hlmNativeSelectOption value="10">10 / page</option>
-              <option hlmNativeSelectOption value="25">25 / page</option>
-              <option hlmNativeSelectOption value="50">50 / page</option>
-            </hlm-native-select>
-            <button
-              hlmBtn
-              variant="outline"
-              size="xs"
-              class="min-h-8"
-              aria-label="Previous page"
-              [disabled]="!table.getCanPreviousPage()"
-              (click)="table.previousPage()"
-            >
-              Previous
-            </button>
-            <button
-              hlmBtn
-              variant="outline"
-              size="xs"
-              class="min-h-8"
-              aria-label="Next page"
-              [disabled]="!table.getCanNextPage()"
-              (click)="table.nextPage()"
-            >
-              Next
-            </button>
+                      </th>
+                    }
+                  </tr>
+                }
+              </thead>
+              <tbody hlmTBody class="divide-border/60 divide-y">
+                @for (row of table.getRowModel().rows; track row.original.key) {
+                  <tr
+                    hlmTr
+                    class="content-auto group/row"
+                    [attr.data-attention]="rowAttentionState(row.original)"
+                    [attr.data-state]="row.getIsSelected() ? 'selected' : null"
+                  >
+                    @for (cell of row.getAllCells(); track cell.id) {
+                      <td hlmTd [class]="cell.column.id === 'actions' ? 'text-right' : ''">
+                        <ng-container *flexRenderCell="cell; let value">
+                          {{ value }}
+                        </ng-container>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
           </div>
+
+          <!-- Pagination Controls -->
+          @if (rows().length > 0) {
+            <div
+              class="border-border/85 bg-muted/25 text-muted-foreground @[44rem]:border-t-border/75 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs @[44rem]:mt-0 @[44rem]:rounded-none @[44rem]:border-0 @[44rem]:border-t"
+            >
+              <span class="tabular-nums">
+                Showing {{ pageRangeStart() }}–{{ pageRangeEnd() }} of {{ rows().length }}
+                {{ rows().length === 1 ? "item" : "items" }} · Page
+                {{ pagination().pageIndex + 1 }} of
+                {{ table.getPageCount() }}
+              </span>
+              <div class="flex items-center gap-2">
+                <hlm-native-select
+                  size="sm"
+                  [value]="String(pagination().pageSize)"
+                  (valueChange)="onPageSizeChange($event)"
+                  aria-label="Rows per page"
+                >
+                  <option hlmNativeSelectOption value="10">10 / page</option>
+                  <option hlmNativeSelectOption value="25">25 / page</option>
+                  <option hlmNativeSelectOption value="50">50 / page</option>
+                </hlm-native-select>
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="xs"
+                  class="min-h-8"
+                  aria-label="Previous page"
+                  [disabled]="!table.getCanPreviousPage()"
+                  (click)="table.previousPage()"
+                >
+                  Previous
+                </button>
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="xs"
+                  class="min-h-8"
+                  aria-label="Next page"
+                  [disabled]="!table.getCanNextPage()"
+                  (click)="table.nextPage()"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          }
         </div>
       }
     </div>
@@ -1198,9 +1233,7 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
     <ng-template #passwordCell let-context>
       @if (context.row.original.password) {
         <div class="vl-pass-chip inline-flex items-center gap-0.5 rounded-lg py-0.5 pr-0.5 pl-2">
-          <span
-            class="inline-block max-w-40 truncate align-bottom font-mono text-xs tracking-wide"
-          >
+          <span class="inline-block max-w-40 truncate align-bottom font-mono text-xs tracking-wide">
             {{
               revealedIds().has(context.row.original.key)
                 ? context.row.original.password
@@ -1572,6 +1605,12 @@ export class VaultExplorerComponent {
         if (changed) this.rowSelection.set(next);
       });
     });
+  }
+
+  protected rowAttentionState(row: ExplorerRow): "critical" | "warning" | null {
+    if (row.isBreached || row.isWeak) return "critical";
+    if (row.isReused || row.isDup) return "warning";
+    return null;
   }
 
   protected avatarInitial(name: string): string {

@@ -271,7 +271,7 @@
     </div>
     } @if (!store.vaultData() && drafts()?.hasDraft()) {
     <section
-      class="border-primary/30 bg-primary/5 flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center sm:p-5"
+      class="border-primary/30 bg-primary/5 flex flex-col justify-between gap-4 rounded-2xl border p-4 shadow-xs ring-1 ring-black/[0.03] ring-inset sm:flex-row sm:items-center sm:p-5 dark:ring-white/[0.04]"
       aria-label="Recover saved session"
     >
       <div class="max-w-2xl">
@@ -320,8 +320,17 @@
       </div>
     </section>
     } @if (coverageOpen()) {
-    <section id="export-coverage-panel" hlmCard size="sm" aria-label="Export format comparison">
-      <div hlmCardHeader class="flex flex-row flex-wrap items-center justify-between gap-3">
+    <section
+      id="export-coverage-panel"
+      hlmCard
+      size="sm"
+      class="border-border/85 overflow-hidden rounded-2xl shadow-sm"
+      aria-label="Export format comparison"
+    >
+      <div
+        hlmCardHeader
+        class="border-border/75 bg-muted/25 flex flex-row flex-wrap items-center justify-between gap-3 border-b"
+      >
         <div>
           <h2 hlmCardTitle>Compare supported export formats</h2>
           <p hlmCardDescription>
@@ -389,24 +398,33 @@
         </div>
         }
         <div
-          class="responsive-table-wrap"
+          class="responsive-table-wrap border-border/80 overflow-hidden rounded-xl border"
           tabindex="0"
           role="region"
           aria-label="Export format comparison table"
         >
           <table class="w-full text-left text-sm">
-            <thead>
+            <thead class="bg-muted/50 text-xs">
               <tr>
-                <th scope="col" class="py-2 pr-3">Format</th>
-                <th scope="col" class="py-2 pr-3">Round-trip results</th>
-                <th scope="col" class="py-2 text-right">Target</th>
+                <th scope="col" class="py-2.5 pr-3 pl-3.5 font-semibold">Format</th>
+                <th scope="col" class="py-2.5 pr-3 font-semibold">Round-trip results</th>
+                <th scope="col" class="py-2.5 pr-3.5 text-right font-semibold">Target</th>
               </tr>
             </thead>
             <tbody>
               @for (result of filteredRoundTripCoverage(); track result.ok ? result.report.format :
               result.formatName) {
-              <tr class="border-t align-top">
-                <th scope="row" class="py-2 pr-3 font-medium">
+              <tr
+                [class]="
+                  'border-border/75 hover:bg-muted/25 border-t border-l-[3px] align-top transition-colors ' +
+                  (isLosslessCoverage(result)
+                    ? 'border-l-success'
+                    : result.ok
+                      ? 'border-l-warning'
+                      : 'border-l-destructive')
+                "
+              >
+                <th scope="row" class="py-2.5 pr-3 pl-3.5 font-medium">
                   <div class="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
                     <span>{{ result.ok ? result.report.formatName : result.formatName }}</span>
                     @if (isLosslessCoverage(result)) {
@@ -515,7 +533,12 @@
             <h1>{{ activeSection().label }}</h1>
             <p>{{ activeSection().description }}</p>
           </div>
-          <span class="workspace-local-note hidden sm:inline">Local-first workspace</span>
+          <span
+            class="border-border/80 bg-background/80 text-muted-foreground hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium sm:inline-flex"
+          >
+            <ng-icon name="matShieldRound" class="text-primary size-3.5" aria-hidden="true" />
+            Local-first workspace
+          </span>
         </header>
         <div hlmCardContent class="pt-3 pb-4">
           <div [hidden]="activeSection().id !== 'items'">
@@ -549,28 +572,34 @@
                 >
                   <button
                     hlmTabsTrigger="lint"
-                    class="flex-none shrink-0 px-1.5 text-xs sm:px-3 sm:text-sm"
+                    class="flex-none shrink-0 px-2 text-xs sm:px-3.5 sm:text-sm"
                   >
                     Vault checks
-                    <span class="text-muted-foreground ml-1 tabular-nums">
+                    <span
+                      class="bg-muted text-muted-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums"
+                    >
                       {{ store.lintResult()?.counts?.total ?? 0 }}
                     </span>
                   </button>
                   <button
                     hlmTabsTrigger="duplicates"
-                    class="flex-none shrink-0 px-1.5 text-xs sm:px-3 sm:text-sm"
+                    class="flex-none shrink-0 px-2 text-xs sm:px-3.5 sm:text-sm"
                   >
                     Duplicates
-                    <span class="text-muted-foreground ml-1 tabular-nums">
+                    <span
+                      class="bg-muted text-muted-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums"
+                    >
                       {{ store.duplicateGroups().length }}
                     </span>
                   </button>
                   <button
                     hlmTabsTrigger="security"
-                    class="flex-none shrink-0 px-1.5 text-xs sm:px-3 sm:text-sm"
+                    class="flex-none shrink-0 px-2 text-xs sm:px-3.5 sm:text-sm"
                   >
                     Security &amp; links
-                    <span class="text-muted-foreground ml-1 tabular-nums">
+                    <span
+                      class="bg-muted text-muted-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums"
+                    >
                       {{ securityIssueCount() }}
                     </span>
                   </button>
@@ -761,7 +790,7 @@
 
   <footer
     id="privacy-note"
-    class="app-footer border-border text-muted-foreground mt-auto border-t py-5 text-xs"
+    class="app-footer border-border/80 bg-muted/20 text-muted-foreground mt-auto border-t py-6 text-xs"
   >
     <div class="app-footer-content">
       <div class="app-footer-brand">

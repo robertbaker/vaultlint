@@ -55,31 +55,49 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
   ],
   styles: `
     .vl-panel-card {
-      border-radius: 0.75rem;
+      border-radius: 1rem;
       border-color: color-mix(in oklab, var(--border) 88%, transparent);
       box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--foreground) 4%, transparent);
+      overflow: hidden;
     }
-    .vl-icon-badge {
+    .vl-card-header-band {
+      background: color-mix(in oklab, var(--muted) 25%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+    }
+    .vl-step-badge {
       display: inline-grid;
       place-items: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 0.5rem;
-      background: color-mix(in oklab, var(--primary) 12%, transparent);
-      color: var(--primary-text);
-      border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: color-mix(in oklab, var(--muted) 90%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
       flex-shrink: 0;
+      transition:
+        background-color 150ms ease,
+        color 150ms ease,
+        border-color 150ms ease;
+    }
+    .vl-step-badge[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: transparent;
     }
     .vl-dropzone {
       border-radius: 0.75rem;
       border: 1.5px dashed color-mix(in oklab, var(--border) 95%, transparent);
-      background: color-mix(in oklab, var(--muted) 26%, transparent);
+      background: color-mix(in oklab, var(--muted) 25%, transparent);
       transition:
         border-color 150ms ease,
         background-color 150ms ease;
     }
-    .vl-dropzone:hover {
-      border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+    .vl-dropzone:hover,
+    .vl-dropzone:focus-within {
+      border-color: color-mix(in oklab, var(--primary) 50%, var(--border));
       background: color-mix(in oklab, var(--primary) 4%, var(--card));
     }
     .vl-dropzone[data-drag="true"] {
@@ -96,22 +114,32 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
       color: var(--primary-text);
       border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
     }
-    .vl-step-chip {
-      border-radius: 0.625rem;
-      border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
-      background: color-mix(in oklab, var(--muted) 22%, transparent);
+    .vl-option-card {
+      border-radius: 0.75rem;
+      border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+      background: var(--background);
       transition:
         border-color 150ms ease,
-        background-color 150ms ease;
+        background-color 150ms ease,
+        box-shadow 150ms ease;
     }
-    .vl-step-chip[data-active="true"] {
-      border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
-      background: color-mix(in oklab, var(--primary) 7%, var(--card));
+    .vl-option-card:hover {
+      border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+      background: color-mix(in oklab, var(--primary) 3%, var(--background));
+    }
+    .vl-option-card:has(:checked) {
+      border-color: color-mix(in oklab, var(--primary) 65%, var(--border));
+      background: color-mix(in oklab, var(--primary) 6%, var(--card));
+      box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--primary) 12%, transparent);
+    }
+    .vl-option-card:has(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
     }
     .vl-stat-tile {
-      border-radius: 0.625rem;
-      border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
-      background: color-mix(in oklab, var(--background) 85%, transparent);
+      border-radius: 0.75rem;
+      border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+      background: color-mix(in oklab, var(--background) 90%, transparent);
     }
   `,
   template: `
@@ -121,79 +149,26 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
         size="sm"
         [class]="
           dragOver()
-            ? 'vl-panel-card border-primary bg-primary/5 ring-primary/30 ring-2 transition-colors'
-            : 'vl-panel-card transition-colors'
+            ? 'vl-panel-card border-primary bg-primary/5 ring-primary/30 gap-0 py-0 ring-2 transition-colors'
+            : 'vl-panel-card gap-0 py-0 transition-colors'
         "
         (dragover)="onDragOver($event)"
         (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
       >
-        <div hlmCardHeader class="border-border/60 border-b pb-3.5">
+        <div hlmCardHeader class="vl-card-header-band px-5 py-4">
           <div class="flex items-start gap-3">
-            <span class="vl-icon-badge" aria-hidden="true">
-              <ng-icon name="matCompareArrowsRound" class="size-4.5" />
-            </span>
+            <span class="vl-step-badge" data-active="true" aria-hidden="true">1</span>
             <div class="min-w-0">
-              <h3 hlmCardTitle class="text-balance">Compare and merge another vault</h3>
+              <h3 hlmCardTitle class="text-balance">Load incoming vault</h3>
               <p hlmCardDescription class="mt-0.5 text-pretty">
-                Drop or choose an unencrypted export. vaultlint previews matching entries and adds
-                only entries that do not match the current vault. Choose how to handle fields that
-                differ.
+                Drop or choose an unencrypted export. vaultlint compares entries against your
+                current vault locally in your browser.
               </p>
             </div>
           </div>
         </div>
-        <div hlmCardContent class="space-y-4 pt-4">
-          <ol class="grid gap-2 text-xs @md:grid-cols-3" aria-label="Merge workflow steps">
-            <li class="vl-step-chip flex items-center gap-2.5 px-3 py-2" [attr.data-active]="!preview()">
-              <span
-                class="bg-primary text-primary-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
-                aria-hidden="true"
-                >1</span
-              >
-              <span class="min-w-0">
-                <strong class="block font-medium">Choose export</strong>
-                <span class="text-muted-foreground">Load a second vault file</span>
-              </span>
-            </li>
-            <li
-              class="vl-step-chip flex items-center gap-2.5 px-3 py-2"
-              [attr.data-active]="Boolean(preview())"
-            >
-              <span
-                [class]="
-                  preview()
-                    ? 'bg-primary text-primary-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums'
-                    : 'bg-muted text-muted-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums'
-                "
-                aria-hidden="true"
-                >2</span
-              >
-              <span class="min-w-0">
-                <strong class="block font-medium">Review matches</strong>
-                <span class="text-muted-foreground">Resolve field conflicts</span>
-              </span>
-            </li>
-            <li
-              class="vl-step-chip flex items-center gap-2.5 px-3 py-2"
-              [attr.data-active]="Boolean(preview())"
-            >
-              <span
-                [class]="
-                  preview()
-                    ? 'bg-primary text-primary-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums'
-                    : 'bg-muted text-muted-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums'
-                "
-                aria-hidden="true"
-                >3</span
-              >
-              <span class="min-w-0">
-                <strong class="block font-medium">Apply merge</strong>
-                <span class="text-muted-foreground">Undo anytime in Activity</span>
-              </span>
-            </li>
-          </ol>
-
+        <div hlmCardContent class="space-y-4 p-5">
           <div
             class="vl-dropzone flex flex-col items-center gap-3 px-4 py-6 text-center @lg:flex-row @lg:justify-between @lg:px-5 @lg:text-left"
             [attr.data-drag]="dragOver()"
@@ -211,7 +186,9 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                       : "Drop an unencrypted vault export to compare"
                   }}
                 </p>
-                <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs @lg:justify-start">
+                <div
+                  class="flex flex-wrap items-center justify-center gap-1.5 text-xs @lg:justify-start"
+                >
                   <span class="text-muted-foreground">Supported:</span>
                   <span hlmBadge variant="secondary" size="sm" class="font-mono">.json</span>
                   <span hlmBadge variant="secondary" size="sm" class="font-mono">.csv</span>
@@ -234,12 +211,21 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
 
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-muted-foreground flex items-center gap-1.5 text-xs">
-              <ng-icon name="matLockRound" class="text-primary size-3.5 shrink-0" aria-hidden="true" />
+              <ng-icon
+                name="matLockRound"
+                class="text-primary size-3.5 shrink-0"
+                aria-hidden="true"
+              />
               Processed locally in your browser. Nothing is uploaded.
             </p>
+            @if (incomingLabel()) {
+              <span hlmBadge variant="outline" size="sm" class="font-mono">
+                {{ incomingLabel() }}
+              </span>
+            }
           </div>
 
-          <details class="animated-details border-border/80 group rounded-lg border">
+          <details class="animated-details border-border/80 group rounded-xl border">
             <summary
               class="hover:bg-muted/40 flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-xs font-medium [&::-webkit-details-marker]:hidden"
             >
@@ -271,7 +257,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
 
           @if (parsing()) {
             <p
-              class="text-muted-foreground border-border/70 bg-muted/20 rounded-lg border px-3.5 py-2.5 text-xs"
+              class="text-muted-foreground border-border/70 bg-muted/20 rounded-xl border px-3.5 py-2.5 text-xs"
               role="status"
               aria-live="polite"
             >
@@ -281,23 +267,36 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
 
           @if (error()) {
             <p
-              class="border-destructive/40 bg-destructive/5 text-destructive-readable rounded-lg border p-3 text-sm"
+              class="border-destructive/40 bg-destructive/5 text-destructive-readable rounded-xl border p-3 text-sm"
               role="alert"
             >
               {{ error() }}
             </p>
           }
+        </div>
+      </section>
 
+      <section hlmCard size="sm" class="vl-panel-card gap-0 py-0">
+        <div hlmCardHeader class="vl-card-header-band px-5 py-4">
+          <div class="flex items-start gap-3">
+            <span class="vl-step-badge" [attr.data-active]="Boolean(preview())" aria-hidden="true"
+              >2</span
+            >
+            <div class="min-w-0">
+              <h3 hlmCardTitle class="text-balance">Configure merge options</h3>
+              <p hlmCardDescription class="mt-0.5 text-pretty">
+                Inspect match statistics, choose a default conflict strategy, and review any
+                possible duplicates before merging.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div hlmCardContent class="space-y-4 p-5">
           @if (preview(); as result) {
             <div
-              class="border-border/80 bg-muted/25 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border px-4 py-3 text-sm"
+              class="border-border/75 bg-muted/25 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border px-4 py-3 text-sm"
               aria-label="Before and after"
             >
-              @if (incomingLabel()) {
-                <span class="text-muted-foreground w-full font-mono text-xs">{{
-                  incomingLabel()
-                }}</span>
-              }
               <span class="text-muted-foreground">Current vault</span>
               <strong class="tabular-nums">{{ currentCount() }}</strong>
               <ng-icon
@@ -336,7 +335,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
               <div
                 [class]="
                   result.candidates.length > 0
-                    ? 'border-warning/40 bg-warning/10 text-warning-readable rounded-[0.625rem] border p-3.5'
+                    ? 'border-warning/40 bg-warning/10 text-warning-readable rounded-xl border p-3.5'
                     : 'vl-stat-tile p-3.5'
                 "
               >
@@ -348,7 +347,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
             </div>
 
             @if (conflictingMatches().length > 0) {
-              <div class="border-border/80 bg-background/60 space-y-3 rounded-xl border p-4">
+              <div class="border-border/75 bg-muted/20 space-y-3 rounded-xl border p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <h4 class="text-sm font-semibold text-balance">
@@ -358,33 +357,63 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                       {{ conflictingMatches().length }}
                     </span>
                   </div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <button
-                      hlmBtn
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      class="touch-target"
-                      (click)="setAllMatchedConflicts(result, 'current')"
-                    >
-                      Keep all current
-                    </button>
-                    <button
-                      hlmBtn
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      class="touch-target"
-                      (click)="setAllMatchedConflicts(result, 'incoming')"
-                    >
-                      Use all incoming
-                    </button>
-                  </div>
                 </div>
 
-                <div class="divide-border/70 divide-y">
+                <fieldset class="space-y-2">
+                  <legend
+                    class="text-muted-foreground text-[11px] font-medium tracking-wide uppercase"
+                  >
+                    Default conflict strategy
+                  </legend>
+                  <div class="grid gap-2 @md:grid-cols-2">
+                    <label
+                      class="vl-option-card flex cursor-pointer items-start gap-2.5 p-3 text-xs"
+                    >
+                      <input
+                        type="radio"
+                        name="migration-conflict-strategy"
+                        class="accent-primary mt-0.5 size-4 shrink-0"
+                        value="current"
+                        [checked]="conflictStrategy() === 'current'"
+                        (change)="setAllMatchedConflicts(result, 'current')"
+                      />
+                      <span class="min-w-0">
+                        <strong class="text-foreground block text-sm font-medium">
+                          Keep all current
+                        </strong>
+                        <span class="text-muted-foreground mt-0.5 block text-pretty">
+                          Preserve existing fields in your open vault for every conflict.
+                        </span>
+                      </span>
+                    </label>
+                    <label
+                      class="vl-option-card flex cursor-pointer items-start gap-2.5 p-3 text-xs"
+                    >
+                      <input
+                        type="radio"
+                        name="migration-conflict-strategy"
+                        class="accent-primary mt-0.5 size-4 shrink-0"
+                        value="incoming"
+                        [checked]="conflictStrategy() === 'incoming'"
+                        (change)="setAllMatchedConflicts(result, 'incoming')"
+                      />
+                      <span class="min-w-0">
+                        <strong class="text-foreground block text-sm font-medium">
+                          Use all incoming
+                        </strong>
+                        <span class="text-muted-foreground mt-0.5 block text-pretty">
+                          Overwrite differing fields with values from the incoming export.
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div
+                  class="border-border/70 bg-background divide-border/70 divide-y rounded-xl border px-3.5"
+                >
                   @for (match of conflictingMatches(); track match.incomingIndex) {
-                    <div class="space-y-2.5 py-3 first:pt-0 last:pb-0">
+                    <div class="space-y-2.5 py-3">
                       <div class="flex flex-wrap items-baseline justify-between gap-2">
                         <p class="text-sm font-medium">{{ match.currentName }}</p>
                         <span hlmBadge variant="outline" size="sm">
@@ -397,7 +426,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                       <div class="grid gap-2 @md:grid-cols-2">
                         @for (field of match.conflicts; track field) {
                           <div
-                            class="border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs"
+                            class="border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
                           >
                             <label
                               hlmLabel
@@ -410,7 +439,9 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                               size="sm"
                               [selectId]="'match-' + match.incomingIndex + '-' + field"
                               [value]="fieldChoice(match.incomingIndex, field)"
-                              (valueChange)="setFieldChoiceValue(match.incomingIndex, field, $event)"
+                              (valueChange)="
+                                setFieldChoiceValue(match.incomingIndex, field, $event)
+                              "
                               [aria-label]="field + ' choice for ' + match.currentName"
                             >
                               <option hlmNativeSelectOption value="current">Keep current</option>
@@ -426,7 +457,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
             }
 
             @if (result.candidates.length > 0) {
-              <div class="border-border/80 bg-background/60 space-y-3 rounded-xl border p-4">
+              <div class="border-border/75 bg-muted/20 space-y-3 rounded-xl border p-4">
                 <div>
                   <h4 class="text-sm font-semibold text-balance">Possible matches need review</h4>
                   <p class="text-muted-foreground mt-0.5 text-xs text-pretty">
@@ -434,10 +465,10 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                     choosing to merge.
                   </p>
                 </div>
-                <div class="divide-border/70 divide-y">
+                <div class="space-y-2">
                   @for (candidate of result.candidates; track candidate.incomingIndex) {
-                    <div class="space-y-2 py-2.5 first:pt-0 last:pb-0">
-                      <label class="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-sm">
+                    <div class="vl-option-card space-y-2 p-3">
+                      <label class="flex min-h-9 cursor-pointer items-start gap-2.5 text-sm">
                         <input
                           type="checkbox"
                           class="accent-primary mt-0.5 size-4 shrink-0"
@@ -463,7 +494,7 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                         <div class="ml-6 grid gap-2 @md:grid-cols-2">
                           @for (field of candidate.conflicts; track field) {
                             <div
-                              class="border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs"
+                              class="border-border/60 bg-background flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
                             >
                               <label
                                 hlmLabel
@@ -493,30 +524,67 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                 </div>
               </div>
             }
+          } @else {
+            <p
+              class="text-muted-foreground border-border/75 bg-muted/20 rounded-xl border border-dashed px-4 py-4 text-xs"
+            >
+              Load an incoming vault export in Step 1 to see match statistics and conflict options.
+            </p>
+          }
+        </div>
+      </section>
 
-            <div class="border-border/60 flex flex-wrap items-center gap-2.5 border-t pt-4">
-              <button
-                hlmBtn
-                type="button"
-                variant="default"
-                class="min-h-10"
-                [disabled]="!hasChanges(result)"
-                (click)="applyMigration()"
-              >
-                Apply migration ({{ selectedAdditions(result) }}
-                {{ selectedAdditions(result) === 1 ? "new item" : "new items" }})
-              </button>
-              <button
-                hlmBtn
-                type="button"
-                variant="outline"
-                class="min-h-10"
-                (click)="downloadDecisionReport(result)"
-              >
-                <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
-                Download decision report
-              </button>
+      <section hlmCard size="sm" class="vl-panel-card gap-0 py-0">
+        <div hlmCardHeader class="vl-card-header-band px-5 py-4">
+          <div class="flex items-start gap-3">
+            <span class="vl-step-badge" [attr.data-active]="Boolean(preview())" aria-hidden="true"
+              >3</span
+            >
+            <div class="min-w-0">
+              <h3 hlmCardTitle class="text-balance">Review &amp; apply</h3>
+              <p hlmCardDescription class="mt-0.5 text-pretty">
+                Apply the merge to your open vault (undoable anytime in Activity) or download a JSON
+                decision report.
+              </p>
             </div>
+          </div>
+        </div>
+        <div hlmCardContent class="p-5">
+          @if (preview(); as result) {
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="default"
+                  class="min-h-10"
+                  [disabled]="!hasChanges(result)"
+                  (click)="applyMigration()"
+                >
+                  Apply migration ({{ selectedAdditions(result) }}
+                  {{ selectedAdditions(result) === 1 ? "new item" : "new items" }})
+                </button>
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  class="bg-background min-h-10"
+                  (click)="downloadDecisionReport(result)"
+                >
+                  <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
+                  Download decision report
+                </button>
+              </div>
+              <span class="text-muted-foreground text-xs tabular-nums">
+                {{ currentCount() }} &rarr; {{ currentCount() + selectedAdditions(result) }} total
+                items
+              </span>
+            </div>
+          } @else {
+            <p class="text-muted-foreground text-xs">
+              Once an export is loaded and reviewed, you can apply the merge or export a decision
+              report here.
+            </p>
           }
         </div>
       </section>
@@ -550,6 +618,25 @@ export class MigrationPanelComponent {
   protected readonly conflictingMatches = computed(
     () => this.preview()?.matches.filter((match) => match.conflicts.length > 0) ?? [],
   );
+
+  protected readonly conflictStrategy = computed<"current" | "incoming" | "mixed">(() => {
+    const matches = this.conflictingMatches();
+    if (matches.length === 0) return "current";
+    const choices = this.choices();
+    let hasCurrent = false;
+    let hasIncoming = false;
+    for (const match of matches) {
+      for (const field of match.conflicts) {
+        if ((choices[match.incomingIndex]?.[field] ?? "current") === "incoming") {
+          hasIncoming = true;
+        } else {
+          hasCurrent = true;
+        }
+        if (hasCurrent && hasIncoming) return "mixed";
+      }
+    }
+    return hasIncoming ? "incoming" : "current";
+  });
 
   constructor() {
     // The preview is computed against a specific vault state; refresh it (and drop selections)

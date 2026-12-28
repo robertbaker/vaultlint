@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from "@angular/core";
-import { NgIcon } from "@ng-icons/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { matArrowForwardRound } from "@ng-icons/material-symbols/round";
 import { HlmButtonImports } from "@spartan-ng/helm/button";
 
 import type { ExplorerFilterMode, VaultTabId } from "../../core/vault.models";
@@ -21,6 +22,25 @@ interface StatCard {
 @Component({
   selector: "app-vault-stats",
   imports: [NgIcon, ...HlmButtonImports],
+  providers: [provideIcons({ matArrowForwardRound })],
+  styles: `
+    .stat-icon-chip {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid color-mix(in oklab, var(--tone) 24%, var(--border));
+      background: color-mix(in oklab, var(--tone) 10%, var(--card));
+      color: var(--tone);
+    }
+    .stat-card[data-tone="neutral"] .stat-icon-chip {
+      border-color: color-mix(in oklab, var(--border) 90%, transparent);
+      background: color-mix(in oklab, var(--muted) 55%, transparent);
+      color: var(--foreground);
+    }
+  `,
   template: `
     <section
       class="border-border/80 bg-card stats-panel @container rounded-2xl border p-4 shadow-sm ring-1 ring-black/[0.03] sm:p-5 dark:ring-white/[0.04]"
@@ -28,10 +48,10 @@ interface StatCard {
     >
       <div class="flex flex-col gap-5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
         <div class="flex min-w-0 items-start gap-4 sm:items-center sm:gap-5">
-          <div class="progress-ring-wrapper">
+          <div class="progress-ring-wrapper shrink-0">
             <progress
               class="progress-ring"
-              style="--size: 5rem; --thickness: 7px"
+              style="--size: 5.25rem; --thickness: 7px"
               [value]="healthScore()"
               max="100"
               aria-label="Password health score"
@@ -49,8 +69,12 @@ interface StatCard {
               class="progress-ring-content flex flex-col items-center leading-none"
               aria-hidden="true"
             >
-              <span class="text-xl font-bold tracking-tight tabular-nums">{{ healthScore() }}%</span>
-              <span class="text-muted-foreground mt-0.5 text-[0.6875rem] font-semibold">Health</span>
+              <span class="text-xl font-bold tracking-tight tabular-nums"
+                >{{ healthScore() }}%</span
+              >
+              <span class="text-muted-foreground mt-0.5 text-[0.6875rem] font-semibold"
+                >Health</span
+              >
             </span>
           </div>
 
@@ -139,16 +163,25 @@ interface StatCard {
           @for (card of cards(); track card.id; let i = $index) {
             <button
               type="button"
-              class="stat-card"
+              class="stat-card group min-h-[5.5rem]"
               [attr.data-tone]="card.tone"
               [style.--i]="i"
               (click)="jumpTo.emit(card.jump)"
             >
-              <span class="stat-card-head">
-                <span class="stat-card-label">{{ card.label }}</span>
-                <ng-icon [name]="card.icon" class="stat-card-icon" aria-hidden="true" />
+              <span class="stat-card-head w-full">
+                <span class="stat-card-label leading-tight">{{ card.label }}</span>
+                <span class="stat-icon-chip" aria-hidden="true">
+                  <ng-icon [name]="card.icon" class="size-3.5" />
+                </span>
               </span>
-              <strong class="stat-card-value">{{ card.value }}</strong>
+              <span class="mt-auto flex w-full items-end justify-between gap-2 pt-1">
+                <strong class="stat-card-value">{{ card.value }}</strong>
+                <ng-icon
+                  name="matArrowForwardRound"
+                  class="text-muted-foreground group-hover:text-foreground size-3.5 shrink-0 translate-x-0 transition-[color,transform] duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </span>
             </button>
           }
         </div>

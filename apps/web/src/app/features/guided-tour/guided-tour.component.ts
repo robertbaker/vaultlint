@@ -41,39 +41,58 @@ export type GuidedTourAction = "upload" | "export" | VaultTabId;
         aria-hidden="true"
       ></div>
       <div class="guided-tour-content">
-        <div class="guided-tour-topline">
-          <p>
-            Vaultlint guide <span aria-hidden="true">·</span> Step {{ step() + 1 }} of
-            {{ steps.length }} <span class="guided-tour-hint">· use ← → keys</span>
-          </p>
-          <button
-            hlmBtn
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            class="touch-target shrink-0"
-            aria-label="Close tour"
-            (click)="close()"
-          >
-            <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div class="guided-tour-progress" role="group" aria-label="Tour progress">
-          @for (tourStep of steps; track tourStep.title; let index = $index) {
+        <div class="guided-tour-header">
+          <div class="guided-tour-topline">
+            <p>
+              <span class="guided-tour-brand-dot" aria-hidden="true"></span>
+              Vaultlint guide <span aria-hidden="true">·</span> Step {{ step() + 1 }} of
+              {{ steps.length }} <span class="guided-tour-hint">· use ← → keys</span>
+            </p>
             <button
+              hlmBtn
               type="button"
-              class="guided-tour-progress-step"
-              [class.is-active]="step() === index"
-              [class.is-complete]="step() > index"
-              [attr.aria-current]="step() === index ? 'step' : null"
-              [attr.aria-label]="'Step ' + (index + 1) + ': ' + tourStep.title"
-              (click)="step.set(index)"
+              variant="outline"
+              size="icon-sm"
+              class="touch-target shrink-0"
+              aria-label="Close tour"
+              (click)="close()"
             >
-              <span aria-hidden="true">{{ index + 1 }}</span>
-              <span class="guided-tour-progress-label">{{ tourStep.shortTitle }}</span>
+              <ng-icon name="matCloseRound" class="size-4" aria-hidden="true" />
             </button>
-          }
+          </div>
+
+          <div class="guided-tour-progress" role="group" aria-label="Tour progress">
+            @for (tourStep of steps; track tourStep.title; let index = $index) {
+              <button
+                type="button"
+                class="guided-tour-progress-step"
+                [class.is-active]="step() === index"
+                [class.is-complete]="step() > index"
+                [attr.aria-current]="step() === index ? 'step' : null"
+                [attr.aria-label]="'Step ' + (index + 1) + ': ' + tourStep.title"
+                (click)="step.set(index)"
+              >
+                <span class="guided-tour-step-index" aria-hidden="true">
+                  @if (step() > index) {
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="size-3.5"
+                    >
+                      <path d="M3.5 8.5 6.5 11.5 12.5 5" />
+                    </svg>
+                  } @else {
+                    {{ index + 1 }}
+                  }
+                </span>
+                <span class="guided-tour-progress-label">{{ tourStep.shortTitle }}</span>
+              </button>
+            }
+          </div>
         </div>
 
         <section class="guided-tour-copy" aria-live="polite" aria-atomic="true">
@@ -81,15 +100,15 @@ export type GuidedTourAction = "upload" | "export" | VaultTabId;
             Step {{ step() + 1 }} · {{ currentStep().shortTitle }}
           </p>
           <h2 id="guided-tour-title">{{ currentStep().title }}</h2>
-          <p>{{ currentStep().description }}</p>
+          <p class="guided-tour-description">{{ currentStep().description }}</p>
           <ul class="guided-tour-highlights" aria-label="What you can do in this step">
             @for (item of currentStep().highlights; track item) {
               <li>{{ item }}</li>
             }
           </ul>
           <p class="guided-tour-tip">
-            <span aria-hidden="true">✓</span>
-            {{ currentStep().tip }}
+            <span class="guided-tour-tip-icon" aria-hidden="true">✓</span>
+            <span>{{ currentStep().tip }}</span>
           </p>
         </section>
 

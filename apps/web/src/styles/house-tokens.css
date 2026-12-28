@@ -36,30 +36,17 @@
     0 1px 2px oklch(0.18 0.02 258 / 0.05),
     0 1px 2px oklch(0 0 0 / 0.28)
   );
-  --av-ui-shadow-md: light-dark(
-    0 1px 2px oklch(0.18 0.02 258 / 0.04),
-    0 1px 2px oklch(0 0 0 / 0.3)
-  ),
-    light-dark(
-      0 4px 12px -2px oklch(0.18 0.02 258 / 0.07),
-      0 6px 16px -4px oklch(0 0 0 / 0.42)
-    );
-  --av-ui-shadow-lg: light-dark(
-    0 2px 6px oklch(0.18 0.02 258 / 0.05),
-    0 2px 6px oklch(0 0 0 / 0.32)
-  ),
-    light-dark(
-      0 12px 32px -6px oklch(0.18 0.02 258 / 0.12),
-      0 16px 40px -8px oklch(0 0 0 / 0.56)
-    );
+  --av-ui-shadow-md:
+    light-dark(0 1px 2px oklch(0.18 0.02 258 / 0.04), 0 1px 2px oklch(0 0 0 / 0.3)),
+    light-dark(0 4px 12px -2px oklch(0.18 0.02 258 / 0.07), 0 6px 16px -4px oklch(0 0 0 / 0.42));
+  --av-ui-shadow-lg:
+    light-dark(0 2px 6px oklch(0.18 0.02 258 / 0.05), 0 2px 6px oklch(0 0 0 / 0.32)),
+    light-dark(0 12px 32px -6px oklch(0.18 0.02 258 / 0.12), 0 16px 40px -8px oklch(0 0 0 / 0.56));
   /* Tinted surface strengths (matching Starwind's tint contract). */
   --tint-border: light-dark(28%, 42%);
   --tint-fill: light-dark(7%, 14%);
   /* Subtle elevated surface & hairline ring for crisp Starwind-style card framing. */
-  --surface-elevated: light-dark(
-    oklch(1 0 0),
-    color-mix(in oklab, var(--card) 94%, white 6%)
-  );
+  --surface-elevated: light-dark(oklch(1 0 0), color-mix(in oklab, var(--card) 94%, white 6%));
   --surface-subtle: light-dark(
     oklch(0.98 0.004 255),
     color-mix(in oklab, var(--background) 85%, var(--card))

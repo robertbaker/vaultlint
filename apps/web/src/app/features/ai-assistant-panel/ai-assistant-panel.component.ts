@@ -39,16 +39,26 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
       border-color: color-mix(in oklab, var(--border) 88%, transparent);
       box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
     }
-    .ai-band {
-      background: color-mix(in oklab, var(--muted) 28%, transparent);
+    .ai-task-card {
+      transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 120ms ease;
+    }
+    .ai-task-card:hover {
+      border-color: color-mix(in oklab, var(--primary) 34%, var(--border));
+      box-shadow: 0 4px 14px color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    .ai-task-card:active {
+      transform: translateY(0.5px);
     }
     .ai-icon-badge {
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 0.625rem;
+      width: 2.125rem;
+      height: 2.125rem;
+      border-radius: 0.75rem;
       border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
       background: color-mix(in oklab, var(--primary) 10%, transparent);
       color: var(--primary-readable, var(--primary));
@@ -58,21 +68,40 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
       background: color-mix(in oklab, var(--muted) 55%, transparent);
       color: var(--foreground);
     }
+    .ai-scope-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border-radius: 9999px;
+      border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+      background: color-mix(in oklab, var(--background) 85%, transparent);
+      padding: 0.125rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
     .ai-task-active {
       border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
       box-shadow:
         0 0 0 1px color-mix(in oklab, var(--primary) 24%, transparent),
-        0 4px 12px color-mix(in oklab, var(--primary) 8%, transparent);
+        0 6px 16px color-mix(in oklab, var(--primary) 9%, transparent);
     }
     .ai-result-card {
-      border-color: color-mix(in oklab, var(--border) 82%, transparent);
-      background: color-mix(in oklab, var(--muted) 18%, var(--card));
+      border-color: color-mix(in oklab, var(--border) 84%, transparent);
+      background: color-mix(in oklab, var(--muted) 16%, var(--card));
+    }
+    @container (min-width: 42rem) {
+      .ai-task-expanded {
+        grid-column: span 2 / span 2;
+      }
     }
   `,
   template: `
     <div class="@container space-y-4">
-      <section hlmCard size="sm" class="ai-surface overflow-hidden rounded-xl p-0">
-        <div hlmCardHeader class="ai-band border-border/80 space-y-3 border-b px-5 py-4">
+      <section hlmCard size="sm" class="ai-surface overflow-hidden rounded-2xl p-0">
+        <div hlmCardHeader class="bg-muted/25 border-border/70 space-y-3 border-b px-5 py-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="flex min-w-0 items-start gap-3">
               <span class="ai-icon-badge mt-0.5" aria-hidden="true">
@@ -107,32 +136,52 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             </button>
           </div>
 
-          <div class="grid gap-2.5 text-xs @xl:grid-cols-2" aria-label="Privacy summary">
-            <div class="border-success/30 bg-success/8 flex gap-2.5 rounded-xl border p-3">
+          <div
+            class="border-border/70 bg-card/70 overflow-hidden rounded-2xl border"
+            aria-label="Privacy summary"
+          >
+            <div
+              class="bg-muted/25 border-border/70 flex items-center justify-between gap-2 border-b px-3.5 py-2"
+            >
               <span
-                class="bg-success/15 text-success-readable mt-0.5 inline-grid size-6 shrink-0 place-items-center rounded-lg"
-                aria-hidden="true"
+                class="text-muted-foreground text-[0.6875rem] font-semibold tracking-wider uppercase"
               >
-                <ng-icon name="matCheckCircleRound" class="size-3.5" />
+                Privacy Scope
               </span>
-              <div class="min-w-0 space-y-0.5">
-                <div class="text-success-readable font-semibold">Sent to the provider</div>
-                <p class="text-muted-foreground leading-relaxed">Item names and hostnames only.</p>
-              </div>
+              <span class="ai-scope-chip">
+                <ng-icon name="matLockRound" class="size-3" aria-hidden="true" />
+                {{ isNonLocalEndpoint() ? "Names + hostnames only" : "On-device only" }}
+              </span>
             </div>
-            <div class="border-border/80 bg-card/80 flex gap-2.5 rounded-xl border p-3">
-              <span
-                class="bg-muted text-foreground mt-0.5 inline-grid size-6 shrink-0 place-items-center rounded-lg"
-                aria-hidden="true"
-              >
-                <ng-icon name="matLockRound" class="size-3.5" />
-              </span>
-              <div class="min-w-0 space-y-0.5">
-                <div class="font-semibold">Never sent</div>
-                <p class="text-muted-foreground leading-relaxed">
-                  Passwords, usernames, TOTP secrets, FIDO keys, notes, folder names, and item IDs.
-                  API keys stay in memory only.
-                </p>
+            <div class="grid gap-2.5 p-3 text-xs @xl:grid-cols-2">
+              <div class="border-success/30 bg-success/8 flex gap-2.5 rounded-xl border p-3">
+                <span
+                  class="bg-success/15 text-success-readable mt-0.5 inline-grid size-6 shrink-0 place-items-center rounded-lg"
+                  aria-hidden="true"
+                >
+                  <ng-icon name="matCheckCircleRound" class="size-3.5" />
+                </span>
+                <div class="min-w-0 space-y-0.5">
+                  <div class="text-success-readable font-semibold">Sent to the provider</div>
+                  <p class="text-muted-foreground leading-relaxed">
+                    Item names and hostnames only.
+                  </p>
+                </div>
+              </div>
+              <div class="border-border/80 bg-card/85 flex gap-2.5 rounded-xl border p-3">
+                <span
+                  class="bg-muted text-foreground mt-0.5 inline-grid size-6 shrink-0 place-items-center rounded-lg"
+                  aria-hidden="true"
+                >
+                  <ng-icon name="matLockRound" class="size-3.5" />
+                </span>
+                <div class="min-w-0 space-y-0.5">
+                  <div class="font-semibold">Never sent</div>
+                  <p class="text-muted-foreground leading-relaxed">
+                    Passwords, usernames, TOTP secrets, FIDO keys, notes, folder names, and item
+                    IDs. API keys stay in memory only.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -215,8 +264,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
                 Running locally at
                 <code class="bg-muted/70 rounded px-1 py-0.5">{{
                   aiBaseUrl().trim() || selectedProviderMeta().defaultBaseUrl
-                }}</code
-                >. No vault metadata leaves your machine. All edits support Undo / Redo.
+                }}</code>. No vault metadata leaves your machine. All edits support Undo / Redo.
               </p>
             }
           </div>
@@ -225,7 +273,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
 
       @if (aiRunning()) {
         <div
-          class="border-primary/30 bg-primary/6 space-y-2 rounded-xl border px-4 py-3"
+          class="border-primary/30 bg-primary/6 space-y-2 rounded-2xl border px-4 py-3"
           role="status"
           aria-live="polite"
         >
@@ -234,35 +282,37 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
           </hlm-progress>
           <p class="text-muted-foreground text-xs">
             Waiting for
-            <span class="text-foreground font-medium">{{
-              selectedProviderMeta().displayName
-            }}</span
+            <span class="text-foreground font-medium">{{ selectedProviderMeta().displayName }}</span
             >. Only names and hostnames are sent.
           </p>
         </div>
       }
 
-      <div class="grid gap-4 @2xl:grid-cols-2">
+      <div class="grid items-stretch gap-4 @2xl:grid-cols-2">
         <section
           hlmCard
           size="sm"
-          class="ai-surface flex flex-col rounded-xl p-5 transition-[border-color,box-shadow]"
-          [class.ai-task-active]="
-            aiActiveTask() === 'organize' || aiActiveTask() === 'categorize'
-          "
+          class="ai-surface ai-task-card flex h-full flex-col overflow-hidden rounded-2xl p-0"
+          [class.ai-task-active]="aiActiveTask() === 'organize' || aiActiveTask() === 'categorize'"
         >
-          <div hlmCardHeader class="flex flex-row items-start gap-3 p-0 pb-3">
+          <div
+            hlmCardHeader
+            class="bg-muted/25 border-border/70 flex flex-row items-start gap-3 border-b px-5 py-4"
+          >
             <span class="ai-icon-badge" aria-hidden="true">
               <ng-icon name="matTuneRound" class="size-4" />
             </span>
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h4 hlmCardTitle class="text-sm font-semibold">
-                  Folder Suggestions &amp; Name Cleanup
-                </h4>
-                @if (aiActiveTask() === "organize" || aiActiveTask() === "categorize") {
-                  <span hlmBadge variant="default" size="sm">Running</span>
-                }
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 hlmCardTitle class="text-sm font-semibold">
+                    Folder Suggestions &amp; Name Cleanup
+                  </h4>
+                  @if (aiActiveTask() === "organize" || aiActiveTask() === "categorize") {
+                    <span hlmBadge variant="default" size="sm">Running</span>
+                  }
+                </div>
+                <span class="ai-scope-chip">Names + hostnames only</span>
               </div>
               <p hlmCardDescription class="text-xs leading-relaxed">
                 Assign concise folders (reusing existing ones) and clean up messy imported item
@@ -270,7 +320,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
               </p>
             </div>
           </div>
-          <div hlmCardContent class="flex flex-1 flex-col justify-end gap-3 p-0">
+          <div hlmCardContent class="flex flex-1 flex-col justify-end gap-3 px-5 py-4">
             <div class="flex flex-wrap gap-2">
               <button
                 hlmBtn
@@ -299,7 +349,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             </div>
             @if (organizeSummary()) {
               <p
-                class="border-success/30 bg-success/8 text-foreground rounded-lg border px-3 py-2 text-xs leading-relaxed"
+                class="border-success/30 bg-success/8 text-foreground rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"
               >
                 {{ organizeSummary() }}
               </p>
@@ -310,23 +360,30 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
         <section
           hlmCard
           size="sm"
-          class="ai-surface flex flex-col rounded-xl p-5 transition-[border-color,box-shadow]"
+          class="ai-surface ai-task-card flex h-full flex-col overflow-hidden rounded-2xl p-0"
           [class.ai-task-active]="aiActiveTask() === 'suggest-uris'"
+          [class.ai-task-expanded]="uriSuggestions().length > 0"
         >
-          <div hlmCardHeader class="flex flex-row items-start gap-3 p-0 pb-3">
+          <div
+            hlmCardHeader
+            class="bg-muted/25 border-border/70 flex flex-row items-start gap-3 border-b px-5 py-4"
+          >
             <span class="ai-icon-badge" aria-hidden="true">
               <ng-icon name="matLinkRound" class="size-4" />
             </span>
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h4 hlmCardTitle class="text-sm font-semibold">Missing URI Suggestions</h4>
-                @if (aiActiveTask() === "suggest-uris") {
-                  <span hlmBadge variant="default" size="sm">Running</span>
-                } @else if (uriSuggestions().length > 0) {
-                  <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                    {{ uriSuggestions().length }}
-                  </span>
-                }
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 hlmCardTitle class="text-sm font-semibold">Missing URI Suggestions</h4>
+                  @if (aiActiveTask() === "suggest-uris") {
+                    <span hlmBadge variant="default" size="sm">Running</span>
+                  } @else if (uriSuggestions().length > 0) {
+                    <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                      {{ uriSuggestions().length }}
+                    </span>
+                  }
+                </div>
+                <span class="ai-scope-chip">Names + hostnames only</span>
               </div>
               <p hlmCardDescription class="text-xs leading-relaxed">
                 Infer candidate HTTPS login URIs for missing URLs. Review each suggestion before
@@ -334,7 +391,7 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
               </p>
             </div>
           </div>
-          <div hlmCardContent class="flex flex-1 flex-col justify-between gap-3 p-0">
+          <div hlmCardContent class="flex flex-1 flex-col justify-between gap-3 px-5 py-4">
             <p class="text-muted-foreground text-xs leading-relaxed">
               Verify each domain on the service's official site before applying it; an incorrect
               login URI can expose credentials if autofill is used.
@@ -358,32 +415,39 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             </div>
 
             @if (uriSuggestions().length > 0) {
-              <ul
-                class="divide-border/80 border-border/80 bg-background/70 divide-y rounded-xl border px-3.5"
-                aria-label="Missing URI suggestions"
-              >
-                @for (s of uriSuggestions(); track s.itemId) {
-                  <li class="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs">
-                    <div class="min-w-0 flex-1 space-y-0.5">
-                      <div class="font-semibold">{{ itemNameFor(s.itemId) }}</div>
-                      <div class="text-primary-readable font-mono font-medium break-all">
-                        {{ s.suggestedUri }}
+              <div class="border-border/70 bg-background/70 overflow-hidden rounded-2xl border">
+                <div
+                  class="bg-muted/25 border-border/70 flex items-center justify-between border-b px-4 py-2 text-[0.6875rem] font-semibold tracking-wider uppercase"
+                >
+                  <span class="text-muted-foreground">Suggested URIs</span>
+                  <span class="text-muted-foreground tabular-nums">{{
+                    uriSuggestions().length
+                  }}</span>
+                </div>
+                <ul class="divide-border/75 divide-y px-4" aria-label="Missing URI suggestions">
+                  @for (s of uriSuggestions(); track s.itemId) {
+                    <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
+                      <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="font-semibold">{{ itemNameFor(s.itemId) }}</div>
+                        <div class="text-primary-readable font-mono font-medium break-all">
+                          {{ s.suggestedUri }}
+                        </div>
+                        <div class="text-muted-foreground leading-relaxed">{{ s.reason }}</div>
                       </div>
-                      <div class="text-muted-foreground leading-relaxed">{{ s.reason }}</div>
-                    </div>
-                    <button
-                      hlmBtn
-                      variant="outline"
-                      size="sm"
-                      class="shrink-0"
-                      [attr.aria-label]="'Apply suggested URI for ' + itemNameFor(s.itemId)"
-                      (click)="applyUri.emit(s)"
-                    >
-                      Apply
-                    </button>
-                  </li>
-                }
-              </ul>
+                      <button
+                        hlmBtn
+                        variant="outline"
+                        size="sm"
+                        class="shrink-0"
+                        [attr.aria-label]="'Apply suggested URI for ' + itemNameFor(s.itemId)"
+                        (click)="applyUri.emit(s)"
+                      >
+                        Apply
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </div>
             } @else if (completedTasks().has("suggest-uris") && !aiRunning()) {
               <p
                 class="text-muted-foreground border-border/80 rounded-xl border border-dashed px-3.5 py-2.5 text-xs"
@@ -394,32 +458,34 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
             }
           </div>
         </section>
-      </div>
 
-      <section
-        hlmCard
-        size="sm"
-        class="ai-surface overflow-hidden rounded-xl p-0 transition-[border-color,box-shadow]"
-        [class.ai-task-active]="aiActiveTask() === 'duplicates'"
-      >
-        <div
-          hlmCardHeader
-          class="flex flex-row flex-wrap items-center justify-between gap-3 px-5 py-4"
+        <section
+          hlmCard
+          size="sm"
+          class="ai-surface ai-task-card flex h-full flex-col overflow-hidden rounded-2xl p-0"
+          [class.ai-task-active]="aiActiveTask() === 'duplicates'"
+          [class.ai-task-expanded]="duplicateGroups().length > 0"
         >
-          <div class="flex min-w-[min(100%,14rem)] flex-1 items-start gap-3">
-            <span class="ai-icon-badge ai-icon-badge-neutral mt-0.5" aria-hidden="true">
+          <div
+            hlmCardHeader
+            class="bg-muted/25 border-border/70 flex flex-row items-start gap-3 border-b px-5 py-4"
+          >
+            <span class="ai-icon-badge ai-icon-badge-neutral" aria-hidden="true">
               <ng-icon name="matCompareArrowsRound" class="size-4" />
             </span>
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h4 hlmCardTitle class="text-sm font-semibold">Possible Duplicates</h4>
-                @if (aiActiveTask() === "duplicates") {
-                  <span hlmBadge variant="default" size="sm">Running</span>
-                } @else if (duplicateGroups().length > 0) {
-                  <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                    {{ duplicateGroups().length }}
-                  </span>
-                }
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 hlmCardTitle class="text-sm font-semibold">Possible Duplicates</h4>
+                  @if (aiActiveTask() === "duplicates") {
+                    <span hlmBadge variant="default" size="sm">Running</span>
+                  } @else if (duplicateGroups().length > 0) {
+                    <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                      {{ duplicateGroups().length }}
+                    </span>
+                  }
+                </div>
+                <span class="ai-scope-chip">Names + hostnames only</span>
               </div>
               <p hlmCardDescription class="text-xs leading-relaxed">
                 Find entries that may refer to the same service, even when their names differ.
@@ -427,178 +493,214 @@ import type { AiResolvedDuplicateGroup } from "../../core/vault.models";
               </p>
             </div>
           </div>
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="shrink-0"
-            [disabled]="aiRunning()"
-            [attr.aria-busy]="aiActiveTask() === 'duplicates'"
-            (click)="detectDuplicatesAi.emit(buildConfig())"
-          >
-            {{ aiActiveTask() === "duplicates" ? "Checking..." : "Find Possible Duplicates" }}
-          </button>
-        </div>
-        @if (duplicateGroups().length > 0) {
-          <div hlmCardContent class="border-border/70 space-y-3 border-t px-5 py-4">
-            @for (
-              resolved of duplicateGroups();
-              track resolved.group.groupKey ?? resolved.group.key
-            ) {
-              <div class="ai-result-card space-y-2.5 rounded-xl border p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-sm font-semibold">{{ resolved.group.name }}</span>
-                    <span hlmBadge [variant]="confidenceVariant(resolved.confidence)" size="sm">
-                      {{ resolved.confidence }} confidence
-                    </span>
-                    <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                      {{ resolved.group.items.length }} items
-                    </span>
-                    @if (resolved.group.conflicts.hasDifferentUsernames) {
-                      <span hlmBadge variant="destructive" size="sm">Different usernames</span>
-                    }
-                    @if (resolved.group.conflicts.hasDifferentPasswords) {
-                      <span hlmBadge variant="destructive" size="sm">Different passwords</span>
-                    }
-                    @if (resolved.group.conflicts.hasDifferentSubdomains) {
-                      <span hlmBadge variant="secondary" size="sm">Different subdomains</span>
-                    }
-                  </div>
-                  <button
-                    hlmBtn
-                    variant="outline"
-                    size="sm"
-                    (click)="mergeDuplicate.emit(resolved)"
-                  >
-                    Merge Group
-                  </button>
+          <div hlmCardContent class="flex flex-1 flex-col justify-between gap-3 px-5 py-4">
+            <div class="flex flex-wrap gap-2">
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                class="shrink-0"
+                [disabled]="aiRunning()"
+                [attr.aria-busy]="aiActiveTask() === 'duplicates'"
+                (click)="detectDuplicatesAi.emit(buildConfig())"
+              >
+                {{ aiActiveTask() === "duplicates" ? "Checking..." : "Find Possible Duplicates" }}
+              </button>
+            </div>
+            @if (duplicateGroups().length > 0) {
+              <div class="border-border/70 bg-background/60 overflow-hidden rounded-2xl border">
+                <div
+                  class="bg-muted/25 border-border/70 flex items-center justify-between border-b px-4 py-2 text-[0.6875rem] font-semibold tracking-wider uppercase"
+                >
+                  <span class="text-muted-foreground">Candidate Duplicate Groups</span>
+                  <span class="text-muted-foreground tabular-nums">{{
+                    duplicateGroups().length
+                  }}</span>
                 </div>
-                <p class="text-muted-foreground text-xs leading-relaxed">{{ resolved.reason }}</p>
-                @if (
-                  resolved.group.conflicts.hasDifferentUsernames ||
-                  resolved.group.conflicts.hasDifferentPasswords
-                ) {
-                  <div hlmWarningBox color="warning" compact="true">
-                    Review before merging: entries have differing credentials.
-                  </div>
-                }
-                <div class="grid gap-2 @lg:grid-cols-2">
-                  @for (entry of resolved.group.items; track entry.index) {
-                    <div
-                      class="border-border/75 bg-card min-w-0 space-y-0.5 rounded-lg border p-3 text-xs"
-                    >
-                      <div class="font-semibold">{{ entry.item.name || "(unnamed)" }}</div>
-                      <div class="text-muted-foreground break-all">
-                        {{ entry.item.login?.username || "(no username)" }} ·
-                        {{ formatUris(entry.item.login?.uris) }}
+                <div class="space-y-3 p-4">
+                  @for (
+                    resolved of duplicateGroups();
+                    track resolved.group.groupKey ?? resolved.group.key
+                  ) {
+                    <div class="ai-result-card space-y-2.5 rounded-xl border p-4">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-sm font-semibold">{{ resolved.group.name }}</span>
+                          <span
+                            hlmBadge
+                            [variant]="confidenceVariant(resolved.confidence)"
+                            size="sm"
+                          >
+                            {{ resolved.confidence }} confidence
+                          </span>
+                          <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                            {{ resolved.group.items.length }} items
+                          </span>
+                          @if (resolved.group.conflicts.hasDifferentUsernames) {
+                            <span hlmBadge variant="destructive" size="sm"
+                              >Different usernames</span
+                            >
+                          }
+                          @if (resolved.group.conflicts.hasDifferentPasswords) {
+                            <span hlmBadge variant="destructive" size="sm"
+                              >Different passwords</span
+                            >
+                          }
+                          @if (resolved.group.conflicts.hasDifferentSubdomains) {
+                            <span hlmBadge variant="secondary" size="sm">Different subdomains</span>
+                          }
+                        </div>
+                        <button
+                          hlmBtn
+                          variant="outline"
+                          size="sm"
+                          (click)="mergeDuplicate.emit(resolved)"
+                        >
+                          Merge Group
+                        </button>
+                      </div>
+                      <p class="text-muted-foreground text-xs leading-relaxed">
+                        {{ resolved.reason }}
+                      </p>
+                      @if (
+                        resolved.group.conflicts.hasDifferentUsernames ||
+                        resolved.group.conflicts.hasDifferentPasswords
+                      ) {
+                        <div hlmWarningBox color="warning" compact="true">
+                          Review before merging: entries have differing credentials.
+                        </div>
+                      }
+                      <div class="grid gap-2 @lg:grid-cols-2">
+                        @for (entry of resolved.group.items; track entry.index) {
+                          <div
+                            class="border-border/75 bg-card min-w-0 space-y-0.5 rounded-lg border p-3 text-xs"
+                          >
+                            <div class="font-semibold">{{ entry.item.name || "(unnamed)" }}</div>
+                            <div class="text-muted-foreground break-all">
+                              {{ entry.item.login?.username || "(no username)" }} ·
+                              {{ formatUris(entry.item.login?.uris) }}
+                            </div>
+                          </div>
+                        }
                       </div>
                     </div>
                   }
                 </div>
               </div>
+            } @else if (completedTasks().has("duplicates") && !aiRunning()) {
+              <p
+                class="text-muted-foreground border-border/80 rounded-xl border border-dashed px-3.5 py-2.5 text-xs"
+                role="status"
+              >
+                No possible duplicate groups found.
+              </p>
             }
           </div>
-        } @else if (completedTasks().has("duplicates") && !aiRunning()) {
-          <div hlmCardContent class="px-5 pt-0 pb-4">
-            <p
-              class="text-muted-foreground border-border/80 rounded-xl border border-dashed px-3.5 py-3 text-xs"
-              role="status"
-            >
-              No possible duplicate groups found.
-            </p>
-          </div>
-        }
-      </section>
+        </section>
 
-      <section
-        hlmCard
-        size="sm"
-        class="ai-surface overflow-hidden rounded-xl p-0 transition-[border-color,box-shadow]"
-        [class.ai-task-active]="aiActiveTask() === 'hygiene'"
-      >
-        <div
-          hlmCardHeader
-          class="flex flex-row flex-wrap items-center justify-between gap-3 px-5 py-4"
+        <section
+          hlmCard
+          size="sm"
+          class="ai-surface ai-task-card flex h-full flex-col overflow-hidden rounded-2xl p-0"
+          [class.ai-task-active]="aiActiveTask() === 'hygiene'"
+          [class.ai-task-expanded]="hygieneFindings().length > 0"
         >
-          <div class="flex min-w-[min(100%,14rem)] flex-1 items-start gap-3">
-            <span class="ai-icon-badge ai-icon-badge-neutral mt-0.5" aria-hidden="true">
+          <div
+            hlmCardHeader
+            class="bg-muted/25 border-border/70 flex flex-row items-start gap-3 border-b px-5 py-4"
+          >
+            <span class="ai-icon-badge ai-icon-badge-neutral" aria-hidden="true">
               <ng-icon name="matFactCheckRound" class="size-4" />
             </span>
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h4 hlmCardTitle class="text-sm font-semibold">AI Review Suggestions</h4>
-                @if (aiActiveTask() === "hygiene") {
-                  <span hlmBadge variant="default" size="sm">Running</span>
-                } @else if (hygieneFindings().length > 0) {
-                  <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
-                    {{ hygieneFindings().length }}
-                  </span>
-                }
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 hlmCardTitle class="text-sm font-semibold">AI Review Suggestions</h4>
+                  @if (aiActiveTask() === "hygiene") {
+                    <span hlmBadge variant="default" size="sm">Running</span>
+                  } @else if (hygieneFindings().length > 0) {
+                    <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                      {{ hygieneFindings().length }}
+                    </span>
+                  }
+                </div>
+                <span class="ai-scope-chip">Names + hostnames only</span>
               </div>
               <p hlmCardDescription class="text-xs leading-relaxed">
                 Find naming, folder, and domain patterns to review.
               </p>
             </div>
           </div>
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="shrink-0"
-            [disabled]="aiRunning()"
-            [attr.aria-busy]="aiActiveTask() === 'hygiene'"
-            (click)="analyzeHygieneAi.emit(buildConfig())"
-          >
-            {{ aiActiveTask() === "hygiene" ? "Checking..." : "Review Vault Patterns" }}
-          </button>
-        </div>
-        <div hlmCardContent class="border-border/70 space-y-3 border-t px-5 py-4">
-          <p class="text-muted-foreground text-xs leading-relaxed">
-            AI output can be inaccurate. Review suggestions before acting; current service status
-            and security claims are not verified.
-          </p>
-          @if (hygieneFindings().length === 0 && aiActiveTask() !== "hygiene") {
-            <p
-              class="text-muted-foreground border-border/80 rounded-xl border border-dashed px-3.5 py-3 text-xs"
-              role="status"
-            >
-              {{
-                completedTasks().has("hygiene")
-                  ? "Review complete: no naming, folder, or domain issues found."
-                  : "No review has run yet. Choose Review Vault Patterns to get suggestions."
-              }}
+          <div hlmCardContent class="flex flex-1 flex-col justify-between gap-3 px-5 py-4">
+            <p class="text-muted-foreground text-xs leading-relaxed">
+              AI output can be inaccurate. Review suggestions before acting; current service status
+              and security claims are not verified.
             </p>
-          }
-          @if (hygieneFindings().length > 0) {
-            <div class="space-y-2.5">
-              @for (finding of hygieneFindings(); track $index) {
-                <div class="ai-result-card space-y-2 rounded-xl border p-4 text-xs">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span hlmBadge [variant]="severityVariant(finding.severity)" size="sm">
-                      {{ finding.severity }}
-                    </span>
-                    <span hlmBadge variant="secondary" size="sm">{{ finding.category }}</span>
-                    <span class="text-sm font-semibold">{{ finding.title }}</span>
-                    @if (finding.itemIds.length > 0) {
-                      <span class="text-muted-foreground tabular-nums">
-                        ({{ finding.itemIds.length }}
-                        {{ finding.itemIds.length === 1 ? "item" : "items" }})
-                      </span>
-                    }
-                  </div>
-                  <p class="text-muted-foreground leading-relaxed">{{ finding.description }}</p>
-                  <p
-                    class="border-border/70 bg-card/80 rounded-lg border px-3 py-2 font-medium leading-relaxed"
-                  >
-                    Recommendation: {{ finding.recommendation }}
-                  </p>
-                </div>
-              }
+            <div class="flex flex-wrap gap-2">
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                class="shrink-0"
+                [disabled]="aiRunning()"
+                [attr.aria-busy]="aiActiveTask() === 'hygiene'"
+                (click)="analyzeHygieneAi.emit(buildConfig())"
+              >
+                {{ aiActiveTask() === "hygiene" ? "Checking..." : "Review Vault Patterns" }}
+              </button>
             </div>
-          }
-        </div>
-      </section>
+            @if (hygieneFindings().length === 0 && aiActiveTask() !== "hygiene") {
+              <p
+                class="text-muted-foreground border-border/80 rounded-xl border border-dashed px-3.5 py-2.5 text-xs"
+                role="status"
+              >
+                {{
+                  completedTasks().has("hygiene")
+                    ? "Review complete: no naming, folder, or domain issues found."
+                    : "No review has run yet. Choose Review Vault Patterns to get suggestions."
+                }}
+              </p>
+            }
+            @if (hygieneFindings().length > 0) {
+              <div class="border-border/70 bg-background/60 overflow-hidden rounded-2xl border">
+                <div
+                  class="bg-muted/25 border-border/70 flex items-center justify-between border-b px-4 py-2 text-[0.6875rem] font-semibold tracking-wider uppercase"
+                >
+                  <span class="text-muted-foreground">Review Findings</span>
+                  <span class="text-muted-foreground tabular-nums">{{
+                    hygieneFindings().length
+                  }}</span>
+                </div>
+                <div class="space-y-2.5 p-4">
+                  @for (finding of hygieneFindings(); track $index) {
+                    <div class="ai-result-card space-y-2 rounded-xl border p-4 text-xs">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span hlmBadge [variant]="severityVariant(finding.severity)" size="sm">
+                          {{ finding.severity }}
+                        </span>
+                        <span hlmBadge variant="secondary" size="sm">{{ finding.category }}</span>
+                        <span class="text-sm font-semibold">{{ finding.title }}</span>
+                        @if (finding.itemIds.length > 0) {
+                          <span class="text-muted-foreground tabular-nums">
+                            ({{ finding.itemIds.length }}
+                            {{ finding.itemIds.length === 1 ? "item" : "items" }})
+                          </span>
+                        }
+                      </div>
+                      <p class="text-muted-foreground leading-relaxed">{{ finding.description }}</p>
+                      <p
+                        class="border-border/70 bg-card/80 rounded-lg border px-3 py-2 leading-relaxed font-medium"
+                      >
+                        Recommendation: {{ finding.recommendation }}
+                      </p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
     </div>
   `,
 })

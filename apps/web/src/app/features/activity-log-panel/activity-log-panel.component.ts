@@ -24,9 +24,6 @@ import type { AuditLogEntry } from "../../core/vault.models";
       border-color: color-mix(in oklab, var(--border) 88%, transparent);
       box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
     }
-    .log-band {
-      background: color-mix(in oklab, var(--muted) 28%, transparent);
-    }
     .log-icon-badge {
       display: inline-grid;
       flex: none;
@@ -49,7 +46,9 @@ import type { AuditLogEntry } from "../../core/vault.models";
   `,
   template: `
     <div class="@container space-y-4">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+      <div
+        class="border-border/80 bg-muted/20 flex flex-wrap items-start justify-between gap-3 rounded-2xl border p-3.5"
+      >
         <div class="flex min-w-0 items-start gap-3">
           <span class="log-icon-badge mt-0.5" aria-hidden="true">
             <ng-icon name="matHistoryRound" class="size-4" />
@@ -112,7 +111,7 @@ import type { AuditLogEntry } from "../../core/vault.models";
       }
 
       @if (entries().length === 0) {
-        <hlm-empty class="border-border/80 bg-muted/15 rounded-xl border border-dashed py-10">
+        <hlm-empty class="border-border/80 bg-muted/15 rounded-2xl border border-dashed py-10">
           <div hlmEmptyHeader>
             <div hlmEmptyMedia variant="icon" class="rounded-xl">
               <ng-icon name="matHistoryRound" class="size-5" aria-hidden="true" />
@@ -125,7 +124,7 @@ import type { AuditLogEntry } from "../../core/vault.models";
           </div>
         </hlm-empty>
       } @else if (filteredEntries().length === 0) {
-        <hlm-empty class="border-border/80 bg-muted/15 rounded-xl border border-dashed py-10">
+        <hlm-empty class="border-border/80 bg-muted/15 rounded-2xl border border-dashed py-10">
           <div hlmEmptyHeader>
             <div hlmEmptyTitle>No matching activity entries</div>
             <div hlmEmptyDescription>No activity entries match your current filter query.</div>
@@ -137,9 +136,9 @@ import type { AuditLogEntry } from "../../core/vault.models";
           </div>
         </hlm-empty>
       } @else {
-        <section hlmCard size="sm" class="log-surface overflow-hidden rounded-xl p-0">
+        <section hlmCard size="sm" class="log-surface overflow-hidden rounded-2xl p-0">
           <div
-            class="log-band border-border/75 flex items-center justify-between gap-2 border-b px-5 py-2.5 text-xs"
+            class="border-border/70 bg-muted/25 flex items-center justify-between gap-2 border-b px-5 py-2.5 text-xs"
           >
             <span class="text-muted-foreground font-medium tracking-wide uppercase">
               Session timeline
@@ -164,12 +163,12 @@ import type { AuditLogEntry } from "../../core/vault.models";
               <li class="relative flex gap-3.5 pb-4 text-xs last:pb-0.5">
                 @if (!last) {
                   <span
-                    class="log-rail absolute top-6 bottom-0 left-[11px] w-px"
+                    class="log-rail absolute top-7 bottom-0 left-3 w-px -translate-x-1/2"
                     aria-hidden="true"
                   ></span>
                 }
                 <span
-                  class="bg-card relative mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border"
+                  class="bg-card relative mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border"
                   [class]="
                     first ? 'log-node-latest' : 'border-border/85 text-muted-foreground shadow-2xs'
                   "
@@ -178,7 +177,7 @@ import type { AuditLogEntry } from "../../core/vault.models";
                   <ng-icon [name]="iconFor(entry.action)" class="size-3.5" />
                 </span>
                 <div
-                  class="border-border/60 bg-background/50 flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1.5 rounded-lg border px-3 py-2"
+                  class="border-border/60 bg-background/50 hover:border-border hover:bg-muted/30 flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1.5 rounded-xl border px-3.5 py-2.5 transition-colors duration-150"
                 >
                   <div class="flex min-w-0 flex-wrap items-center gap-2">
                     <span hlmBadge [variant]="actionBadgeVariant(entry.action)" size="sm">

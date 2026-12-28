@@ -19,7 +19,7 @@ const FAB_CLEARANCE = FAB_SIZE + FAB_INSET + 12;
     @if (assistant.open()) {
       <app-assistant-panel
         id="vl-assistant-panel"
-        class="fixed z-40 h-[min(40rem,calc(100dvh-7rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)))] w-[min(27rem,calc(100dvw-2rem))] max-sm:inset-x-2 max-sm:top-[max(0.5rem,env(safe-area-inset-top,0px))] max-sm:bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] max-sm:h-auto max-sm:w-auto"
+        class="border-border/80 ring-border/40 bg-background/95 fixed z-40 h-[min(40rem,calc(100dvh-7rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)))] w-[min(27rem,calc(100dvw-2rem))] shadow-2xl ring-1 shadow-black/20 backdrop-blur-xl max-sm:inset-x-2 max-sm:top-[max(0.5rem,env(safe-area-inset-top,0px))] max-sm:bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] max-sm:h-auto max-sm:w-auto dark:shadow-black/50"
         [style.left.px]="panelPlacement().left"
         [style.right.px]="panelPlacement().right"
         [style.top.px]="panelPlacement().top"
@@ -30,7 +30,7 @@ const FAB_CLEARANCE = FAB_SIZE + FAB_INSET + 12;
     @if (assistant.prefs().showFab) {
       <button
         type="button"
-        class="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring fixed z-40 hidden size-12 cursor-pointer items-center justify-center rounded-full shadow-lg shadow-black/25 transition-transform focus-visible:ring-2 focus-visible:outline-none active:scale-95 sm:flex"
+        class="bg-primary text-primary-foreground hover:bg-primary/90 ring-primary-foreground/15 shadow-primary/25 hover:shadow-primary/35 focus-visible:ring-ring/50 focus-visible:ring-offset-background fixed z-40 hidden size-12 cursor-pointer items-center justify-center rounded-full shadow-lg ring-1 transition-[transform,box-shadow,background-color] duration-150 hover:shadow-xl focus-visible:ring-3 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 sm:flex"
         [style.left.px]="fabPlacement().left"
         [style.right.px]="fabPlacement().right"
         [style.top.px]="fabPlacement().top"

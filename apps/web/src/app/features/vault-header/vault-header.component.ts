@@ -39,23 +39,58 @@ import type { ThemeMode } from "../../core/vault.models";
     >
       @if (!hasVault()) {
         <div class="glass-nav landing-nav">
-          <a class="landing-brand" href="#main-content" aria-label="vaultlint home">
-            <img class="landing-brand-mark" src="favicon.svg" alt="" />
+          <a
+            class="landing-brand group focus-visible:ring-ring rounded-full pr-1.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            href="#main-content"
+            aria-label="vaultlint home"
+          >
+            <img
+              class="landing-brand-mark shrink-0 transition-transform duration-150 group-hover:scale-[1.04]"
+              src="favicon.svg"
+              alt=""
+            />
             <span>vault<span class="landing-brand-accent">lint</span></span>
           </a>
           <nav aria-label="Main navigation" class="landing-nav-links hidden md:flex">
-            <a href="#feature-highlights">Features</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#privacy-note">Privacy</a>
-            <a [href]="docsUrl" target="_blank" rel="noopener">Docs</a>
+            <a
+              href="#feature-highlights"
+              class="hover:bg-muted/60 focus-visible:ring-ring rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              Features
+            </a>
+            <a
+              href="#how-it-works"
+              class="hover:bg-muted/60 focus-visible:ring-ring rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              How it works
+            </a>
+            <a
+              href="#privacy-note"
+              class="hover:bg-muted/60 focus-visible:ring-ring rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              Privacy
+            </a>
+            <a
+              [href]="docsUrl"
+              target="_blank"
+              rel="noopener"
+              class="hover:bg-muted/60 focus-visible:ring-ring rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              Docs
+            </a>
           </nav>
           <div class="landing-nav-end">
-            <span class="landing-version hidden lg:inline">v{{ version() }}</span>
+            <span
+              class="landing-version border-border/70 bg-muted/40 hidden rounded-full border px-2 py-0.5 tabular-nums lg:inline-flex"
+            >
+              v{{ version() }}
+            </span>
             <button
               hlmBtn
               type="button"
               variant="ghost"
               size="sm"
+              class="rounded-full"
               aria-haspopup="dialog"
               (click)="startTour.emit()"
             >
@@ -67,7 +102,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
-              class="touch-target sm:hidden"
+              class="touch-target rounded-full sm:hidden"
               aria-label="Open Vault AI Chat Assistant"
               title="Vault AI Chat Assistant"
               (click)="openAssistant.emit()"
@@ -79,7 +114,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
-              class="max-md:hidden"
+              class="rounded-full max-md:hidden"
               data-open-changelog
               (click)="openChangelog.emit()"
             >
@@ -90,7 +125,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="sm"
-              class="theme-toggle-btn touch-target"
+              class="theme-toggle-btn touch-target rounded-full"
               [attr.aria-label]="themeToggleLabel()"
               [attr.title]="themeToggleLabel()"
               (click)="onToggleTheme()"
@@ -102,7 +137,14 @@ import type { ThemeMode } from "../../core/vault.models";
               />
               <ng-icon name="matDarkModeRound" class="theme-icon-dark size-4" aria-hidden="true" />
             </button>
-            <a hlmBtn variant="outline" size="sm" href="#upload-vault">
+            <span class="bg-border/70 hidden h-5 w-px sm:inline-block" aria-hidden="true"></span>
+            <a
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="rounded-full shadow-xs"
+              href="#upload-vault"
+            >
               <span class="sr-only sm:not-sr-only">Import vault</span>
               <span class="sm:hidden" aria-hidden="true">Import</span>
             </a>
@@ -111,7 +153,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="ghost"
               size="icon-sm"
-              class="touch-target md:hidden"
+              class="touch-target rounded-full md:hidden"
               popovertarget="landing-mobile-menu"
               aria-label="Open menu"
             >
@@ -121,87 +163,101 @@ import type { ThemeMode } from "../../core/vault.models";
               #landingMenu
               id="landing-mobile-menu"
               popover="auto"
-              class="anchored-popover w-60 space-y-2 md:hidden"
+              class="anchored-popover w-64 space-y-2.5 p-2.5 shadow-xl md:hidden"
             >
-              <nav aria-label="Landing menu links" class="grid gap-1">
-                <a
-                  hlmBtn
-                  variant="ghost"
-                  size="sm"
-                  class="justify-start"
-                  href="#feature-highlights"
-                  (click)="closeLandingMenu()"
+              <div class="space-y-1">
+                <p
+                  class="text-muted-foreground px-2.5 pt-0.5 text-xs font-semibold tracking-wider uppercase"
                 >
-                  Features
-                </a>
-                <a
-                  hlmBtn
-                  variant="ghost"
-                  size="sm"
-                  class="justify-start"
-                  href="#how-it-works"
-                  (click)="closeLandingMenu()"
-                >
-                  How it works
-                </a>
-                <a
-                  hlmBtn
-                  variant="ghost"
-                  size="sm"
-                  class="justify-start"
-                  href="#privacy-note"
-                  (click)="closeLandingMenu()"
-                >
-                  Privacy
-                </a>
-                <a
-                  hlmBtn
-                  variant="ghost"
-                  size="sm"
-                  class="justify-start"
-                  [href]="docsUrl"
-                  target="_blank"
-                  rel="noopener"
-                  (click)="closeLandingMenu()"
-                >
-                  Documentation
-                </a>
-              </nav>
-              <div class="border-border border-t pt-2">
+                  Explore
+                </p>
+                <nav aria-label="Landing menu links" class="grid gap-0.5">
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    class="touch-target justify-start rounded-lg"
+                    href="#feature-highlights"
+                    (click)="closeLandingMenu()"
+                  >
+                    Features
+                  </a>
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    class="touch-target justify-start rounded-lg"
+                    href="#how-it-works"
+                    (click)="closeLandingMenu()"
+                  >
+                    How it works
+                  </a>
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    class="touch-target justify-start rounded-lg"
+                    href="#privacy-note"
+                    (click)="closeLandingMenu()"
+                  >
+                    Privacy
+                  </a>
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    class="touch-target justify-start rounded-lg"
+                    [href]="docsUrl"
+                    target="_blank"
+                    rel="noopener"
+                    (click)="closeLandingMenu()"
+                  >
+                    Documentation
+                  </a>
+                </nav>
+              </div>
+              <div class="border-border border-t pt-2.5">
                 <button
                   hlmBtn
                   type="button"
                   variant="outline"
                   size="sm"
-                  class="w-full justify-start"
+                  class="touch-target w-full justify-start rounded-lg"
                   (click)="onMobileChangelogClick()"
                 >
                   <ng-icon name="matCampaignRound" class="size-4" aria-hidden="true" />
                   What’s new
                 </button>
               </div>
-              <p class="text-muted-foreground text-right text-xs">vaultlint v{{ version() }}</p>
+              <div class="border-border flex items-center justify-between border-t pt-2">
+                <span class="text-muted-foreground text-xs font-medium">vaultlint</span>
+                <span class="text-muted-foreground text-xs tabular-nums">v{{ version() }}</span>
+              </div>
             </div>
           </div>
         </div>
       } @else {
         <div class="glass-nav glass-nav-app">
-          <div class="flex min-w-0 items-center gap-2">
+          <div class="flex min-w-0 items-center gap-2.5">
             <img class="landing-brand-mark size-7 shrink-0" src="favicon.svg" alt="" />
             <div class="flex min-w-0 items-center gap-2">
               <span class="text-base leading-tight font-extrabold tracking-[-0.04em] sm:text-lg">
                 vault<span class="landing-brand-accent">lint</span>
               </span>
               @if (sourceFormatName()) {
-                <span hlmBadge variant="secondary" class="hidden text-xs sm:inline-flex">
+                <span
+                  hlmBadge
+                  variant="secondary"
+                  class="border-border/70 hidden max-w-36 truncate rounded-full border px-2 py-0.5 text-xs font-medium sm:inline-flex"
+                >
                   {{ sourceFormatName() }}
                 </span>
               }
             </div>
           </div>
 
-          <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-            <hlm-button-group>
+          <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <hlm-button-group class="shadow-xs">
               <button
                 hlmBtn
                 variant="outline"
@@ -228,40 +284,46 @@ import type { ThemeMode } from "../../core/vault.models";
               </button>
             </hlm-button-group>
 
-            <hlm-native-select
-              size="sm"
-              class="hidden max-w-48 min-w-0 md:inline-block"
-              selectClass="bg-background/70 text-xs"
-              [value]="exportFormat()"
-              (valueChange)="onExportFormatSelected($event)"
-              aria-label="Export format"
-            >
-              @for (fmt of formats; track fmt.id) {
-                <option hlmNativeSelectOption [value]="fmt.id">{{ fmt.name }}</option>
-              }
-            </hlm-native-select>
+            <span class="bg-border/70 hidden h-5 w-px md:inline-block" aria-hidden="true"></span>
 
-            <button
-              #exportVaultButton
-              hlmBtn
-              variant="default"
-              size="sm"
-              data-export-vault
-              (click)="exportVault.emit()"
-            >
-              <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
-              <span class="sm:hidden" aria-hidden="true">Export</span>
-              <span class="sr-only sm:not-sr-only">Export vault</span>
-              <span class="text-xs font-semibold md:hidden" aria-hidden="true">
-                · {{ exportFormatShortLabel() }}
-              </span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <hlm-native-select
+                size="sm"
+                class="hidden max-w-48 min-w-0 md:inline-block"
+                selectClass="border-border/80 bg-background/80 rounded-lg text-xs font-medium shadow-xs transition-colors hover:bg-muted/40"
+                [value]="exportFormat()"
+                (valueChange)="onExportFormatSelected($event)"
+                aria-label="Export format"
+              >
+                @for (fmt of formats; track fmt.id) {
+                  <option hlmNativeSelectOption [value]="fmt.id">{{ fmt.name }}</option>
+                }
+              </hlm-native-select>
+
+              <button
+                #exportVaultButton
+                hlmBtn
+                variant="default"
+                size="sm"
+                class="font-semibold shadow-xs"
+                data-export-vault
+                (click)="exportVault.emit()"
+              >
+                <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
+                <span class="sm:hidden" aria-hidden="true">Export</span>
+                <span class="sr-only sm:not-sr-only">Export vault</span>
+                <span class="text-xs font-semibold md:hidden" aria-hidden="true">
+                  · {{ exportFormatShortLabel() }}
+                </span>
+              </button>
+            </div>
+
             <button
               hlmBtn
               type="button"
               variant="ghost"
               size="sm"
-              class="touch-target sm:hidden"
+              class="touch-target rounded-full sm:hidden"
               aria-label="Open Vault AI Chat Assistant"
               title="Vault AI Chat Assistant"
               (click)="openAssistant.emit()"
@@ -274,7 +336,7 @@ import type { ThemeMode } from "../../core/vault.models";
                 hlmBtn
                 variant="outline"
                 size="sm"
-                class="max-sm:hidden"
+                class="shadow-xs max-sm:hidden"
                 [disabled]="vendorBusy()"
                 (click)="pushToVendor.emit()"
               >
@@ -282,12 +344,14 @@ import type { ThemeMode } from "../../core/vault.models";
               </button>
             }
 
+            <span class="bg-border/70 hidden h-5 w-px sm:inline-block" aria-hidden="true"></span>
+
             <button
               hlmBtn
               type="button"
               variant="ghost"
               size="sm"
-              class="theme-toggle-btn max-sm:hidden"
+              class="theme-toggle-btn rounded-full max-sm:hidden"
               [attr.aria-label]="themeToggleLabel()"
               [attr.title]="themeToggleLabel()"
               (click)="onToggleTheme()"
@@ -305,7 +369,7 @@ import type { ThemeMode } from "../../core/vault.models";
               type="button"
               variant="outline"
               size="sm"
-              class="touch-target relative"
+              class="touch-target relative shadow-xs"
               popovertarget="workspace-more-popover"
               aria-label="More workspace options"
             >
@@ -313,7 +377,7 @@ import type { ThemeMode } from "../../core/vault.models";
               <span class="sr-only sm:not-sr-only">More</span>
               @if (hasNewChangelog()) {
                 <span
-                  class="bg-primary absolute -top-0.5 -right-0.5 size-2 rounded-full"
+                  class="bg-primary ring-background absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2"
                   aria-hidden="true"
                 ></span>
               }
@@ -323,15 +387,15 @@ import type { ThemeMode } from "../../core/vault.models";
               #morePopover
               id="workspace-more-popover"
               popover="auto"
-              class="anchored-popover w-72"
+              class="anchored-popover w-76 p-3 shadow-xl"
             >
-              <div class="grid gap-2.5">
+              <div class="grid gap-3">
                 @if (pushLabel()) {
                   <button
                     hlmBtn
                     variant="outline"
                     size="sm"
-                    class="touch-target w-full justify-start sm:hidden"
+                    class="touch-target w-full justify-start rounded-lg sm:hidden"
                     [disabled]="vendorBusy()"
                     (click)="onPushToVendorClick()"
                   >
@@ -339,45 +403,55 @@ import type { ThemeMode } from "../../core/vault.models";
                   </button>
                 }
 
-                <label class="grid gap-1 text-xs font-medium md:hidden">
-                  Export format
-                  <hlm-native-select
-                    size="sm"
-                    class="w-full"
-                    selectClass="text-xs"
-                    [value]="exportFormat()"
-                    (valueChange)="onExportFormatSelected($event)"
-                    aria-label="Target export format"
-                  >
-                    @for (fmt of formats; track fmt.id) {
-                      <option hlmNativeSelectOption [value]="fmt.id">{{ fmt.name }}</option>
-                    }
-                  </hlm-native-select>
-                </label>
+                <div class="grid gap-2">
+                  <p class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                    Preferences
+                  </p>
+                  <label class="grid gap-1 text-xs font-medium md:hidden">
+                    Export format
+                    <hlm-native-select
+                      size="sm"
+                      class="w-full"
+                      selectClass="rounded-lg text-xs"
+                      [value]="exportFormat()"
+                      (valueChange)="onExportFormatSelected($event)"
+                      aria-label="Target export format"
+                    >
+                      @for (fmt of formats; track fmt.id) {
+                        <option hlmNativeSelectOption [value]="fmt.id">{{ fmt.name }}</option>
+                      }
+                    </hlm-native-select>
+                  </label>
 
-                <label class="grid gap-1 text-xs font-medium">
-                  Color theme
-                  <hlm-native-select
-                    size="sm"
-                    class="w-full"
-                    selectClass="text-xs"
-                    [value]="theme()"
-                    (valueChange)="onThemeSelected($event)"
-                    aria-label="Color theme"
-                  >
-                    <option hlmNativeSelectOption value="auto">System</option>
-                    <option hlmNativeSelectOption value="light">Light</option>
-                    <option hlmNativeSelectOption value="dark">Dark</option>
-                  </hlm-native-select>
-                </label>
+                  <label class="grid gap-1 text-xs font-medium">
+                    Color theme
+                    <hlm-native-select
+                      size="sm"
+                      class="w-full"
+                      selectClass="rounded-lg text-xs"
+                      [value]="theme()"
+                      (valueChange)="onThemeSelected($event)"
+                      aria-label="Color theme"
+                    >
+                      <option hlmNativeSelectOption value="auto">System</option>
+                      <option hlmNativeSelectOption value="light">Light</option>
+                      <option hlmNativeSelectOption value="dark">Dark</option>
+                    </hlm-native-select>
+                  </label>
+                </div>
 
-                <div class="border-border grid gap-1 border-t pt-2">
+                <div class="border-border grid gap-1 border-t pt-2.5">
+                  <p
+                    class="text-muted-foreground px-1 pb-0.5 text-xs font-semibold tracking-wider uppercase"
+                  >
+                    Actions
+                  </p>
                   <button
                     hlmBtn
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="touch-target justify-start"
+                    class="touch-target justify-start rounded-lg"
                     (click)="onCompareFormatsClick()"
                   >
                     <ng-icon name="matCompareArrowsRound" class="size-4" aria-hidden="true" />
@@ -388,7 +462,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="touch-target justify-start"
+                    class="touch-target justify-start rounded-lg"
                     (click)="onExportReportClick()"
                   >
                     <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
@@ -399,7 +473,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="touch-target justify-start"
+                    class="touch-target justify-start rounded-lg"
                     aria-haspopup="dialog"
                     (click)="onStartTourClick()"
                   >
@@ -411,7 +485,7 @@ import type { ThemeMode } from "../../core/vault.models";
                     type="button"
                     variant="ghost"
                     size="sm"
-                    class="touch-target justify-between"
+                    class="touch-target justify-between rounded-lg"
                     data-open-changelog
                     (click)="onOpenChangelogClick()"
                   >
@@ -420,19 +494,19 @@ import type { ThemeMode } from "../../core/vault.models";
                       What’s new<span class="sr-only"> in v{{ version() }}</span>
                     </span>
                     @if (hasNewChangelog()) {
-                      <span hlmBadge variant="default" class="px-1.5 py-0 text-xs">
+                      <span hlmBadge variant="default" class="rounded-full px-1.5 py-0 text-xs">
                         New<span class="sr-only"> changes available</span>
                       </span>
                     }
                   </button>
                 </div>
 
-                <div class="border-border grid grid-cols-2 gap-1.5 border-t pt-2">
+                <div class="border-border grid grid-cols-2 gap-1.5 border-t pt-2.5">
                   <a
                     hlmBtn
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    class="touch-target justify-start"
+                    class="touch-target justify-center rounded-lg"
                     [href]="docsUrl"
                     target="_blank"
                     rel="noopener"
@@ -442,9 +516,9 @@ import type { ThemeMode } from "../../core/vault.models";
                   </a>
                   <a
                     hlmBtn
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    class="touch-target justify-start"
+                    class="touch-target justify-center rounded-lg"
                     [href]="bugReportUrl"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -454,12 +528,16 @@ import type { ThemeMode } from "../../core/vault.models";
                   </a>
                 </div>
 
-                <div class="border-border text-muted-foreground space-y-1 border-t pt-2 text-xs">
-                  <div class="flex items-center justify-between gap-2 font-medium">
-                    <span>Source: {{ sourceFormatName() }}</span>
-                    <span>v{{ version() }}</span>
+                <div
+                  class="border-border/70 bg-muted/40 text-muted-foreground space-y-1 rounded-lg border px-2.5 py-2 text-xs"
+                >
+                  <div class="text-foreground flex items-center justify-between gap-2 font-medium">
+                    <span class="truncate">Source: {{ sourceFormatName() }}</span>
+                    <span class="text-muted-foreground shrink-0 tabular-nums">
+                      v{{ version() }}
+                    </span>
                   </div>
-                  <p>
+                  <p class="leading-relaxed text-pretty">
                     Vault data stays in browser memory. Network checks run only when you start them.
                   </p>
                 </div>

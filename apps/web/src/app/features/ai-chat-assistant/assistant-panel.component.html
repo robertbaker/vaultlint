@@ -1,66 +1,78 @@
-<header class="border-border flex items-center gap-2 border-b px-3 py-2.5">
-  <ng-icon name="matSmartToyRound" size="20" class="text-primary shrink-0" aria-hidden="true" />
+<header
+  class="bg-muted/30 border-border/80 flex items-center gap-2.5 border-b px-3.5 py-2.5 backdrop-blur-md"
+>
+  <span
+    class="bg-primary/12 text-primary ring-primary/20 flex size-8 shrink-0 items-center justify-center rounded-xl ring-1"
+    aria-hidden="true"
+  >
+    <ng-icon name="matSmartToyRound" size="18" />
+  </span>
   <div class="min-w-0 flex-1">
     <div class="flex items-center gap-1.5">
-      <h2 class="truncate text-sm font-semibold">Vault Assistant</h2>
+      <h2 class="truncate text-sm font-semibold tracking-tight">Vault Assistant</h2>
       @if (isNonLocalEndpoint()) {
         <span hlmBadge variant="warning" size="sm">Cloud</span>
       } @else {
         <span hlmBadge variant="success" size="sm">Local</span>
       }
     </div>
-    <p class="text-muted-foreground truncate text-xs">
+    <p class="text-muted-foreground truncate text-[11px] leading-tight">
       {{ selectedProviderMeta().displayName }} ·
       {{ assistant.prefs().model || selectedProviderMeta().defaultModel }}
     </p>
   </div>
-  <button
-    hlmBtn
-    type="button"
-    variant="ghost"
-    size="icon-sm"
-    aria-label="Assistant settings"
-    title="Settings"
-    aria-controls="chat-settings-panel"
-    [attr.aria-expanded]="showSettings()"
-    (click)="showSettings.set(!showSettings())"
-  >
-    <ng-icon name="matTuneRound" size="18" aria-hidden="true" />
-  </button>
-  <button
-    hlmBtn
-    type="button"
-    variant="ghost"
-    size="icon-sm"
-    aria-label="Clear conversation"
-    title="Clear conversation"
-    [disabled]="!assistant.hasConversation()"
-    (click)="assistant.clear()"
-  >
-    <ng-icon name="matDeleteSweepRound" size="18" aria-hidden="true" />
-  </button>
-  <button
-    hlmBtn
-    type="button"
-    variant="ghost"
-    size="icon-sm"
-    aria-label="Close assistant"
-    title="Close (Esc)"
-    (click)="closed.emit()"
-  >
-    <ng-icon name="matCloseRound" size="18" aria-hidden="true" />
-  </button>
+  <div class="flex items-center gap-0.5">
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target focus-visible:ring-ring/50 text-muted-foreground hover:text-foreground rounded-lg focus-visible:ring-3"
+      aria-label="Assistant settings"
+      title="Settings"
+      aria-controls="chat-settings-panel"
+      [attr.aria-expanded]="showSettings()"
+      (click)="showSettings.set(!showSettings())"
+    >
+      <ng-icon name="matTuneRound" size="18" aria-hidden="true" />
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target focus-visible:ring-ring/50 text-muted-foreground hover:text-foreground rounded-lg focus-visible:ring-3"
+      aria-label="Clear conversation"
+      title="Clear conversation"
+      [disabled]="!assistant.hasConversation()"
+      (click)="assistant.clear()"
+    >
+      <ng-icon name="matDeleteSweepRound" size="18" aria-hidden="true" />
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="touch-target focus-visible:ring-ring/50 text-muted-foreground hover:text-foreground rounded-lg focus-visible:ring-3"
+      aria-label="Close assistant"
+      title="Close (Esc)"
+      (click)="closed.emit()"
+    >
+      <ng-icon name="matCloseRound" size="18" aria-hidden="true" />
+    </button>
+  </div>
 </header>
 
 @if (showSettings()) {
   <section
     id="chat-settings-panel"
-    class="bg-muted/40 border-border flex flex-col gap-2.5 border-b px-3 py-3 text-xs"
+    class="bg-muted/35 border-border/80 flex flex-col gap-3 border-b px-3.5 py-3 text-xs backdrop-blur-md"
     aria-label="Assistant settings"
   >
-    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
       <div class="space-y-1">
-        <label hlmLabel for="chat-provider" class="text-xs">Provider</label>
+        <label hlmLabel for="chat-provider" class="text-xs font-medium">Provider</label>
         <hlm-native-select
           class="w-full"
           selectId="chat-provider"
@@ -73,11 +85,11 @@
         </hlm-native-select>
       </div>
       <div class="space-y-1">
-        <label hlmLabel for="chat-model" class="text-xs">Model</label>
+        <label hlmLabel for="chat-model" class="text-xs font-medium">Model</label>
         <input
           hlmInput
           id="chat-model"
-          class="h-8 text-xs"
+          class="bg-background/80 border-border/80 h-8 rounded-lg text-xs"
           autocapitalize="none"
           autocorrect="off"
           spellcheck="false"
@@ -90,12 +102,14 @@
 
     @if (selectedProviderMeta().requiresApiKey) {
       <div class="space-y-1">
-        <label hlmLabel for="chat-api-key" class="text-xs">API Key (in-memory only)</label>
+        <label hlmLabel for="chat-api-key" class="text-xs font-medium"
+          >API Key (in-memory only)</label
+        >
         <input
           hlmInput
           id="chat-api-key"
           type="password"
-          class="h-8 text-xs"
+          class="bg-background/80 border-border/80 h-8 rounded-lg text-xs"
           autocomplete="off"
           autocapitalize="none"
           autocorrect="off"
@@ -109,11 +123,11 @@
     }
 
     <div class="space-y-1">
-      <label hlmLabel for="chat-base-url" class="text-xs">Base URL (optional)</label>
+      <label hlmLabel for="chat-base-url" class="text-xs font-medium">Base URL (optional)</label>
       <input
         hlmInput
         id="chat-base-url"
-        class="h-8 text-xs"
+        class="bg-background/80 border-border/80 h-8 rounded-lg text-xs"
         autocapitalize="none"
         autocorrect="off"
         spellcheck="false"
@@ -123,7 +137,10 @@
       />
     </div>
 
-    <p id="chat-privacy-note" class="text-muted-foreground text-xs leading-relaxed">
+    <p
+      id="chat-privacy-note"
+      class="bg-background/60 border-border/60 text-muted-foreground rounded-lg border px-2.5 py-2 text-xs leading-relaxed text-pretty"
+    >
       @if (isNonLocalEndpoint()) {
         Cloud provider: item names and hostnames are sent over the network. Secrets never are.
       } @else {
@@ -131,11 +148,11 @@
       }
     </p>
 
-    <div class="flex items-center justify-between pt-1">
-      <label class="flex cursor-pointer items-center gap-2 font-medium">
+    <div class="border-border/60 flex items-center justify-between gap-2 border-t pt-2.5">
+      <label class="flex cursor-pointer items-center gap-2 font-medium pointer-coarse:min-h-11">
         <input
           type="checkbox"
-          class="accent-primary size-3.5"
+          class="accent-primary focus-visible:ring-ring/50 size-3.5 rounded focus-visible:ring-3"
           [checked]="assistant.prefs().showFab"
           (change)="assistant.updatePrefs({ showFab: $any($event.target).checked })"
         />
@@ -147,6 +164,7 @@
           type="button"
           variant="ghost"
           size="sm"
+          class="touch-target focus-visible:ring-ring/50 rounded-lg focus-visible:ring-3"
           (click)="assistant.updatePrefs({ fabDock: null })"
         >
           Reset position
@@ -158,49 +176,55 @@
 
 <div
   #scroller
-  class="min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
+  class="min-h-0 flex-1 space-y-3 overflow-y-auto px-3.5 py-3.5"
   role="log"
   aria-live="polite"
   aria-label="Conversation"
 >
   @if (!assistant.hasConversation()) {
-    <div class="space-y-3.5 py-3">
-      <div class="flex flex-col items-center gap-1.5 text-center">
+    <div class="space-y-4 py-3">
+      <div class="flex flex-col items-center gap-2 text-center">
         <span
-          class="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-full"
+          class="bg-primary/10 text-primary ring-primary/20 flex size-11 items-center justify-center rounded-2xl ring-1"
           aria-hidden="true"
         >
           <ng-icon name="matSmartToyRound" size="22" />
         </span>
-        <h3 class="text-sm font-semibold">How can I help with your vault?</h3>
-        <p class="text-muted-foreground text-xs leading-relaxed text-pretty">
+        <h3 class="text-sm font-semibold tracking-tight text-balance">
+          How can I help with your vault?
+        </h3>
+        <p class="text-muted-foreground max-w-[34ch] text-xs leading-relaxed text-pretty">
           Ask me to inspect your vault, find weak or duplicate entries, switch tabs, filter items,
           or run cleanups. Passwords, usernames, TOTP secrets, and notes are never sent to AI
           models.
         </p>
       </div>
-      <div class="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-        Try asking
-      </div>
-      <div class="flex flex-col gap-1.5">
-        @for (prompt of starterPrompts(); track prompt) {
-          <button
-            hlmBtn
-            type="button"
-            variant="outline"
-            size="sm"
-            class="hover:border-primary/50 h-auto justify-start px-2.5 py-2 text-left text-xs font-normal whitespace-normal"
-            (click)="submit(prompt)"
-          >
-            <ng-icon
-              name="matSendRound"
-              size="13"
-              class="text-primary shrink-0"
-              aria-hidden="true"
-            />
-            {{ prompt }}
-          </button>
-        }
+      <div class="space-y-2">
+        <div
+          class="text-muted-foreground px-0.5 text-[11px] font-semibold tracking-wider uppercase"
+        >
+          Try asking
+        </div>
+        <div class="flex flex-col gap-1.5">
+          @for (prompt of starterPrompts(); track prompt) {
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              class="border-border/80 bg-card/80 hover:border-primary/40 hover:bg-accent/60 focus-visible:ring-ring/50 h-auto justify-start gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-normal whitespace-normal shadow-2xs transition-colors focus-visible:ring-3 pointer-coarse:min-h-11"
+              (click)="submit(prompt)"
+            >
+              <span
+                class="bg-primary/10 text-primary flex size-6 shrink-0 items-center justify-center rounded-lg"
+                aria-hidden="true"
+              >
+                <ng-icon name="matSendRound" size="12" />
+              </span>
+              <span class="leading-snug">{{ prompt }}</span>
+            </button>
+          }
+        </div>
       </div>
     </div>
   }
@@ -210,7 +234,7 @@
       @case ("user") {
         <div class="flex justify-end">
           <div
-            class="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap shadow-sm"
+            class="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3.5 py-2 text-xs leading-relaxed text-pretty whitespace-pre-wrap shadow-sm"
           >
             {{ entry.text }}
           </div>
@@ -219,14 +243,14 @@
       @case ("assistant") {
         <div class="group flex items-start gap-2">
           <span
-            class="bg-primary/10 text-primary mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full"
+            class="bg-primary/12 text-primary ring-primary/20 mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg ring-1"
             aria-hidden="true"
           >
-            <ng-icon name="matSmartToyRound" size="14" />
+            <ng-icon name="matSmartToyRound" size="13" />
           </span>
-          <div class="flex min-w-0 flex-col items-start gap-1">
+          <div class="flex min-w-0 flex-1 flex-col items-start gap-1">
             <div
-              class="bg-muted/60 border-border/60 text-foreground max-w-full space-y-2 rounded-2xl rounded-tl-sm border px-3 py-2 text-xs leading-relaxed"
+              class="bg-card border-border/80 text-foreground max-w-full space-y-2 rounded-2xl rounded-tl-sm border px-3.5 py-2.5 text-xs leading-relaxed text-pretty shadow-2xs"
               [innerHTML]="entry.html"
             ></div>
             <button
@@ -234,7 +258,7 @@
               type="button"
               variant="ghost"
               size="sm"
-              class="text-muted-foreground touch-target h-6 px-2 text-xs opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              class="text-muted-foreground hover:text-foreground touch-target focus-visible:ring-ring/50 h-6 rounded-md px-2 text-xs opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 pointer-coarse:opacity-100"
               [attr.aria-label]="copiedEntryId() === entry.id ? 'Copied' : 'Copy response'"
               (click)="copyMessage(entry.id, entry.text)"
             >
@@ -249,44 +273,47 @@
         </div>
       }
       @case ("tool") {
-        <div class="text-muted-foreground flex items-center gap-1.5 text-xs">
+        <div
+          class="bg-muted/40 border-border/60 text-muted-foreground flex w-fit max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs"
+        >
           @if (entry.status === "running") {
             <span
-              class="bg-primary inline-block size-2 animate-pulse rounded-full motion-reduce:animate-none"
+              class="bg-primary inline-block size-2 shrink-0 animate-pulse rounded-full motion-reduce:animate-none"
               aria-hidden="true"
             ></span>
           } @else if (entry.status === "done") {
             <ng-icon
               name="matCheckCircleRound"
               size="14"
-              class="text-success-readable"
+              class="text-success-readable shrink-0"
               aria-hidden="true"
             />
           } @else {
             <ng-icon
               name="matWarningRound"
               size="14"
-              class="text-warning-readable"
+              class="text-warning-readable shrink-0"
               aria-hidden="true"
             />
           }
-          <span>{{ entry.label }}</span>
+          <span class="text-foreground/90 font-medium">{{ entry.label }}</span>
           @if (entry.status === "declined") {
-            <span class="opacity-75">(declined)</span>
+            <span>(declined)</span>
           } @else if (entry.detail) {
-            <span class="truncate opacity-75">· {{ entry.detail }}</span>
+            <span class="truncate">· {{ entry.detail }}</span>
           }
         </div>
       }
       @case ("confirm") {
-        <div class="border-border bg-card space-y-2 rounded-xl border p-2.5 text-xs">
-          <p class="font-medium">{{ entry.text }}</p>
+        <div class="border-border/80 bg-card space-y-2.5 rounded-xl border p-3 text-xs shadow-2xs">
+          <p class="leading-relaxed font-medium text-pretty">{{ entry.text }}</p>
           @if (entry.status === "pending") {
             <div class="flex items-center gap-2">
               <button
                 hlmBtn
                 type="button"
                 size="sm"
+                class="focus-visible:ring-ring/50 rounded-lg focus-visible:ring-3 pointer-coarse:min-h-11"
                 (click)="assistant.resolveConfirm(entry.callId, true)"
               >
                 <ng-icon name="matCheckRound" size="14" />
@@ -297,27 +324,28 @@
                 type="button"
                 variant="outline"
                 size="sm"
+                class="border-border/80 focus-visible:ring-ring/50 rounded-lg focus-visible:ring-3 pointer-coarse:min-h-11"
                 (click)="assistant.resolveConfirm(entry.callId, false)"
               >
                 Decline
               </button>
             </div>
           } @else {
-            <p class="text-muted-foreground text-xs">
+            <p class="text-muted-foreground text-xs font-medium">
               {{ entry.status === "approved" ? "Approved" : "Declined" }}
             </p>
           }
         </div>
       }
       @case ("stats") {
-        <div class="border-border bg-card space-y-2 rounded-xl border p-2.5 text-xs">
-          <div class="font-medium">{{ entry.stats.title }}</div>
-          <div class="grid grid-cols-3 gap-1.5">
+        <div class="border-border/80 bg-card space-y-2.5 rounded-xl border p-3 text-xs shadow-2xs">
+          <div class="text-xs font-semibold tracking-tight">{{ entry.stats.title }}</div>
+          <div class="grid grid-cols-3 gap-2">
             @for (tile of entry.stats.tiles; track tile.label) {
-              <div class="bg-muted/50 rounded-lg px-2 py-1.5">
-                <div class="text-muted-foreground text-xs">{{ tile.label }}</div>
+              <div class="bg-muted/35 border-border/60 rounded-lg border px-2.5 py-2">
+                <div class="text-muted-foreground truncate text-[11px]">{{ tile.label }}</div>
                 <div
-                  class="text-sm font-semibold tabular-nums"
+                  class="mt-0.5 text-sm font-semibold tracking-tight tabular-nums"
                   [class.text-success-readable]="tile.tone === 'success'"
                   [class.text-warning-readable]="tile.tone === 'warning'"
                   [class.text-destructive-readable]="tile.tone === 'danger'"
@@ -330,15 +358,19 @@
         </div>
       }
       @case ("table") {
-        <div class="border-border bg-card overflow-hidden rounded-xl border text-xs">
-          <div class="border-border flex items-center justify-between border-b px-2.5 py-1.5">
-            <span class="truncate font-medium">{{ entry.table.title }}</span>
+        <div class="border-border/80 bg-card overflow-hidden rounded-xl border text-xs shadow-2xs">
+          <div
+            class="bg-muted/30 border-border/80 flex items-center justify-between gap-2 border-b px-3 py-2"
+          >
+            <span class="truncate text-xs font-semibold tracking-tight">{{
+              entry.table.title
+            }}</span>
             <button
               hlmBtn
               type="button"
               variant="ghost"
               size="sm"
-              class="touch-target h-6 px-2 text-xs"
+              class="touch-target focus-visible:ring-ring/50 h-6 rounded-md px-2 text-xs focus-visible:ring-3"
               (click)="downloadTableCsv(entry.table)"
             >
               <ng-icon name="matDownloadRound" size="13" />
@@ -352,18 +384,23 @@
             [attr.aria-label]="entry.table.title"
           >
             <table class="w-full text-left text-xs">
-              <thead class="bg-muted sticky top-0">
+              <thead class="bg-muted/90 sticky top-0 backdrop-blur-sm">
                 <tr>
                   @for (col of entry.table.columns; track col) {
-                    <th scope="col" class="px-2 py-1 font-medium">{{ col }}</th>
+                    <th
+                      scope="col"
+                      class="text-muted-foreground px-2.5 py-1.5 text-[11px] font-semibold tracking-wide"
+                    >
+                      {{ col }}
+                    </th>
                   }
                 </tr>
               </thead>
               <tbody>
                 @for (row of entry.table.rows; track $index) {
-                  <tr class="border-border/60 border-t">
+                  <tr class="border-border/50 hover:bg-muted/25 border-t transition-colors">
                     @for (cell of row; track $index) {
-                      <td class="max-w-[10rem] truncate px-2 py-1">{{ cell }}</td>
+                      <td class="max-w-[10rem] truncate px-2.5 py-1.5 tabular-nums">{{ cell }}</td>
                     }
                   </tr>
                 }
@@ -374,7 +411,7 @@
       }
       @case ("error") {
         <div
-          class="border-destructive/40 bg-destructive/10 text-destructive-readable rounded-xl border px-3 py-2 text-xs"
+          class="border-destructive/35 bg-destructive/10 text-destructive-readable rounded-xl border px-3 py-2.5 text-xs leading-relaxed text-pretty"
           role="alert"
         >
           {{ entry.text }}
@@ -384,7 +421,10 @@
   }
 
   @if (assistant.thinking()) {
-    <div class="text-muted-foreground flex items-center gap-2 text-xs" role="status">
+    <div
+      class="bg-muted/40 border-border/60 text-muted-foreground flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs"
+      role="status"
+    >
       <span class="flex items-center gap-1" aria-hidden="true">
         <span
           class="bg-primary size-1.5 animate-bounce rounded-full motion-reduce:animate-none"
@@ -408,7 +448,7 @@
           type="button"
           variant="outline"
           size="sm"
-          class="touch-target h-auto px-2.5 py-1.5 text-xs font-normal"
+          class="border-border/80 bg-card/80 hover:border-primary/40 hover:bg-accent/60 touch-target focus-visible:ring-ring/50 h-auto rounded-full px-3 py-1.5 text-xs font-normal shadow-2xs transition-colors focus-visible:ring-3 pointer-coarse:min-h-11"
           (click)="submit(chip)"
         >
           {{ chip }}
@@ -419,42 +459,48 @@
 </div>
 
 <form
-  class="border-border flex items-end gap-2 border-t p-2.5"
+  class="bg-muted/30 border-border/80 border-t p-2.5 backdrop-blur-md"
   (submit)="$event.preventDefault(); submit()"
 >
-  <textarea
-    #composer
-    hlmTextarea
-    rows="2"
-    class="max-h-28 min-h-[2.5rem] flex-1 resize-none text-xs"
-    placeholder="Ask about your vault or control the app…"
-    aria-label="Message Vault Assistant"
-    [value]="draft()"
-    (input)="draft.set($any($event.target).value)"
-    (keydown)="onComposerKeydown($event)"
-  ></textarea>
-  @if (assistant.busy()) {
-    <button
-      hlmBtn
-      type="button"
-      variant="destructive"
-      size="icon-sm"
-      aria-label="Stop assistant"
-      title="Stop"
-      (click)="assistant.stop()"
-    >
-      <ng-icon name="matStopRound" size="18" />
-    </button>
-  } @else {
-    <button
-      hlmBtn
-      type="submit"
-      size="icon-sm"
-      aria-label="Send message"
-      title="Send (Enter)"
-      [disabled]="!draft().trim()"
-    >
-      <ng-icon name="matSendRound" size="18" />
-    </button>
-  }
+  <div
+    class="bg-background/90 border-border/80 focus-within:border-ring focus-within:ring-ring/20 flex items-end gap-2 rounded-xl border p-1.5 shadow-2xs transition-[border-color,box-shadow] focus-within:ring-3"
+  >
+    <textarea
+      #composer
+      hlmTextarea
+      rows="2"
+      class="max-h-28 min-h-[2.25rem] flex-1 resize-none border-0 bg-transparent px-1.5 py-1 text-xs shadow-none focus-visible:ring-0"
+      placeholder="Ask about your vault or control the app…"
+      aria-label="Message Vault Assistant"
+      [value]="draft()"
+      (input)="draft.set($any($event.target).value)"
+      (keydown)="onComposerKeydown($event)"
+    ></textarea>
+    @if (assistant.busy()) {
+      <button
+        hlmBtn
+        type="button"
+        variant="destructive"
+        size="icon-sm"
+        class="focus-visible:ring-ring/50 size-8 shrink-0 rounded-lg focus-visible:ring-3 pointer-coarse:size-11"
+        aria-label="Stop assistant"
+        title="Stop"
+        (click)="assistant.stop()"
+      >
+        <ng-icon name="matStopRound" size="18" />
+      </button>
+    } @else {
+      <button
+        hlmBtn
+        type="submit"
+        size="icon-sm"
+        class="focus-visible:ring-ring/50 size-8 shrink-0 rounded-lg shadow-2xs focus-visible:ring-3 pointer-coarse:size-11"
+        aria-label="Send message"
+        title="Send (Enter)"
+        [disabled]="!draft().trim()"
+      >
+        <ng-icon name="matSendRound" size="17" />
+      </button>
+    }
+  </div>
 </form>

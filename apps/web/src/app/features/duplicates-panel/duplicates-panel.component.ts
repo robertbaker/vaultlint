@@ -52,43 +52,85 @@ import type { DuplicateGroup } from "../../core/vault.models";
     }
     .vl-pw-pill {
       display: inline-flex;
-      flex-wrap: wrap;
+      max-width: 100%;
       align-items: center;
       gap: 0.375rem;
       border-radius: 0.5rem;
-      border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
-      background: color-mix(in oklab, var(--muted) 45%, var(--background));
-      padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+      border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+      background: color-mix(in oklab, var(--muted) 50%, var(--background));
+      padding: 0.1875rem 0.25rem 0.1875rem 0.625rem;
+    }
+    .vl-keeper-card {
+      background: color-mix(in oklab, var(--success, #16a34a) 3.5%, var(--card));
+    }
+    .vl-keeper-header {
+      background: color-mix(in oklab, var(--success, #16a34a) 9%, var(--card));
+      border-bottom-color: color-mix(in oklab, var(--success, #16a34a) 22%, var(--border));
+    }
+    .vl-merged-card {
+      background: color-mix(in oklab, var(--muted) 38%, var(--background));
+    }
+    .vl-merged-header {
+      background: color-mix(in oklab, var(--muted) 55%, var(--background));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vl-card-transition {
+        transition: none;
+      }
     }
   `,
   template: `
     <div class="@container space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0 space-y-0.5">
-          <h3 class="text-sm font-semibold text-balance">Duplicate Entries</h3>
-          <p class="text-muted-foreground text-xs leading-relaxed text-pretty tabular-nums">
-            @if (groups().length > 0) {
+      @if (groups().length > 0) {
+        <div
+          class="border-border/80 bg-muted/20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5"
+        >
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-semibold text-balance">Duplicate Entries</h3>
+              <span hlmBadge variant="secondary" size="sm" class="tabular-nums">
+                {{ groups().length }} {{ groups().length === 1 ? "group" : "groups" }}
+              </span>
+              <span hlmBadge variant="warning" size="sm" class="tabular-nums">
+                {{ removableCount() }} removable
+              </span>
+              @if (hasAnyConflicts()) {
+                <span hlmBadge variant="destructive" size="sm">Needs review</span>
+              }
+            </div>
+            <p class="text-muted-foreground text-xs leading-relaxed text-pretty tabular-nums">
               Merging all combines {{ groups().length }}
               {{ groups().length === 1 ? "group" : "groups" }} and removes
               {{ removableCount() }} duplicate entr{{ removableCount() === 1 ? "y" : "ies" }},
               keeping the most recently modified credentials and unique URIs.
-            } @else {
+            </p>
+          </div>
+          <button
+            hlmBtn
+            [variant]="hasAnyConflicts() ? 'outline' : 'default'"
+            size="sm"
+            class="shrink-0"
+            (click)="mergeAll.emit()"
+          >
+            <ng-icon name="matMergeRound" class="size-4" aria-hidden="true" />
+            Merge All Duplicates
+          </button>
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 space-y-0.5">
+            <h3 class="text-sm font-semibold text-balance">Duplicate Entries</h3>
+            <p class="text-muted-foreground text-xs leading-relaxed text-pretty tabular-nums">
               Compare matching entries below. Merging combines unique URIs and keeps the most
               recently modified credentials.
-            }
-          </p>
+            </p>
+          </div>
+          <button hlmBtn variant="default" size="sm" [disabled]="true" (click)="mergeAll.emit()">
+            <ng-icon name="matMergeRound" class="size-4" aria-hidden="true" />
+            Merge All Duplicates
+          </button>
         </div>
-        <button
-          hlmBtn
-          [variant]="hasAnyConflicts() ? 'outline' : 'default'"
-          size="sm"
-          [disabled]="groups().length === 0"
-          (click)="mergeAll.emit()"
-        >
-          <ng-icon name="matMergeRound" class="size-4" aria-hidden="true" />
-          Merge All Duplicates
-        </button>
-      </div>
+      }
 
       @for (group of groups(); track group.groupKey ?? group.key) {
         @let keeperIndex = newestIndex(group);
@@ -96,11 +138,14 @@ import type { DuplicateGroup } from "../../core/vault.models";
         <section
           hlmCard
           size="sm"
-          class="border-border/80 bg-card overflow-hidden rounded-xl border shadow-xs ring-0"
+          [class]="
+            'border-border/80 bg-card overflow-hidden rounded-2xl border border-l-[3px] shadow-xs ring-0 ' +
+            (hasConflict(group) ? 'border-l-warning' : 'border-l-success')
+          "
         >
           <div
             hlmCardHeader
-            class="border-border/70 bg-muted/20 flex flex-row flex-wrap items-center justify-between gap-3 border-b py-3"
+            class="border-border/70 bg-muted/25 flex flex-row flex-wrap items-center justify-between gap-3 border-b px-4 py-3"
           >
             <div class="flex min-w-0 flex-wrap items-center gap-2.5">
               <span class="vl-dup-avatar" aria-hidden="true">{{ initial(group.name) }}</span>
@@ -128,7 +173,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
               Merge Group
             </button>
           </div>
-          <div hlmCardContent class="space-y-3.5 pt-3.5">
+          <div hlmCardContent class="space-y-3.5 p-4">
             @if (hasConflict(group)) {
               <div hlmWarningBox color="warning" compact="true">
                 {{ conflictMessage(group) }}
@@ -144,24 +189,34 @@ import type { DuplicateGroup } from "../../core/vault.models";
                 @let isKeeper = entry.index === keeperIndex;
                 <article
                   [class]="
-                    'flex max-w-full min-w-64 flex-1 snap-start flex-col overflow-hidden rounded-xl border text-xs transition-colors ' +
+                    'vl-card-transition flex max-w-full min-w-64 flex-1 snap-start flex-col overflow-hidden rounded-xl border text-xs transition-colors ' +
                     (isKeeper
-                      ? 'border-primary/45 bg-card ring-primary/15 shadow-xs ring-1'
-                      : 'border-border/75 bg-muted/25')
+                      ? 'vl-keeper-card border-success/45 ring-success/20 shadow-xs ring-1'
+                      : 'vl-merged-card border-border/75')
                   "
                 >
                   <header
                     [class]="
                       'flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 ' +
-                      (isKeeper
-                        ? 'border-primary/20 bg-primary/6'
-                        : 'border-border/60 bg-muted/35')
+                      (isKeeper ? 'vl-keeper-header' : 'vl-merged-header border-border/60')
                     "
                   >
-                    <span
-                      class="text-muted-foreground text-[0.6875rem] font-semibold tracking-wider uppercase"
-                    >
-                      Entry {{ n + 1 }}
+                    <span class="flex items-center gap-1.5">
+                      @if (isKeeper) {
+                        <ng-icon
+                          name="matCheckCircleRound"
+                          class="text-success-readable size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      }
+                      <span
+                        [class]="
+                          'text-[0.6875rem] font-semibold tracking-wider uppercase ' +
+                          (isKeeper ? 'text-foreground' : 'text-muted-foreground')
+                        "
+                      >
+                        Entry {{ n + 1 }}
+                      </span>
                     </span>
                     @if (isKeeper) {
                       <span hlmBadge variant="success" size="sm">Newest · kept</span>
@@ -184,10 +239,12 @@ import type { DuplicateGroup } from "../../core/vault.models";
                       <dd class="mt-1">
                         @if (entry.item.login?.password; as pw) {
                           <span class="vl-pw-pill font-mono">
-                            <span class="break-all">
+                            <span class="min-w-0 break-all">
                               {{ isRevealed(entry.index) ? pw : "••••••••••••" }}
                             </span>
-                            <span class="text-muted-foreground text-[0.6875rem] tabular-nums">
+                            <span
+                              class="text-muted-foreground shrink-0 text-[0.6875rem] tabular-nums"
+                            >
                               {{ pw.length }} chars
                             </span>
                             <button
@@ -195,7 +252,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
                               type="button"
                               variant="ghost"
                               size="icon-xs"
-                              class="touch-target hover:bg-background"
+                              class="touch-target hover:bg-background shrink-0"
                               [attr.aria-pressed]="isRevealed(entry.index)"
                               [attr.aria-label]="
                                 (isRevealed(entry.index) ? 'Hide' : 'Show') +
@@ -267,7 +324,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
               }
             </div>
             <p
-              class="border-border/70 bg-muted/25 text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed tabular-nums"
+              class="border-border/70 bg-muted/20 text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed tabular-nums"
             >
               <ng-icon
                 name="matMergeRound"
@@ -288,16 +345,16 @@ import type { DuplicateGroup } from "../../core/vault.models";
           </div>
         </section>
       } @empty {
-        <hlm-empty class="border-border/80 bg-card/60 rounded-xl border border-dashed py-12">
+        <hlm-empty class="border-border/80 bg-card/70 rounded-2xl border px-6 py-14 shadow-xs">
           <div hlmEmptyHeader>
             <div
               hlmEmptyMedia
               variant="icon"
-              class="bg-success/12 ring-success/25 rounded-full ring-1 ring-inset"
+              class="bg-success/12 ring-success/25 size-12 rounded-2xl shadow-xs ring-1 ring-inset"
             >
               <ng-icon
                 name="matCheckCircleRound"
-                class="text-success-readable size-5"
+                class="text-success-readable size-6"
                 aria-hidden="true"
               />
             </div>

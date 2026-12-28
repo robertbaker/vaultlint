@@ -25,8 +25,8 @@ export interface VaultFilePayload {
         size="sm"
         [class]="
           dragOver()
-            ? 'border-primary bg-muted/40 border-dashed transition-colors'
-            : 'transition-colors'
+            ? 'border-primary bg-primary/5 ring-primary/20 border-dashed shadow-sm ring-2 transition-all'
+            : 'border-border/80 shadow-xs transition-all'
         "
         (dragover)="onDragOver($event)"
         (dragleave)="onDragLeave($event)"
@@ -40,48 +40,52 @@ export interface VaultFilePayload {
           <div class="min-w-0 flex-1">
             <ng-content />
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <ng-content select="[slot=actions]" />
-            <button
-              hlmBtn
-              variant="outline"
-              size="xs"
-              type="button"
-              class="touch-target"
-              (click)="reloadInput.click()"
+            <div
+              class="sm:border-border/70 flex flex-wrap items-center gap-1.5 sm:border-l sm:pl-2.5"
             >
-              <ng-icon name="matUploadFileRound" class="size-3.5" aria-hidden="true" />
-              Load another vault
-            </button>
-            <input
-              #reloadInput
-              type="file"
-              accept=".json,.csv,.xml,.1pux,.kdbx,.bramble,application/json,text/csv,application/xml,application/zip"
-              class="sr-only"
-              tabindex="-1"
-              aria-hidden="true"
-              (change)="onFileSelected($event)"
-            />
-            <button
-              hlmBtn
-              variant="outline"
-              size="xs"
-              type="button"
-              class="touch-target"
-              (click)="loadSample.emit()"
-            >
-              Reload sample
-            </button>
-            <button
-              hlmBtn
-              type="button"
-              variant="outline"
-              size="xs"
-              class="touch-target hover:text-destructive-readable"
-              (click)="clearVault.emit()"
-            >
-              Clear
-            </button>
+              <button
+                hlmBtn
+                variant="outline"
+                size="xs"
+                type="button"
+                class="touch-target rounded-lg font-medium shadow-xs"
+                (click)="reloadInput.click()"
+              >
+                <ng-icon name="matUploadFileRound" class="size-3.5" aria-hidden="true" />
+                Load another vault
+              </button>
+              <input
+                #reloadInput
+                type="file"
+                accept=".json,.csv,.xml,.1pux,.kdbx,.bramble,application/json,text/csv,application/xml,application/zip"
+                class="sr-only"
+                tabindex="-1"
+                aria-hidden="true"
+                (change)="onFileSelected($event)"
+              />
+              <button
+                hlmBtn
+                variant="outline"
+                size="xs"
+                type="button"
+                class="touch-target rounded-lg font-medium shadow-xs"
+                (click)="loadSample.emit()"
+              >
+                Reload sample
+              </button>
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                size="xs"
+                class="touch-target hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive-readable rounded-lg font-medium shadow-xs"
+                (click)="clearVault.emit()"
+              >
+                Clear
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -91,31 +95,48 @@ export interface VaultFilePayload {
         size="sm"
         [class]="
           dragOver()
-            ? 'landing-dropzone border-primary bg-muted/40 ring-primary/20 border-2 border-dashed ring-2 transition-colors'
-            : 'landing-dropzone border-2 border-dashed transition-colors'
+            ? 'landing-dropzone border-primary bg-primary/5 ring-primary/20 border-2 border-dashed ring-4 transition-all'
+            : 'landing-dropzone border-2 border-dashed transition-all'
         "
         (dragover)="onDragOver($event)"
         (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
         aria-label="Load password manager vault"
       >
-        <div hlmCardContent class="flex flex-col items-center gap-3 px-4 py-8 text-center sm:py-10">
-          <div class="landing-upload-icon-badge" aria-hidden="true">
+        <div
+          hlmCardContent
+          class="flex flex-col items-center gap-3.5 px-4 py-8 text-center sm:px-6 sm:py-10"
+        >
+          <div
+            [class]="
+              dragOver()
+                ? 'landing-upload-icon-badge ring-primary/20 scale-105 ring-4 transition-transform duration-200'
+                : 'landing-upload-icon-badge ring-primary/10 ring-4 transition-transform duration-200'
+            "
+            aria-hidden="true"
+          >
             <ng-icon name="matUploadFileRound" class="landing-upload-icon" />
           </div>
-          <div>
-            <h2 class="text-base font-semibold">Start with a vault export</h2>
-            <p class="text-muted-foreground mx-auto mt-1 max-w-prose text-sm text-pretty">
+          <div class="space-y-1.5">
+            <h2 class="text-foreground text-base font-bold tracking-tight text-balance">
+              Start with a vault export
+            </h2>
+            <p
+              class="text-muted-foreground mx-auto max-w-prose text-sm leading-relaxed text-pretty"
+            >
               Drop a file or choose one. It is read in this browser; optional AI and network checks
               only run when you start them.
             </p>
           </div>
           @if (dragOver()) {
-            <p class="text-primary-readable text-sm font-medium" role="status">
+            <p
+              class="bg-primary/10 text-primary-readable ring-primary/25 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1"
+              role="status"
+            >
               Release to load this file
             </p>
           }
-          <div class="flex flex-wrap justify-center gap-2">
+          <div class="flex flex-wrap justify-center gap-2.5 pt-1">
             <label [class]="fileButtonClasses">
               Choose an export
               <input
@@ -126,26 +147,67 @@ export interface VaultFilePayload {
                 (change)="onFileSelected($event)"
               />
             </label>
-            <button hlmBtn type="button" variant="outline" (click)="loadSample.emit()">
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              class="bg-background/80 rounded-xl shadow-xs"
+              (click)="loadSample.emit()"
+            >
               Try the sample vault
             </button>
           </div>
-          <p id="vault-upload-help" class="text-muted-foreground landing-upload-help text-xs">
+          <p
+            id="vault-upload-help"
+            class="text-muted-foreground landing-upload-help text-xs text-pretty"
+          >
             JSON, CSV, XML, and 1PUX supported. Encrypted exports are rejected; export CSV or XML
             from KeePass first.
           </p>
-          <ul class="landing-trust-list" aria-label="Privacy guarantees">
-            <li><ng-icon name="matLockRound" aria-hidden="true" /> Stays in your browser</li>
-            <li><ng-icon name="matShieldRound" aria-hidden="true" /> No account needed</li>
-            <li>
-              <ng-icon name="matCheckCircleRound" aria-hidden="true" /> Original file untouched
+          <ul
+            class="landing-trust-list flex flex-wrap items-center justify-center gap-2 pt-0.5"
+            aria-label="Privacy guarantees"
+          >
+            <li
+              class="border-border/70 bg-background/75 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-xs"
+            >
+              <ng-icon
+                name="matLockRound"
+                class="text-primary-readable size-3.5"
+                aria-hidden="true"
+              />
+              Stays in your browser
+            </li>
+            <li
+              class="border-border/70 bg-background/75 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-xs"
+            >
+              <ng-icon
+                name="matShieldRound"
+                class="text-primary-readable size-3.5"
+                aria-hidden="true"
+              />
+              No account needed
+            </li>
+            <li
+              class="border-border/70 bg-background/75 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-xs"
+            >
+              <ng-icon
+                name="matCheckCircleRound"
+                class="text-primary-readable size-3.5"
+                aria-hidden="true"
+              />
+              Original file untouched
             </li>
           </ul>
           @if (readableProviders().length > 0) {
             <details class="landing-cli-import animated-details">
-              <summary>
+              <summary
+                class="hover:bg-muted/50 hover:text-foreground rounded-lg px-3 transition-colors"
+              >
                 <span>Import from a local CLI</span>
-                <span class="landing-cli-count">{{ readableProviders().length }} available</span>
+                <span class="landing-cli-count bg-muted rounded-full px-2 py-0.5 tabular-nums">
+                  {{ readableProviders().length }} available
+                </span>
               </summary>
               <div class="landing-cli-provider-list">
                 @for (p of readableProviders(); track p.id) {
@@ -154,6 +216,7 @@ export interface VaultFilePayload {
                     type="button"
                     variant="outline"
                     size="xs"
+                    class="touch-target rounded-lg font-medium shadow-xs"
                     [disabled]="vendorBusy()"
                     [attr.aria-busy]="vendorBusy()"
                     (click)="loadVendorCli.emit(p.id)"
@@ -174,7 +237,7 @@ export class VaultUploadComponent {
     variant: "default",
     size: "lg",
     class:
-      "landing-file-button cursor-pointer focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+      "landing-file-button cursor-pointer rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
   });
 
   readonly compact = input(false);
