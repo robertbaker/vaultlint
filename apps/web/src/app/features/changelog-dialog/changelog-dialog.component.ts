@@ -89,7 +89,7 @@ interface CachedChangelog {
   template: `
     <app-modal-dialog
       #modal
-      dialogClass="max-w-3xl w-[calc(100dvw-1.5rem)] rounded-xl border-0 bg-transparent p-0"
+      dialogClass="max-w-3xl w-[calc(100dvw-1.5rem)] rounded-2xl border-0 bg-transparent p-0"
       ariaLabelledBy="changelog-title"
       ariaDescribedBy="changelog-sub"
       (closed)="onClosed()"
@@ -97,7 +97,7 @@ interface CachedChangelog {
       <div
         hlmCard
         size="sm"
-        class="cl-shell flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-xl p-0"
+        class="cl-shell flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-2xl p-0"
         id="changelog-dialog"
       >
         <div hlmCardHeader class="cl-band border-border/80 shrink-0 space-y-3 border-b px-5 py-4">
@@ -245,7 +245,7 @@ interface CachedChangelog {
               @for (release of shownReleases(); track release.version; let i = $index) {
                 <details
                   [id]="'cl-release-' + i"
-                  class="animated-details cl-release group bg-card overflow-hidden rounded-xl border"
+                  class="animated-details cl-release group bg-card overflow-hidden rounded-2xl border"
                   [open]="isFiltering() || i < openByDefault"
                 >
                   <summary
