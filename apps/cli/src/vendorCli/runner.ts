@@ -182,7 +182,15 @@ function installCleanupHooks(): void {
 /** Runs a binary without a shell (arguments are never interpreted), with a timeout. */
 export const nodeCommandRunner: CommandRunner = {
   run(binary: string, args: string[], options: CommandOptions = {}): Promise<CommandResult> {
-    const env = { ...process.env, ...options.env };
+    // Windows treats environment names as case-insensitive (for example, Path and PATH).
+    const env =
+      process.platform === "win32"
+        ? Object.fromEntries(
+            [...Object.entries(process.env), ...Object.entries(options.env ?? {})].map(
+              ([key, value]) => [key.toUpperCase(), value],
+            ),
+          )
+        : { ...process.env, ...options.env };
     return new Promise((resolve, reject) => {
       let target: SpawnTarget;
       try {
