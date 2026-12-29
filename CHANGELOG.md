@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.9.0](https://github.com/robertbaker/vaultlint/compare/v1.8.2...v1.9.0) (2026-12-29)
+
+### Features
+
+- **site:** add Open Web App header link and scroll behavior ([03c23ec](https://github.com/robertbaker/vaultlint/commit/03c23ec483007ba134ac790cb5674eb918d40813))
+
+### Bug Fixes
+
+- **cli:** normalize Windows env keys in vendor runner ([571e2d5](https://github.com/robertbaker/vaultlint/commit/571e2d5982a944c97810698178beb2497c9ac960))
+- **duplicates:** keep conflicting 2FA logins separate and harden push refresh ([5115d29](https://github.com/robertbaker/vaultlint/commit/5115d2955c92a23f93f9a1d35111f1d80ea2027c))
+- **vault-formats:** preserve whitespace-only CSV rows ([cd38a53](https://github.com/robertbaker/vaultlint/commit/cd38a53d959beedf3ad36b3a58089db8d43a3d12))
+- **vault-ops:** count removed duplicate URIs when normalizing ([d90cb32](https://github.com/robertbaker/vaultlint/commit/d90cb3234da6025e551c480e42f833fa021571a6))
+- **web:** harden explorer sorting, selection, and edit dialog ([31fa8b1](https://github.com/robertbaker/vaultlint/commit/31fa8b16228bb55b026ed718efd7d1ee6eea9250))
+
 ## [1.8.2](https://github.com/robertbaker/vaultlint/compare/v1.8.1...v1.8.2) (2026-12-21)
 
 ### Bug Fixes
