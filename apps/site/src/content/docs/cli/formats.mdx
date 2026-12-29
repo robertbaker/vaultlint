@@ -3,7 +3,7 @@ title: Supported Formats
 description: All 20 password manager and browser export adapters supported by vaultlint.
 ---
 
-`vaultlint` auto-detects and converts between unencrypted password manager exports via `@vaultlint/vault-formats`. Run `vaultlint --list-formats` in your terminal to print the live registry.
+`vaultlint` auto-detects and converts between unencrypted vault exports via `@vaultlint/vault-formats`. Run `vaultlint --list-formats` to print the live registry.
 
 import { Badge, Card, CardContent, CardHeader } from "../../../ui";
 
@@ -140,7 +140,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted JSON export and the preformatted login CSV template.</p>
+      <p>Unencrypted JSON and login-only CSV template.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -169,7 +169,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted CSV export. Cards and identities are not included in this CSV format.</p>
+      <p>Unencrypted CSV export (excludes cards and identities).</p>
     </CardContent>
   </Card>
 </div>
@@ -218,13 +218,13 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
   </Card>
 </div>
 
-Bramble’s `.bramble` backups and password-protected KeePass exports are encrypted, so vaultlint rejects them. To analyze a Bramble vault, export it as KeePass, open the `.kdbx` in KeePassXC, then export CSV or XML for vaultlint.
+Bramble `.bramble` backups and password-protected KeePass exports are encrypted and rejected. To inspect a Bramble vault, export it as KeePass, open the `.kdbx` in KeePassXC, and re-export as CSV or XML.
 
-For exact provider fields, schema validation rules, and import/export limitations, see the [format schema reference](../format-schemas/).
+See the [format schema reference](../format-schemas/) for provider fields, validation rules, and import/export limits.
 
 ## Cross-Format Conversion
 
-Specify `--output-format` to convert between providers while auditing or deduplicating in a single pass. vaultlint infers only the unambiguous `.1pux` and `.xml` targets; `.json` and `.csv` outputs default to the input format, so set the target explicitly for those:
+Use `--output-format` to convert between providers during the same pass as an audit or merge. Only `.1pux` and `.xml` are inferred from the output filename; `.json` and `.csv` default to the input format, so set `--output-format` explicitly:
 
 ```bash
 # Convert a Bitwarden JSON export to 1Password 1PUX after merging duplicates
@@ -242,8 +242,8 @@ vaultlint -i keeper.json -o roboform.csv --output-format roboform-csv
 
 ## Migration Coverage and Round-Trip Fidelity
 
-All registered formats have import and export adapters, making the registered source-to-target pairs available through vaultlint's canonical schema. This describes adapter availability; it does not mean every provider field can be represented by every target.
+Every registered format has both an import and an export adapter through the canonical schema. That covers adapter availability, not lossless mapping of every provider field.
 
-Before export, vaultlint includes adapter-provided warnings for known limitations. The Web UI can compare those warnings across the supported target formats for the loaded vault. For a field-level check, `@vaultlint/vault-formats` exposes `inspectVaultRoundTrip(vault, format)`: it exports and parses the data in memory, then reports item counts and canonical field differences. The report contains field labels and counts, never field values. ZIP-based formats are inspected with the asynchronous parser.
+Adapters emit warnings for known losses before export, and the Web UI compares those warnings across target formats for the loaded vault. For a field-level check, `@vaultlint/vault-formats` exposes `inspectVaultRoundTrip(vault, format)`: it exports and re-parses in memory and reports item counts and canonical field differences (labels and counts only, never values). Use the asynchronous parser for ZIP-based formats.
 
-The package also exposes `getFormatConformanceMatrix()` for registered import/export capabilities and `getFormatPairCoverage()` for the supported canonical-schema format pairs. Round-trip inspection is a runtime check for a particular vault; it does not replace adapter-specific fixtures or guarantee that a target password manager will accept every export.
+The package also exports `getFormatConformanceMatrix()` (import/export capabilities) and `getFormatPairCoverage()` (supported pairs). Round-trip inspection only checks one vault at runtime; it does not replace adapter fixtures or guarantee target app acceptance.

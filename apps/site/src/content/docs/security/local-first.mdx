@@ -11,13 +11,13 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
 
 Vault parsing, duplicate merging, password checks, URI syntax checks, batch editing, domain mapping, and password generation run on your machine or in your browser.
 
-Encrypted exports (Bitwarden `encrypted: true`, Proton Pass `encrypted: true`, KeePass `.kdbx`, and Bramble `.bramble`) are rejected. To use a Bramble vault, open its password-protected KeePass export in KeePassXC and export it as CSV or XML.
+Encrypted exports are rejected: Bitwarden or Proton Pass `encrypted: true` JSON, PGP-armored Proton Pass exports (including `Proton Pass/data.pgp` inside ZIPs), KeePass `.kdbx` and XML values marked `Protected="True"`, Bramble `.bramble`, and encrypted ZIP entries. To use a Bramble vault, open its password-protected KeePass export in KeePassXC and export it as CSV or XML.
 
-Passwords are masked in CLI tables, activity logs, and JSON or Markdown reports. Plaintext vault data and AI API keys are not saved to `localStorage`.
+Passwords are masked in CLI tables, activity logs, and JSON or Markdown reports. Plaintext vault data and AI API keys are never written to `localStorage`.
 
 ## Network features
 
-Each feature makes a request only when you start it. The cards show what leaves your device:
+These features stay off until you trigger them:
 
 <div class="not-content vl-doc-grid">
   <Card size="sm" class="vl-doc-card">
@@ -29,8 +29,8 @@ Each feature makes a request only when you start it. The cards show what leaves 
     </CardHeader>
     <CardContent>
       <p>
-        Enable with <code>--check-compromised</code> or <strong>Check Breaches (HIBP)</strong>. Only
-        the first five characters of a SHA-1 password hash are sent through the k-anonymity range
+        Enable with <code>--check-compromised</code> or <strong>Check Breaches (HIBP)</strong>.
+        Sends only the first 5 characters of each password's SHA-1 hash via the k-anonymity range
         API.
       </p>
     </CardContent>
@@ -44,9 +44,9 @@ Each feature makes a request only when you start it. The cards show what leaves 
     </CardHeader>
     <CardContent>
       <p>
-        Enable with <code>--enable-ai</code> or the AI panel. Only item names and hostnames are
-        sent; item positions stay local, and passwords, usernames, TOTP secrets, FIDO keys, and
-        notes are excluded. Ollama can process locally.
+        Enable with <code>--enable-ai</code> or the AI panel. Sends only item names and hostnames;
+        item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom fields, and
+        notes stay local. Use Ollama for local inference.
       </p>
     </CardContent>
   </Card>
@@ -60,8 +60,8 @@ Each feature makes a request only when you start it. The cards show what leaves 
     <CardContent>
       <p>
         <code>--check-redirects</code> or the opt-in URI check sends HTTP <code>HEAD</code>/
-        <code>GET</code> requests to each stored <code>http(s)</code> login URL, including its path
-        and query. Credentials embedded in the URL (<code>user:password@</code>) are removed first.
+        <code>GET</code> requests to each stored <code>http(s)</code> login URL, including path and
+        query. Embedded <code>user:password@</code> credentials are stripped first.
       </p>
     </CardContent>
   </Card>
@@ -75,7 +75,7 @@ Each feature makes a request only when you start it. The cards show what leaves 
     <CardContent>
       <p>
         <code>--validate-mobile-uris</code> or the opt-in mobile check looks up package and
-        app-store data for <code>androidapp://</code> and <code>iosapp://</code> URIs.
+        app-store metadata for <code>androidapp://</code> and <code>iosapp://</code> URIs.
       </p>
     </CardContent>
   </Card>

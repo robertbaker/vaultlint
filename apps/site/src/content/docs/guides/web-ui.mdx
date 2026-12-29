@@ -13,11 +13,11 @@ It accepts the same 20 file formats as the CLI for password manager and browser 
 ## Loading a Vault
 
 1. Open the [Web App](../../app/) or run `vaultlint --ui` locally and visit `http://127.0.0.1:4173`.
-2. Choose or drop an unencrypted export, or click **Try the sample vault**. When running locally, the **Local CLI Bridge** can read Bitwarden, LastPass, Dashlane, Keeper, 1Password, Proton Pass, NordPass, and Enpass (via the optional `enpasscli` community project) CLIs after you sign in and unlock them. The hosted Web App cannot access CLIs installed on your device.
+2. Choose or drop an unencrypted export, or click **Try the sample vault**. When running locally, the **Local CLI Bridge** can read Bitwarden, LastPass, Dashlane, Keeper, 1Password, Proton Pass, NordPass, and Enpass (via the optional `enpasscli` community project) CLIs once you sign in and unlock them. The hosted Web App cannot access local CLIs.
 
 ## Sections
 
-Each section opens with a heading that names it and summarizes what it does. The **Local-first workspace** note beside it is a reminder that nothing leaves your browser unless you start an opt-in network action.
+Nothing leaves your browser unless you run an opt-in network check or AI action.
 
 <div class="not-content vl-doc-grid">
   <Card size="sm" class="vl-doc-card">
@@ -29,8 +29,8 @@ Each section opens with a heading that names it and summarizes what it does. The
     </CardHeader>
     <CardContent>
       <p>
-        Search, filter, and sort your vault. Add, edit, or delete entries, or select several to
-        move, regenerate passwords, or remove them together.
+        Search, filter, and sort entries. Add, edit, or delete individual items, or select multiple
+        to move, regenerate passwords, or remove in bulk.
       </p>
     </CardContent>
   </Card>
@@ -46,8 +46,8 @@ Each section opens with a heading that names it and summarizes what it does. The
         Run <strong>Vault checks</strong> with the <code>recommended</code>, <code>strict</code>, or
         <code>minimal</code> ruleset, save named lint profiles, import or export
         <code>vaultlint.config.json</code>, and apply safe or all autofixes. Inspect duplicates and
-        review password and URI findings. Breach, redirect, and mobile URI checks only make network
-        requests when you start them.
+        review password and URI findings. Breach, redirect, and mobile URI checks stay off until you
+        run them.
       </p>
     </CardContent>
   </Card>
@@ -77,9 +77,8 @@ Each section opens with a heading that names it and summarizes what it does. The
     </CardHeader>
     <CardContent>
       <p>
-        Run optional AI folder suggestions, duplicate detection, missing URI suggestions, and naming
-        or folder reviews. Only item names and hostnames are sent, and only when you start an
-        action.
+        Suggest folders, detect duplicates, fill missing URIs, or review names and folders. Sends
+        only item names and hostnames—and only when you run an action.
       </p>
     </CardContent>
   </Card>
@@ -98,10 +97,10 @@ Each section opens with a heading that names it and summarizes what it does. The
 
 ## Undo, Redo & Export
 
-Use **Undo** (<KbdGroup><Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd></KbdGroup>) or **Redo** (<KbdGroup><Kbd>Ctrl</Kbd>+<Kbd>Y</Kbd></KbdGroup>) to review edits. Choose an export format in the header and click **Export** to download the updated vault.
+Use **Undo** (<KbdGroup><Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd></KbdGroup>) or **Redo** (<KbdGroup><Kbd>Ctrl</Kbd>+<Kbd>Y</Kbd></KbdGroup>) to step back or forward through edits. Press <Kbd>/</Kbd> to jump to search in Items.
 
-Press <Kbd>/</Kbd> to jump to search in the Items section. Known export data-loss warnings appear before a download, and **Compare all supported export formats** shows what each format would keep or drop without exposing vault values.
+Choose an export format in the header and click **Export** to download the updated vault. Export warns about known data loss before downloading; **Compare all supported export formats** shows what each format keeps or drops without exposing vault values.
 
 ## Keeping Work Across a Refresh
 
-By default nothing is stored. You can opt in to an encrypted local recovery copy that expires after 8 hours without edits and can be removed at any time. See the [User Guide](https://github.com/robertbaker/vaultlint/blob/main/docs/USER_GUIDE.md#local-recovery-copy) for exactly what is kept and the limits of that protection.
+Nothing is stored by default. Opt in to an encrypted local recovery copy that expires after 8 hours of inactivity and can be cleared anytime. See the [User Guide](https://github.com/robertbaker/vaultlint/blob/main/docs/USER_GUIDE.md#local-recovery-copy) for what it stores and its limits.

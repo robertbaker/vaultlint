@@ -5,7 +5,7 @@ description: How vaultlint handles your data, local storage, cookies, and opt-in
 
 import { Badge, Card, CardContent, CardHeader } from "../../../ui";
 
-This page describes what the Web UI stores and which network requests it makes.
+What vaultlint stores locally and what it sends over the network.
 
 ## Data handling
 
@@ -19,8 +19,8 @@ This page describes what the Web UI stores and which network requests it makes.
     </CardHeader>
     <CardContent>
       <p>
-        Parsing, auditing, editing, conversion, and password generation run on your machine in the
-        CLI or in your browser in the Web UI. Vault files are not uploaded to a vaultlint server.
+        Parsing, auditing, editing, conversion, and password generation run on your machine (CLI) or
+        in your browser (Web UI). Vault files are never uploaded to a vaultlint server.
       </p>
     </CardContent>
   </Card>
@@ -34,7 +34,7 @@ This page describes what the Web UI stores and which network requests it makes.
     <CardContent>
       <p>
         Plaintext vault contents and AI provider API keys entered in the Web UI stay in memory and
-        are discarded when you close or reload the tab.
+        are cleared when you close or reload the tab.
       </p>
     </CardContent>
   </Card>
@@ -42,7 +42,7 @@ This page describes what the Web UI stores and which network requests it makes.
 
 ## Cookies & Local Storage
 
-Neither the documentation site nor the Web UI uses cookies. The Web UI uses <code>localStorage</code> only for non-sensitive preferences:
+Neither the documentation site nor the Web UI uses cookies. The Web UI stores only non-sensitive preferences in <code>localStorage</code>:
 
 <div class="not-content vl-doc-grid">
   <Card size="sm" class="vl-doc-card">
@@ -51,7 +51,7 @@ Neither the documentation site nor the Web UI uses cookies. The Web UI uses <cod
     </CardHeader>
     <CardContent>
       <p>
-        <code>bw-theme</code> saves your display preference.
+        <code>bw-theme</code> stores your display preference.
       </p>
     </CardContent>
   </Card>
@@ -82,8 +82,8 @@ Neither the documentation site nor the Web UI uses cookies. The Web UI uses <cod
     </CardHeader>
     <CardContent>
       <p>
-        Saves the last version you used, the version whose changelog you opened, and the most
-        recently fetched release notes.
+        Stores the last version you used, the last changelog version you opened, and the latest
+        fetched release notes.
       </p>
     </CardContent>
   </Card>
@@ -93,9 +93,9 @@ Neither the documentation site nor the Web UI uses cookies. The Web UI uses <cod
     </CardHeader>
     <CardContent>
       <p>
-        <code>vaultlint-recovery-copy</code> remembers only whether the optional recovery copy is on
-        (off by default). If you turn it on, an AES-GCM encrypted copy of the open vault is kept in
-        IndexedDB; see the{" "}
+        <code>vaultlint-recovery-copy</code> stores only whether the optional recovery copy is
+        enabled (off by default). When enabled, an AES-GCM encrypted copy of the open vault is saved
+        in IndexedDB; see the{" "}
         <a href="https://github.com/robertbaker/vaultlint/blob/main/docs/USER_GUIDE.md#local-recovery-copy">
           user guide
         </a>
@@ -105,21 +105,21 @@ Neither the documentation site nor the Web UI uses cookies. The Web UI uses <cod
   </Card>
 </div>
 
-You can clear these anytime from your browser settings.
+Clear these anytime in your browser settings.
 
 ## Opt-In Network Requests
 
-All network features are disabled by default and only run when you explicitly trigger them:
+All network features are off by default and run only when you trigger them:
 
-| Feature                                                      | Data Sent                                                                                                                                            | Destination                                                 |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **HIBP Breach Check**                                        | First 5 characters of a SHA-1 password hash (k-anonymity)                                                                                            | `api.pwnedpasswords.com`                                    |
-| **AI Assistant / Categorization**                            | Item names and hostnames only (never item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, or notes)                                | Your selected AI provider, or `127.0.0.1` when using Ollama |
-| **Vendor CLI Import / Push** (`--from-cli`, `--push-to-cli`) | Nothing from `vaultlint`. It runs the vendor CLI you already installed and signed in to, which talks to that vendor's servers as it normally does    | The vendor's own servers                                    |
-| **Redirect & Dead-Link Check**                               | HTTP `HEAD`/`GET` requests to each stored `http(s)` login URL, including its path and query; embedded `user:password@` credentials are removed first | Target login domains                                        |
-| **Mobile App URI Validation**                                | App package/bundle IDs from `androidapp://` and `iosapp://` URIs                                                                                     | App store lookup endpoints                                  |
-| **What's New Changelog**                                     | Standard `GET` request when checking release notes in the Web UI                                                                                     | `raw.githubusercontent.com`                                 |
+| Feature                                                      | Data Sent                                                                                                                                         | Destination                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **HIBP Breach Check**                                        | First 5 characters of a SHA-1 password hash (k-anonymity)                                                                                         | `api.pwnedpasswords.com`                             |
+| **AI Assistant / Categorization**                            | Item names and hostnames only (never item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom fields, or notes)              | Your selected AI provider, or `127.0.0.1` for Ollama |
+| **Vendor CLI Import / Push** (`--from-cli`, `--push-to-cli`) | Nothing from `vaultlint`. Runs the vendor CLI you installed and signed in to, which connects to that vendor's servers as usual                    | The vendor's own servers                             |
+| **Redirect & Dead-Link Check**                               | HTTP `HEAD`/`GET` requests to each stored `http(s)` login URL, including path and query; embedded `user:password@` credentials are stripped first | Target login domains                                 |
+| **Mobile App URI Validation**                                | App package/bundle IDs from `androidapp://` and `iosapp://` URIs                                                                                  | App store lookup endpoints                           |
+| **What's New Changelog**                                     | Standard `GET` request when checking release notes in the Web UI                                                                                  | `raw.githubusercontent.com`                          |
 
 ## Hosted Site
 
-If you access the hosted documentation or Web App on GitHub Pages, GitHub may collect standard HTTP request logs in accordance with the GitHub Privacy Statement. If you want zero third-party HTTP requests, run the CLI (`vaultlint`) or local Web UI (`vaultlint --ui`) offline.
+If you use the hosted documentation or Web App on GitHub Pages, GitHub may log standard HTTP requests under the GitHub Privacy Statement. For zero third-party HTTP requests, run the CLI (`vaultlint`) or local Web UI (`vaultlint --ui`) offline.

@@ -5,11 +5,11 @@ description: "Fix common vaultlint problems, including rejected exports, port co
 
 ## "Encrypted export" is rejected
 
-vaultlint only reads unencrypted exports. Locked Bitwarden or Proton Pass JSON (`encrypted: true`), KeePass `.kdbx`, and Bramble `.bramble` files are refused on purpose so they are never corrupted. Export an unencrypted copy from your password manager instead. For Bramble, open its KeePass export in KeePassXC and export CSV or XML. Delete unencrypted exports when you are done.
+vaultlint reads unencrypted exports only. It rejects Bitwarden or Proton Pass `encrypted: true` JSON, PGP-armored Proton Pass exports (including `Proton Pass/data.pgp` in ZIPs), KeePass `.kdbx` and XML values marked `Protected="True"`, Bramble `.bramble`, and encrypted ZIP entries to avoid corrupting them. Export an unencrypted copy instead. For Bramble, open its KeePass export in KeePassXC and export CSV or XML. Delete unencrypted exports when you finish.
 
 ## The format is not detected
 
-Pass the format explicitly with `--input-format <format>`, and run `vaultlint --list-formats` to see valid names. Header names and JSON fields for each provider are in the [format schema reference](../../cli/format-schemas/).
+Pass `--input-format <format>` explicitly. Run `vaultlint --list-formats` for valid names, or check the [format schema reference](../../cli/format-schemas/) for expected headers and JSON fields.
 
 ## Node.js version errors
 
@@ -25,11 +25,11 @@ vaultlint --ui --port 4200
 
 ## "Could not locate built Web UI" (source checkouts)
 
-This appears only when running from a source checkout. Build the Web UI first with `bun run build:web`, or use `bun run ui`, which builds and starts it. The npm package already bundles the built UI.
+Source checkouts only. Build the UI with `bun run build:web`, or run `bun run ui` to build and start it together. The npm package bundles the built UI.
 
 ## The Local CLI Bridge is unavailable
 
-The hosted Web App cannot reach password manager CLIs installed on your device. Run `vaultlint --ui` locally, sign in and unlock the provider CLI, then use the bridge. See the [CLI reference](../../cli/commands/#vendor-cli-integration).
+The hosted Web App cannot access local password manager CLIs. Run `vaultlint --ui` locally, sign in and unlock the provider CLI, then retry. See the [CLI reference](../../cli/commands/#vendor-cli-integration).
 
 ## My changes were not saved
 
@@ -37,4 +37,4 @@ The CLI never overwrites your input unless you pass `--in-place`, and `--dry-run
 
 ## Network checks fail or hang
 
-Breach (HIBP), redirect, mobile app lookup, and AI features are opt-in and need internet access. Everything else works offline. See the [privacy policy](../../security/privacy-policy/) for what each check sends.
+Breach (HIBP), redirect, mobile app lookup, and cloud AI features are opt-in and require internet access. Everything else runs offline. See the [privacy policy](../../security/privacy-policy/) for what each check sends.

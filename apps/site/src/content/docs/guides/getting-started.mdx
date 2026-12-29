@@ -56,8 +56,8 @@ Export an **unencrypted** backup from your password manager or browser. vaultlin
     </CardHeader>
     <CardContent>
       <p>
-        Install the <code>vaultlint</code> package from npm, then follow the{" "}
-        <a href="../../cli/">CLI Quick Start</a> for terminal commands and the local Web UI.
+        Install <code>vaultlint</code> from npm to run terminal commands or host the Web UI on{" "}
+        <code>127.0.0.1</code>.
       </p>
     </CardContent>
   </Card>
@@ -100,10 +100,10 @@ Start the local Web UI on `http://127.0.0.1:4173`:
 vaultlint --ui
 ```
 
-Or run a dry-run audit directly in your terminal:
+Or run a dry-run audit:
 
 ```bash
 vaultlint -i vault.json --audit --dry-run
 ```
 
-Prefer to build from source? See the [CLI Quick Start](../../cli/).
+To build from source, see the [CLI Quick Start](../../cli/).

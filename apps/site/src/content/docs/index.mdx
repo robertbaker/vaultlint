@@ -4,7 +4,7 @@ description: Audit, edit, and convert unencrypted password manager exports in yo
 template: splash
 hero:
   title: Lint your vault. <em>Keep it local.</em>
-  tagline: Find duplicates, weak passwords, and broken URIs in your password manager export, then fix them and convert between 20 formats without anything leaving your device.
+  tagline: Find duplicates, weak passwords, and broken URIs in your export. Fix them and convert across 20 formats without anything leaving your device.
   actions:
     - text: Launch Web App
       link: app/
@@ -26,16 +26,16 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
     <Icon name="material-symbols:lock-outline-rounded" aria-hidden="true" />
     <p>
       <strong>Local by default</strong>
-      <span>Parsing, editing, and conversion run on your device.</span>
+      <span>Audits, edits, and conversion stay on your device.</span>
     </p>
   </div>
   <div>
     <Icon name="material-symbols:toggle-on-rounded" aria-hidden="true" />
     <p>
-      <strong>Network is opt-in</strong>
+      <strong>Opt-in network only</strong>
       <span>
-        Breach, redirect, and mobile-link checks plus cloud AI only run when you trigger them. HIBP
-        sends a 5-character hash prefix; AI sends only item names and hostnames.
+        Breach checks send a 5-char SHA-1 prefix to HIBP. Cloud AI sends only item names and
+        hostnames. Neither runs unless you ask.
       </span>
     </p>
   </div>
@@ -44,7 +44,8 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
     <p>
       <strong>Encrypted exports rejected</strong>
       <span>
-        <code>.kdbx</code>, <code>.bramble</code>, and locked JSON are refused to avoid corruption.
+        <code>.kdbx</code>, <code>.bramble</code>, and locked JSON are refused to prevent
+        corruption.
       </span>
     </p>
   </div>
@@ -72,17 +73,16 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
       </div>
       <CardTitle>Cross-Format Conversion</CardTitle>
       <CardDescription>
-      Convert unencrypted exports between password manager and browser formats.
+      Move unencrypted exports between password managers and browsers.
       </CardDescription>
     </CardHeader>
     <CardContent>
       <p class="text-sm text-muted-foreground">
-        Supports JSON, RFC 4180 CSV, KeePass XML, and 1PUX ZIP. Encrypted <code>.kdbx</code>,
-        <code>.bramble</code>, and locked JSON exports are rejected. See also the{" "}
-        <a href="cli/format-schemas/">schema reference</a>.
+        Reads and writes JSON, RFC 4180 CSV, KeePass XML, and 1PUX ZIP. Field layouts are documented
+        in the <a href="cli/format-schemas/">schema reference</a>.
       </p>
       <p class="vl-card-more">
-        <a href="cli/formats/">See supported formats</a>
+        <a href="cli/formats/">Supported formats</a>
       </p>
     </CardContent>
   </Card>
@@ -95,17 +95,15 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
       </Badge>
     </div>
     <CardTitle>Duplicate Merging</CardTitle>
-    <CardDescription>
-      Inspect duplicate groups side-by-side and merge matching logins without losing fields.
-    </CardDescription>
+    <CardDescription>Compare duplicate logins side by side and merge them cleanly.</CardDescription>
   </CardHeader>
   <CardContent>
     <p class="text-sm text-muted-foreground">
-      Groups matching logins, combines unique URIs, preserves custom fields and FIDO keys, and keeps
-      the most recently modified credentials.
+      Combines unique URIs, preserves custom fields and FIDO keys, and keeps the newest credentials
+      from each group.
     </p>
     <p class="vl-card-more">
-      <a href="guides/web-ui/">See the review workflow</a>
+      <a href="guides/web-ui/">Review workflow</a>
     </p>
   </CardContent>
 </Card>
@@ -119,16 +117,16 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
     </div>
     <CardTitle>Password and URI Checks</CardTitle>
     <CardDescription>
-      Review password strength, reused passwords, malformed URIs, and service redirects.
+      Flag weak or reused passwords, broken URIs, and dead redirects.
     </CardDescription>
   </CardHeader>
   <CardContent>
     <p class="text-sm text-muted-foreground">
-      Generate replacement passwords, check breaches with the HIBP API, and check mobile app links.
-      HIBP receives only a 5-character SHA-1 prefix.
+      Generate stronger replacements locally, verify mobile app links, or opt in to k-anonymity
+      breach checks via HIBP.
     </p>
     <p class="vl-card-more">
-      <a href="guides/password-health/">Explore password and URI checks</a>
+      <a href="guides/password-health/">Password and URI checks</a>
     </p>
   </CardContent>
 </Card>
@@ -142,16 +140,16 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
     </div>
     <CardTitle>Batch Edits and Domain Mappings</CardTitle>
     <CardDescription>
-      Preview regex search/replace across names, URIs, usernames, or notes before applying.
+      Preview regex search-and-replace across names, URIs, usernames, and notes.
     </CardDescription>
   </CardHeader>
   <CardContent>
     <p class="text-sm text-muted-foreground">
-      Target all, empty, or non-empty fields with template variables, normalize names and URIs, and
-      map subdomains to canonical domains.
+      Filter by all, empty, or non-empty fields, use template variables, and map subdomains to
+      canonical domains before applying.
     </p>
     <p class="vl-card-more">
-      <a href="guides/batch-editing/">Learn about batch editing</a>
+      <a href="guides/batch-editing/">Batch editing</a>
     </p>
   </CardContent>
 </Card>
@@ -170,16 +168,16 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
     </div>
     <CardTitle>AI Review Tools</CardTitle>
     <CardDescription>
-      Suggest folders, possible duplicates, and missing login URLs with your chosen provider.
+      Suggest folders, likely duplicates, and missing URLs with your chosen provider.
     </CardDescription>
   </CardHeader>
   <CardContent>
     <p class="text-sm text-muted-foreground">
-      AI actions only run when you trigger them. Requests include only item names and hostnames, not
-      item IDs, passwords, usernames, TOTP secrets, or notes.
+      Works with OpenAI, Anthropic, OpenRouter, Grok, Gemini, or local Ollama. Opt-in only; never
+      sends passwords, usernames, TOTP secrets, or notes.
     </p>
     <p class="vl-card-more">
-      <a href="guides/ai-categorization/">Review AI privacy details</a>
+      <a href="guides/ai-categorization/">AI privacy details</a>
     </p>
   </CardContent>
 </Card>
@@ -191,16 +189,17 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
           FIDO Import
         </Badge>
       </div>
-      <CardTitle>Aegis Keys and Audit Reports</CardTitle>
+      <CardTitle>Aegis FIDO Import</CardTitle>
       <CardDescription>
-        Import Aegis FIDO keys without duplicates and export sanitized JSON or Markdown reports.
+        Import Aegis FIDO keys without creating duplicates.
       </CardDescription>
     </CardHeader>
     <CardContent>
       <p class="text-sm text-muted-foreground">
-        Passwords are masked in output. Edits can be undone in the CLI and Web UI.
+        Matches against existing entries before adding anything, and skips keys that are already in
+        your vault.
       </p>
-      <p class="vl-card-more"><a href="guides/aegis-fido/">See the Aegis import steps</a></p>
+      <p class="vl-card-more"><a href="guides/aegis-fido/">Aegis import steps</a></p>
     </CardContent>
   </Card>
   <Card variant="bordered" class="vl-feature-card">
@@ -212,16 +211,15 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
       </div>
       <CardTitle>Repeatable Local Audits</CardTitle>
       <CardDescription>
-        Run audits from the terminal, preview edits with dry-run, and export sanitized SARIF reports
-        for CI.
+        Script audits with dry-run previews and masked reports.
       </CardDescription>
     </CardHeader>
     <CardContent>
       <p class="text-sm text-muted-foreground">
-        Use the same format adapters and vault operations as the Web UI, with JSON or Markdown
-        reports for review.
+        Shares the same adapters and operations as the Web UI. Exports JSON, Markdown, or SARIF
+        reports with every password masked.
       </p>
-      <p class="vl-card-more"><a href="cli/commands/">Browse CLI commands</a></p>
+      <p class="vl-card-more"><a href="cli/commands/">CLI commands</a></p>
     </CardContent>
   </Card>
   <Card variant="bordered" class="vl-feature-card">
@@ -231,16 +229,17 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
           Change History
         </Badge>
       </div>
-      <CardTitle>Undo and Review Edits</CardTitle>
+      <CardTitle>Undo and Activity Log</CardTitle>
       <CardDescription>
-        Step back through edits with multi-step undo and a session activity log in the Web UI.
+        Roll back edits step by step in the Web UI.
       </CardDescription>
     </CardHeader>
     <CardContent>
       <p class="text-sm text-muted-foreground">
-        Export a masked audit report when you want to review findings or keep a record of the cleanup.
+        Multi-step undo and a session activity log track every merge, normalization, and batch
+        change before you export.
       </p>
-      <p class="vl-card-more"><a href="guides/web-ui/">See activity and undo controls</a></p>
+      <p class="vl-card-more"><a href="guides/web-ui/">Activity and undo</a></p>
     </CardContent>
   </Card>
 </div>
@@ -253,12 +252,12 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
   <Card variant="bordered" class="vl-feature-card">
     <CardHeader>
       <Badge tone="neutral" appearance="soft" size="sm">Step 1</Badge>
-      <CardTitle>Export an unencrypted backup</CardTitle>
+      <CardTitle>Export a copy</CardTitle>
     </CardHeader>
     <CardContent>
       <p class="text-sm text-muted-foreground">
-        Export an unencrypted JSON, CSV, XML, or 1PUX file from your password manager and keep a
-        backup copy.
+        Save an unencrypted JSON, CSV, XML, or 1PUX export from your manager. Keep the original
+        untouched.
       </p>
     </CardContent>
   </Card>
@@ -272,8 +271,8 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
   </CardHeader>
   <CardContent>
     <p class="text-sm text-muted-foreground">
-      Drop the file into the Web UI or run <code>--audit --dry-run</code> in the CLI to inspect
-      findings, then merge duplicates and fix weak passwords or URIs.
+      Open it in the Web UI or run <code>--audit --dry-run</code>. Merge duplicates, rotate weak
+      passwords, and fix bad URIs.
     </p>
   </CardContent>
 </Card>
@@ -285,8 +284,8 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
     </CardHeader>
     <CardContent>
       <p class="text-sm text-muted-foreground">
-        Download your cleaned vault in the same format or convert to another manager, alongside a
-        masked JSON or Markdown audit report.
+        Download the cleaned file in the same format or another one. Save a masked audit report if
+        you want a record.
       </p>
     </CardContent>
   </Card>
@@ -307,12 +306,11 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
         No install
       </Badge>
       <CardTitle>Use the hosted Web App</CardTitle>
-      <CardDescription>Open the app in your browser and work with an export on your device.</CardDescription>
+      <CardDescription>Audit and edit an export right in the browser.</CardDescription>
     </CardHeader>
     <CardContent>
       <p>
-        Parsing and editing run locally in your browser. Optional network checks and AI tools only
-        run when you start them.
+        No setup required. Your file stays in browser memory and never touches a server.
       </p>
       <Button href="app/" variant="primary" size="sm" icon="material-symbols:arrow-forward-rounded">
         Open Web App
@@ -326,12 +324,12 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
         Node ≥ 22.12
       </Badge>
       <CardTitle>Run the local CLI or Web UI</CardTitle>
-      <CardDescription>Install from npm, then audit from a terminal or start a local interface.</CardDescription>
+      <CardDescription>Install from npm for terminal audits or a local Web UI.</CardDescription>
     </CardHeader>
     <CardContent>
       <p>
-        Follow the <a href="cli/">CLI Quick Start</a> for setup, audit, conversion, and local Web UI
-        commands.
+        Good for repeatable scripts, dry-run previews, and CI checks. See the{" "}
+        <a href="cli/">CLI Quick Start</a>.
       </p>
       <Button href="cli/" variant="outline" size="sm" icon="material-symbols:menu-book-rounded">
         CLI Quick Start
@@ -348,51 +346,45 @@ import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
   <details>
     <summary>Is my vault uploaded anywhere?</summary>
     <p>
-      No. Parsing, auditing, editing, and conversion run in your browser or terminal. Network
-      features (breach checks, redirect checks, mobile link lookups, AI) are off until you start
-      them.
+      No. Parsing, auditing, editing, and conversion happen in your browser or terminal. Network
+      checks and AI stay off until you run them.
     </p>
   </details>
   <details>
     <summary>What does the breach check send?</summary>
     <p>
       Only the first 5 characters of each password's SHA-1 hash, using the HIBP k-anonymity API.
-      Full passwords and hashes never leave your device.
+      Full passwords and hashes stay on your device.
     </p>
   </details>
   <details>
     <summary>What do AI features see?</summary>
     <p>
-      Only item names and hostnames, and only when you trigger an AI action. Passwords, usernames,
-      TOTP secrets, and notes are never included.
+      Only item names and hostnames, and only when you run an AI action. Item IDs, folder names,
+      passwords, usernames, TOTP secrets, FIDO keys, custom fields, and notes are stripped first.
     </p>
   </details>
   <details>
     <summary>Can I open an encrypted export?</summary>
     <p>
-      No. Encrypted exports, including <code>.kdbx</code> and locked JSON files, are rejected so
-      nothing gets corrupted. Export an unencrypted copy, work on it, then delete it securely.
+      No. Locked formats like <code>.kdbx</code>, <code>.bramble</code>, PGP-armored exports, and
+      encrypted JSON are rejected so nothing gets corrupted. Export an unencrypted copy, clean it
+      up, then delete the plaintext file.
     </p>
   </details>
   <details>
     <summary>Will it change my original file?</summary>
-    <p>
-      Never. You review proposed changes, then download a new file. Edits can be undone, and audit
-      reports mask every password.
-    </p>
+    <p>No. You inspect every change and download a new file when you're done.</p>
   </details>
   <details>
     <summary>Is it free?</summary>
-    <p>Yes. vaultlint is open source under GPL-3.0, with no account and no telemetry.</p>
+    <p>Yes. Open source under GPL-3.0, with no account and no telemetry.</p>
   </details>
 </div>
 
 <div class="not-content vl-cta">
-  <h2>Start from a backup, export a clean copy</h2>
-  <p>
-    Your original file is never modified. Review proposed changes, then download the updated vault
-    when you’re ready. Free and open source under GPL-3.0.
-  </p>
+  <h2>Clean up your export in minutes</h2>
+  <p>Work from a copy, review every change, and download the result. No signup, no uploads.</p>
   <div class="flex flex-wrap justify-center gap-3">
     <Button href="app/" variant="primary" size="lg" icon="material-symbols:rocket-launch-rounded">
       Open Web App
