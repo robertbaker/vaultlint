@@ -38,7 +38,8 @@
     "audit:sample": "bun apps/cli/src/index.ts --input ./apps/cli/tests/fixtures/vault.json --detect-duplicates --check-weak-passwords --dry-run",
     "install:all": "bun install",
     "clean": "rimraf publish apps/cli/dist apps/site/dist apps/web/dist",
-    "release": "release-it"
+    "release": "release-it",
+    "deploy": "gh workflow run pages.yml --ref main"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
