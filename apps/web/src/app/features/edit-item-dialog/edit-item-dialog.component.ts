@@ -256,7 +256,7 @@ export interface EditItemResult {
                   [type]="showPassword() ? 'text' : 'password'"
                   [attr.aria-describedby]="password() ? 'edit-password-strength' : null"
                   [value]="password()"
-                  (input)="password.set($any($event.target).value)"
+                  (input)="setPassword($any($event.target).value)"
                 />
                 <div class="vl-pw-actions">
                   <button
@@ -297,6 +297,11 @@ export interface EditItemResult {
                   </button>
                 </div>
               </div>
+              @if (copyFailed()) {
+                <p class="text-destructive-readable text-xs" role="alert">
+                  Could not copy the password. Select Show to copy it manually.
+                </p>
+              }
               @if (password()) {
                 <div
                   id="edit-password-strength"
@@ -432,6 +437,7 @@ export class EditItemDialogComponent {
   protected readonly editingIndex = signal(-1);
   protected readonly showPassword = signal(false);
   protected readonly copiedPassword = signal(false);
+  protected readonly copyFailed = signal(false);
   protected readonly nameTouched = signal(false);
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
   private originalItem: VaultItem | null = null;
@@ -478,6 +484,7 @@ export class EditItemDialogComponent {
     this.originalItem = null;
     this.showPassword.set(false);
     this.copiedPassword.set(false);
+    this.copyFailed.set(false);
     this.name.set("");
     this.folderId.set(null);
     this.username.set("");
@@ -495,6 +502,7 @@ export class EditItemDialogComponent {
     this.originalItem = structuredClone(row.item);
     this.showPassword.set(false);
     this.copiedPassword.set(false);
+    this.copyFailed.set(false);
     this.name.set(row.item.name || "");
     this.folderId.set(row.item.folderId ?? null);
     this.username.set(row.username);
@@ -508,18 +516,25 @@ export class EditItemDialogComponent {
   setPassword(nextPassword: string): void {
     this.password.set(nextPassword);
     this.copiedPassword.set(false);
+    this.copyFailed.set(false);
   }
 
   protected async copyPassword(): Promise<void> {
     const pw = this.password();
-    if (!pw || typeof navigator === "undefined" || !navigator.clipboard) return;
+    if (!pw) return;
+    this.copyFailed.set(false);
+    if (typeof navigator === "undefined" || !navigator.clipboard) {
+      this.copyFailed.set(true);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(pw);
       this.copiedPassword.set(true);
       clearTimeout(this.copiedTimer);
       this.copiedTimer = setTimeout(() => this.copiedPassword.set(false), 1800);
     } catch {
-      // Clipboard access can be denied in insecure or restricted contexts; ignore silently.
+      this.copiedPassword.set(false);
+      this.copyFailed.set(true);
     }
   }
 

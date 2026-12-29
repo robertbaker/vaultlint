@@ -100,4 +100,28 @@ describe("EditItemDialogComponent", () => {
     fixture.detectChanges();
     expect(createdFolders).toEqual(["Work"]);
   });
+
+  it("explains how to copy manually when clipboard access fails", async () => {
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("Denied")) },
+    });
+    try {
+      const { fixture, root } = setup();
+      fixture.componentInstance.openCreate();
+      fixture.componentInstance.setPassword("test-password");
+      fixture.detectChanges();
+      const copy = [...root.querySelectorAll("button")].find(
+        (b) => b.textContent?.trim() === "Copy",
+      )!;
+      copy.click();
+      await Promise.resolve();
+      fixture.detectChanges();
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain("Could not copy");
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
 });

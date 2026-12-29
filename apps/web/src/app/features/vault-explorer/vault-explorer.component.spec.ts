@@ -143,6 +143,33 @@ describe("VaultExplorerComponent table row models", () => {
     expect(root.textContent).toContain("10 items selected");
   });
 
+  it("does not restore selection when a filtered item reappears", () => {
+    const rows = makeRows(2);
+    const { fixture, root } = setup(rows);
+    const checkbox = root.querySelector<HTMLInputElement>("thead input[type=checkbox]")!;
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event("change"));
+    fixture.detectChanges();
+    expect(root.textContent).toContain("2 items selected");
+
+    fixture.componentRef.setInput("rows", [rows[0]]);
+    fixture.detectChanges();
+    expect(root.textContent).toContain("1 item selected");
+    fixture.componentRef.setInput("rows", rows);
+    fixture.detectChanges();
+    expect(root.textContent).toContain("1 item selected");
+    expect(root.textContent).not.toContain("2 items selected");
+  });
+
+  it("reflects both status sort directions in the responsive sort control", () => {
+    const { root, click } = setup(makeRows(3));
+    const sort = root.querySelector<HTMLSelectElement>("select[aria-label='Sort vault items']")!;
+    click("Status");
+    expect(sort.value).toBe("status-desc");
+    click("Status");
+    expect(sort.value).toBe("status-asc");
+  });
+
   it("uses a search landmark, compacts multi-URIs, and shows inline copy feedback without disabling", () => {
     const rows = makeRows(1);
     rows[0] = {

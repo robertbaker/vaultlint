@@ -262,7 +262,9 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
               <option hlmNativeSelectOption value="name-asc">Sort: Name (A–Z)</option>
               <option hlmNativeSelectOption value="name-desc">Sort: Name (Z–A)</option>
               <option hlmNativeSelectOption value="username-asc">Sort: Username</option>
+              <option hlmNativeSelectOption value="username-desc">Sort: Username (Z–A)</option>
               <option hlmNativeSelectOption value="status-desc">Sort: Issues first</option>
+              <option hlmNativeSelectOption value="status-asc">Sort: Issues last</option>
             </hlm-native-select>
             <button
               hlmBtn
@@ -322,7 +324,9 @@ const columnHelper = createColumnHelper<typeof features, ExplorerRow>();
                 <option hlmNativeSelectOption value="name-asc">Name (A–Z)</option>
                 <option hlmNativeSelectOption value="name-desc">Name (Z–A)</option>
                 <option hlmNativeSelectOption value="username-asc">Username (A–Z)</option>
+                <option hlmNativeSelectOption value="username-desc">Username (Z–A)</option>
                 <option hlmNativeSelectOption value="status-desc">Issues first</option>
+                <option hlmNativeSelectOption value="status-asc">Issues last</option>
               </hlm-native-select>
             </label>
           </div>
@@ -1444,8 +1448,8 @@ export class VaultExplorerComponent {
     const active = this.sorting()[0];
     if (!active) return "default";
     if (active.id === "name") return active.desc ? "name-desc" : "name-asc";
-    if (active.id === "username") return "username-asc";
-    if (active.id === "status") return "status-desc";
+    if (active.id === "username") return active.desc ? "username-desc" : "username-asc";
+    if (active.id === "status") return active.desc ? "status-desc" : "status-asc";
     return "default";
   });
 
@@ -1592,7 +1596,8 @@ export class VaultExplorerComponent {
           }
           const snapshot = this.selectedSnapshots.get(key);
           const row = current.get(key);
-          if (row && snapshot !== undefined && JSON.stringify(row.item) !== snapshot) {
+          // Removed or filtered rows must not become selected again when they reappear.
+          if (!row || (snapshot !== undefined && JSON.stringify(row.item) !== snapshot)) {
             delete next[key];
             this.selectedSnapshots.delete(key);
             changed = true;
@@ -1670,8 +1675,14 @@ export class VaultExplorerComponent {
       case "username-asc":
         this.sorting.set([{ id: "username", desc: false }]);
         break;
+      case "username-desc":
+        this.sorting.set([{ id: "username", desc: true }]);
+        break;
       case "status-desc":
         this.sorting.set([{ id: "status", desc: true }]);
+        break;
+      case "status-asc":
+        this.sorting.set([{ id: "status", desc: false }]);
         break;
       default:
         this.sorting.set([]);
