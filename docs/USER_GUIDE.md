@@ -6,7 +6,7 @@ vaultlint audits, edits, and converts unencrypted password manager exports. Proc
 
 Export an unencrypted backup from your password manager or browser. Supported providers and file types are listed in the [format guide](../apps/site/src/content/docs/cli/formats.mdx); field mappings are in the [schema reference](../apps/site/src/content/docs/cli/format-schemas.mdx).
 
-Encrypted exports are not supported. This includes locked Bitwarden or Proton Pass JSON, KeePass `.kdbx`, and Bramble `.bramble` files. To use a Bramble vault, open its password-protected KeePass export in KeePassXC and export it as CSV or XML.
+vaultlint rejects encrypted exports: Bitwarden or Proton Pass `encrypted: true` JSON, PGP-armored Proton Pass exports (including `Proton Pass/data.pgp` in ZIPs), KeePass `.kdbx` and XML values marked `Protected="True"`, Bramble `.bramble`, and encrypted ZIP entries. To use a Bramble vault, open its password-protected KeePass export in KeePassXC and export it as CSV or XML.
 
 ## Use the Web UI
 

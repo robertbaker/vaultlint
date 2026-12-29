@@ -21,8 +21,8 @@ npx vaultlint --ui                                   # local Web UI at http://12
 ## Privacy & Security
 
 - **Local Processing**: Vault parsing, duplicate merging, password checks, batch editing, domain mapping, and password generation run on your machine or in your browser.
-- **Unencrypted Exports Only**: Encrypted exports (Bitwarden `encrypted: true`, Proton Pass `encrypted: true`, KeePass `.kdbx`, and Bramble `.bramble`) are rejected so they aren't corrupted. To analyze Bramble data, export KeePass, open its password-protected `.kdbx` in KeePassXC, and export CSV or XML. Always keep a backup of your original export before writing changes.
-- **Optional Network Features**: HIBP, AI, redirect, and mobile-app checks make requests only when you run them. HIBP sends a 5-character SHA-1 hash prefix. AI sends only item names and hostnames, not item IDs, passwords, usernames, TOTP secrets, FIDO keys, or notes. See the [privacy guide](apps/site/src/content/docs/security/privacy-policy.mdx) for details.
+- **Unencrypted Exports Only**: vaultlint rejects encrypted exports: Bitwarden or Proton Pass `encrypted: true` JSON, PGP-armored Proton Pass exports (including `Proton Pass/data.pgp` in ZIPs), KeePass `.kdbx` and XML values marked `Protected="True"`, Bramble `.bramble`, and encrypted ZIP entries. To analyze Bramble data, open its password-protected KeePass export in KeePassXC and export CSV or XML. Keep a backup of your original export before writing changes.
+- **Optional Network Features**: HIBP, AI, redirect, and mobile-app checks make requests only when you run them. HIBP sends a 5-character SHA-1 hash prefix. AI sends only item names and hostnames—never item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom fields, or notes. See the [privacy guide](apps/site/src/content/docs/security/privacy-policy.mdx) for details.
 
 ---
 
@@ -56,11 +56,11 @@ For accepted headers, JSON fields, and provider-specific import/export limits, s
 
 ### Web UI
 
-The browser interface is organized into five sections (**Items**, **Review**, **Organize**, **AI**, **Activity**), each with a short heading describing it. It supports:
+The browser interface has five sections: **Items**, **Review**, **Organize**, **AI**, and **Activity**. It supports:
 
 - **Vault Import & Export**: Drag-and-drop unencrypted vault exports across 20 formats, built-in **Sample Vault**, format conversion, and sanitized audit report export.
 - **Vault Explorer**: Sortable, paginated TanStack Table with row selection, bulk password regeneration/deletion, quick search (`/` shortcut), issue filters (`Weak`, `Reused`, `Duplicate`, `FIDO`), clipboard copy, password reveal, and Add/Edit item dialog with live password strength meter and folder assignment.
-- **Duplicates**: Side-by-side duplicate group inspection and one-click or bulk merge (combining unique URIs and preferring the most recently modified credentials).
+- **Duplicates**: Side-by-side duplicate group inspection and one-click or bulk merge (combining unique URIs, preferring the most recently modified credentials, and keeping logins with conflicting two-factor credentials separate).
 - **Vault Migration**: Compare a second export with the loaded vault, review match confidence, decide field conflicts individually, and download a sanitized decision report.
 - **Export Coverage Preview**: Compare in-memory export and re-import results across supported formats; reports show field labels and counts without vault values.
 - **Password Health**: Review the health score, find weak or reused passwords and malformed URIs, generate replacements, and optionally check breaches with HIBP.
@@ -113,7 +113,7 @@ AI calls are available through `vaultlint_ai` for built-in workflows and `vaultl
 
 ### Install from npm
 
-Requires Node.js 22.12 or newer. Pick your package manager (GitHub READMEs have no real tabs, so each manager is a collapsible block):
+Requires Node.js 22.12 or newer. Choose your package manager:
 
 <details open>
 <summary><b>npm</b></summary>
@@ -228,7 +228,7 @@ Fail a pipeline on lint findings, or only on findings that are new since a previ
 vaultlint -i vault.json --lint --sarif vaultlint.sarif
 
 # Fail only when findings are new relative to a baseline
-vaultlint -i vault.json --lint --sarif current.sarif   --sarif-baseline baseline.sarif --fail-on-new
+vaultlint -i vault.json --lint --sarif current.sarif --sarif-baseline baseline.sarif --fail-on-new
 ```
 
 Run `vaultlint --list-rules` to see all 14 lint rules with their default severity and autofix support, and choose a preset with `--ruleset recommended|strict|minimal`. Treat vault exports as secrets: do not commit them or upload them as CI artifacts.
@@ -288,7 +288,7 @@ vaultlint/
 
 1. Fork the repository on GitHub.
 2. Create a feature branch (`git checkout -b feat/my-change`).
-3. Run `bun run check` to ensure linting, formatting, typechecking, and tests pass.
+3. Run `bun run check` (lint, format check, typecheck, and unit tests).
 4. Open a pull request.
 
 ---
