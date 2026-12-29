@@ -100,7 +100,10 @@ export function normalizeVaultItems(vaultData: VaultData): number {
       item.login.uris = item.login.uris.filter((u) => {
         const match = typeof u === "object" && u !== null ? u.match : undefined;
         const key = `${getUriString(u)}\u0000${match ?? ""}`;
-        if (seen.has(key)) return false;
+        if (seen.has(key)) {
+          modified++;
+          return false;
+        }
         seen.add(key);
         return true;
       });
