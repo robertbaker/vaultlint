@@ -125,8 +125,8 @@ export function serializeCsvRecords(
   const lines = [headers.map(escapeCsvCell).join(",")];
   for (const rec of records) {
     const row = headers.map((h) => escapeCsvCell(rec[h] ?? ""));
-    // A lone empty cell would serialize as a blank line, which parsers drop: quote it.
-    lines.push(row.length === 1 && row[0] === "" ? '""' : row.join(","));
+    // A lone whitespace-only cell would be dropped as a blank line unless quoted.
+    lines.push(row.length === 1 && row[0].trim() === "" ? `"${row[0]}"` : row.join(","));
   }
   return lines.join("\n") + "\n";
 }

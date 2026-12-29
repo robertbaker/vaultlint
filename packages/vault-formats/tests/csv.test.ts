@@ -36,7 +36,7 @@ describe("CSV edge cases", () => {
   });
 
   test("round-trips a single-column row whose value is empty", () => {
-    const records = [{ a: "x" }, { a: "" }, { a: "y" }];
+    const records = [{ a: "x" }, { a: "" }, { a: "  " }, { a: "\t" }, { a: "y" }];
     const csv = serializeCsvRecords(["a"], records);
     expect(parseCsvRecords(csv).records).toEqual(records);
   });
