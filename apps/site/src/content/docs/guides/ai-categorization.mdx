@@ -21,8 +21,8 @@ When an AI action runs, `vaultlint` strips sensitive fields before sending the r
     </CardHeader>
     <CardContent>
       <p>
-        Only item names and extracted hostnames. Item positions used to map responses back to your
-        vault stay local and are not sent.
+        Only item names and extracted hostnames. The positions used to map responses back to your
+        vault stay local.
       </p>
     </CardContent>
   </Card>
@@ -35,8 +35,8 @@ When an AI action runs, `vaultlint` strips sensitive fields before sending the r
     </CardHeader>
     <CardContent>
       <p>
-        Item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom fields, and
-        notes are never sent.
+        Never sent: item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom
+        fields, or notes.
       </p>
     </CardContent>
   </Card>
@@ -44,14 +44,14 @@ When an AI action runs, `vaultlint` strips sensitive fields before sending the r
 
 ## Supported Providers
 
-| Provider ID  | Notes                                                                   |
-| ------------ | ----------------------------------------------------------------------- |
-| `openai`     | Default provider when `--enable-ai` is passed                           |
-| `anthropic`  | Claude models via Anthropic API                                         |
-| `openrouter` | Multi-model routing via OpenRouter                                      |
-| `grok`       | xAI Grok models                                                         |
-| `gemini`     | Google Gemini models                                                    |
-| `ollama`     | Local inference on this device via Ollama (default model: `gemma4:e4b`) |
+| Provider ID  | Notes                                              |
+| ------------ | -------------------------------------------------- |
+| `openai`     | Default when using `--enable-ai`                   |
+| `anthropic`  | Claude models via Anthropic API                    |
+| `openrouter` | Multi-model routing via OpenRouter                 |
+| `grok`       | xAI Grok models                                    |
+| `gemini`     | Google Gemini models                               |
+| `ollama`     | Local inference via Ollama (default: `gemma4:e4b`) |
 
 ## CLI Usage
 

@@ -11,7 +11,7 @@ import { Tabs, TabItem } from "@astrojs/starlight/components";
 
 ### 01 — Install vaultlint
 
-Install globally with Node.js 22.12 or newer, or run it once without installing. Your package manager choice persists across the site.
+Install globally with Node.js 22.12+, or run once without installing. Your package manager choice persists across the site.
 
 <Tabs syncKey="pkg">
   <TabItem label="npm">
@@ -53,7 +53,7 @@ Install globally with Node.js 22.12 or newer, or run it once without installing.
 
 ### 02 — Export an unencrypted vault
 
-Save an unencrypted export from a supported password manager or browser. vaultlint supports 20 formats across 13 password manager and browser families, including JSON, CSV, KeePass XML, and 1Password 1PUX. Encrypted `.kdbx`, `.bramble`, and locked JSON exports are rejected.
+Save an unencrypted export from a supported password manager or browser—20 formats across 13 families, including JSON, CSV, KeePass XML, and 1Password 1PUX. Encrypted `.kdbx`, `.bramble`, and locked JSON exports are rejected.
 
 See [supported formats](./formats/) for the full list.
 
@@ -136,7 +136,7 @@ vaultlint --ui
 
 ## Work with a vendor CLI
 
-vaultlint can read a live vault through a supported vendor's CLI. Sign in and unlock with that CLI first. The export stays in memory, and vaultlint never asks for your master password.
+Read a live vault through a supported vendor CLI. Sign in and unlock there first; the export stays in memory, and vaultlint never asks for your master password.
 
 ```bash
 # Check the available integrations
@@ -150,6 +150,6 @@ Bitwarden also supports pushing changes back. vaultlint prints a write plan, abo
 
 ## Local by default
 
-Vault parsing, auditing, duplicate merging, and file conversion run locally. Network checks such as HIBP breach lookups, redirect checks, mobile URI validation, and AI categorization are opt-in. Passwords are masked in CLI tables and sanitized reports.
+Parsing, auditing, merging, and conversion run locally. Network features—HIBP lookups, redirect checks, mobile URI validation, and AI categorization—are opt-in. Passwords stay masked in terminal tables and reports.
 
 See the [CLI reference](./commands/) for every flag and default, or [Getting Started](../guides/getting-started/) for a walkthrough of the CLI and Web UI.

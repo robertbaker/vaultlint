@@ -38,12 +38,12 @@ Regex search and replace supports four fields:
 
 Use `--target-mode` in the CLI or the target mode selector in the Web UI to choose which values to edit:
 
-| Mode        | Behavior                                           |
-| ----------- | -------------------------------------------------- |
-| `all`       | Match and replace all matching items               |
-| `non-empty` | Edit only items where the target field has a value |
-| `empty`     | Fill only items where the target field is empty    |
-| `clear`     | Clear the target field on matching items           |
+| Mode        | Behavior                                 |
+| ----------- | ---------------------------------------- |
+| `all`       | Replace across all matching items        |
+| `non-empty` | Edit items with a non-empty target field |
+| `empty`     | Fill items with an empty target field    |
+| `clear`     | Clear the target field on matching items |
 
 ### CLI Examples
 
@@ -69,8 +69,9 @@ Map subdomains like `accounts.example.com` and `login.example.com` to `example.c
     </CardHeader>
     <CardContent>
       <p>
-        Use the <strong>Batch edit & domains</strong> tab (under <strong>Organize</strong>). Rules
-        are stored locally in <code>localStorage</code> and contain hostnames, not secrets.
+        Use the <strong>Batch edit & domains</strong> tab (under <strong>Organize</strong>).
+        vaultlint stores rules in <code>localStorage</code>; they contain hostnames only, not
+        secrets.
       </p>
     </CardContent>
   </Card>

@@ -1,6 +1,6 @@
 ---
 title: Local-First Architecture
-description: How vaultlint protects your credentials and keeps processing local by default.
+description: Local processing defaults, rejected encrypted formats, and opt-in network features.
 ---
 
 import { Badge, Card, CardContent, CardHeader } from "../../../ui";
@@ -11,9 +11,9 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
 
 Vault parsing, duplicate merging, password checks, URI syntax checks, batch editing, domain mapping, and password generation run on your machine or in your browser.
 
-Encrypted exports are rejected: Bitwarden or Proton Pass `encrypted: true` JSON, PGP-armored Proton Pass exports (including `Proton Pass/data.pgp` inside ZIPs), KeePass `.kdbx` and XML values marked `Protected="True"`, Bramble `.bramble`, and encrypted ZIP entries. To use a Bramble vault, open its password-protected KeePass export in KeePassXC and export it as CSV or XML.
+vaultlint rejects encrypted exports: Bitwarden or Proton Pass `encrypted: true` JSON, PGP-armored Proton Pass exports (including `Proton Pass/data.pgp` inside ZIPs), KeePass `.kdbx` and XML values marked `Protected="True"`, Bramble `.bramble`, and encrypted ZIP entries. To use a Bramble vault, open its password-protected KeePass export in KeePassXC and export it as CSV or XML.
 
-Passwords are masked in CLI tables, activity logs, and JSON or Markdown reports. Plaintext vault data and AI API keys are never written to `localStorage`.
+vaultlint masks passwords in CLI tables, activity logs, and JSON or Markdown reports, and never writes plaintext vault data or AI API keys to `localStorage`.
 
 ## Network features
 
@@ -61,7 +61,7 @@ These features stay off until you trigger them:
       <p>
         <code>--check-redirects</code> or the opt-in URI check sends HTTP <code>HEAD</code>/
         <code>GET</code> requests to each stored <code>http(s)</code> login URL, including path and
-        query. Embedded <code>user:password@</code> credentials are stripped first.
+        query. vaultlint strips embedded <code>user:password@</code> credentials first.
       </p>
     </CardContent>
   </Card>

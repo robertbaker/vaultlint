@@ -1,6 +1,6 @@
 ---
 title: CLI Reference
-description: Reference of vaultlint CLI flags for auditing, deduplicating, batch editing, format conversion, and reporting.
+description: Every vaultlint CLI flag for auditing, deduplicating, batch editing, converting formats, and reporting.
 ---
 
 Run `vaultlint --help` to list flags and defaults. Examples assume the [CLI Quick Start](../) install; from a source checkout, replace `vaultlint` with `bun start --`.
@@ -9,8 +9,8 @@ Run `vaultlint --help` to list flags and defaults. Examples assume the [CLI Quic
 
 | Flag                       | Description                                                                         |
 | -------------------------- | ----------------------------------------------------------------------------------- |
-| `-i, --input <path>`       | Path to the vault export file (default: `vault.json`)                               |
-| `-o, --output <path>`      | Path to save the processed vault file                                               |
+| `-i, --input <path>`       | Vault export file (default: `vault.json`)                                           |
+| `-o, --output <path>`      | Output file for the processed vault                                                 |
 | `--input-format <format>`  | Override auto-detected input vault format                                           |
 | `--output-format <format>` | Target export format (defaults to source format, or inferred from `.1pux` / `.xml`) |
 | `--list-formats`           | List supported vault formats and exit                                               |
@@ -19,16 +19,16 @@ Run `vaultlint --help` to list flags and defaults. Examples assume the [CLI Quic
 
 ## Vendor CLI Integration
 
-Read a vault directly from a password manager's CLI instead of a file. Authenticate through the vendor CLI first; `vaultlint` never asks for or stores a master password and holds the vault in memory only (never written to a temp file).
+Read a vault from a vendor CLI instead of a file. Authenticate through the vendor CLI first; `vaultlint` never prompts for or stores a master password and keeps the vault strictly in memory.
 
-- **Enpass**: Uses the optional third-party `enpasscli` reader. Set `VAULTLINT_ENPASS_VAULT` to the vault directory and `MASTERPW` for non-interactive access (`VAULTLINT_ENPASS_KEYFILE` is optional). Output omits folder hierarchy.
-- **Dashlane**: Imports passwords, secure notes, secrets, and personal IDs (secrets and personal IDs are kept as JSON note bodies). Payment cards are not exposed by the documented personal vault commands.
+- **Enpass**: Uses the third-party `enpasscli` reader. Set `VAULTLINT_ENPASS_VAULT` to the vault directory and `MASTERPW` for non-interactive access (`VAULTLINT_ENPASS_KEYFILE` is optional). Omits folder hierarchy.
+- **Dashlane**: Imports passwords, secure notes, secrets, and personal IDs (secrets and IDs are kept as JSON note bodies). Documented personal vault commands omit payment cards.
 - **Keeper**: Reads JSON list/get output from Keeper Commander. Unsupported record types are kept as JSON secure-note bodies.
 
 | Flag                    | Description                                                                                                                                                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--from-cli <provider>` | Read the vault via a provider CLI: `bitwarden` (`bw`), `lastpass` (`lpass`), `dashlane` (`dcli`), `keeper` (`keeper`), `1password` (`op`), `proton-pass` (`pass-cli`), `nordpass` (`np`), or `enpass` (`enpasscli`, community project) |
-| `--push-to-cli`         | Push the resulting changes back through the vendor CLI (Bitwarden only). Prints a plan first and asks for confirmation (`-s` skips the prompt)                                                                                         |
+| `--push-to-cli`         | Push changes back through the vendor CLI (Bitwarden only). Prints a plan and prompts first (`-s` skips confirmation)                                                                                                                   |
 | `--list-cli-providers`  | Show which providers support import and push                                                                                                                                                                                           |
 
 ```bash
@@ -63,30 +63,30 @@ vaultlint --from-cli bitwarden --auto-merge --push-to-cli --dry-run
 vaultlint --from-cli bitwarden --auto-merge --push-to-cli
 ```
 
-Pushing writes to your live vault. Updates use `bw edit`, new items use `bw create`, and removed items are moved to Bitwarden's trash (never deleted permanently). Before writing, `vaultlint` re-reads the vault and aborts if any item it would change was modified after it was read. Payloads go to the CLI over stdin, so secrets never appear in command arguments.
+Pushing writes to your live vault. Updates use `bw edit`, new items use `bw create`, and removed items move to Bitwarden Trash (never deleted permanently). Before writing, `vaultlint` re-reads the vault and aborts if any targeted item changed. Payloads go over stdin, so secrets stay out of command arguments.
 
 ## Auditing, Inspection & Filtering
 
 | Flag               | Description                                                                            |
 | ------------------ | -------------------------------------------------------------------------------------- |
 | `--audit`          | Run local vault health audit (duplicates, weak/reused passwords, URIs)                 |
-| `--stats`          | Display vault statistics and health score                                              |
+| `--stats`          | Show vault statistics and health score                                                 |
 | `--list`           | List vault items in a table (passwords masked)                                         |
 | `--search <query>` | Search vault items by name, username, or URI                                           |
 | `--filter <type>`  | Filter items: `weak`, `reused`, `duplicate`, `fido`, `totp`, `malformed-uri`, `no-uri` |
 
 ## Lint & Policy
 
-| Flag                     | Description                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------- |
-| `--lint`                 | Run the rule-based linter (findings are errors, warnings, or hints)                                |
-| `--fix`                  | Apply safe autofixes for enabled lint rules                                                        |
-| `--fix-unsafe`           | Allow `--fix` to apply unsafe autofixes (password regeneration, duplicate merge); requires `--fix` |
-| `--ruleset <preset>`     | Lint ruleset preset                                                                                |
-| `--config <path>`        | Lint config file (`vaultlint.config.json` or `.vaultlintrc.json`)                                  |
-| `--rule <spec...>`       | Override a rule severity: `<rule-id>=<error\|warning\|hint\|off>`                                  |
-| `--max-warnings <count>` | Exit nonzero when lint warnings exceed `<count>` (applies whenever the linter runs)                |
-| `--list-rules`           | List lint rules, severities, and autofix support                                                   |
+| Flag                     | Description                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `--lint`                 | Run the rule-based linter (findings are errors, warnings, or hints)                 |
+| `--fix`                  | Apply safe autofixes for enabled lint rules                                         |
+| `--fix-unsafe`           | Allow unsafe autofixes (password regeneration, duplicate merge); requires `--fix`   |
+| `--ruleset <preset>`     | Lint ruleset preset                                                                 |
+| `--config <path>`        | Lint config file (`vaultlint.config.json` or `.vaultlintrc.json`)                   |
+| `--rule <spec...>`       | Override a rule severity: `<rule-id>=<error\|warning\|hint\|off>`                   |
+| `--max-warnings <count>` | Exit nonzero when lint warnings exceed `<count>` (applies whenever the linter runs) |
+| `--list-rules`           | List lint rules, severities, and autofix support                                    |
 
 ### Config auto-discovery
 
@@ -96,7 +96,7 @@ Any discovered file is parsed whenever the linter runs, including implicit runs 
 
 ### Lint exit codes
 
-`--lint` exits with `1` when any error-severity finding remains (after `--fix`, if given). `--max-warnings <count>` also exits with `1` when warnings exceed the count, even without `--lint` (for example with `--ruleset` or `--fix`). With `--sarif-baseline <path> --fail-on-new`, only findings that are new relative to the baseline fail the run. Any runtime error, such as an unreadable file or an invalid flag value, exits with `1`; otherwise the exit code is `0`.
+`--lint` exits with `1` when any error-severity finding remains (after `--fix`, if given). `--max-warnings <count>` also exits with `1` when warnings exceed the count, even without `--lint` (for example with `--ruleset` or `--fix`). With `--sarif-baseline <path> --fail-on-new`, only new findings relative to the baseline fail the run. Any runtime error, such as an unreadable file or an invalid flag value, exits with `1`; otherwise the exit code is `0`.
 
 ### Lint rules
 
@@ -111,13 +111,13 @@ Run `--list-rules` for the live list. "Default" is the severity in the `recommen
 | `duplicate-items`      | Multiple vault items of the same type share the same normalized name.        | warning | Unsafe  |
 | `duplicate-uris`       | A single item lists the same URI more than once.                             | warning | Safe    |
 | `whitespace-in-fields` | Item name, username, or URI has leading or trailing whitespace.              | hint    | Safe    |
-| `empty-folder-ref`     | Item references a folderId that does not exist in vault folders.             | warning | Safe    |
+| `empty-folder-ref`     | Item references a missing folderId.                                          | warning | Safe    |
 | `missing-password`     | Login item has neither a password nor a FIDO2 passkey.                       | warning | —       |
 | `missing-item-name`    | Vault item has an empty or placeholder name.                                 | warning | —       |
 | `missing-uri`          | Login item has credentials but no associated URI.                            | hint    | —       |
 | `missing-username`     | Login item has a password but no username.                                   | hint    | —       |
 | `missing-totp`         | Login item with a password has no TOTP secret or FIDO2 passkey.              | hint    | —       |
-| `stale-password`       | Login item password has not been updated in over 365 days.                   | hint    | —       |
+| `stale-password`       | Login password has not been updated in over 365 days.                        | hint    | —       |
 
 ### Ruleset presets
 
@@ -142,21 +142,21 @@ Choose a preset with `--ruleset <recommended|strict|minimal>`, or override singl
 
 ## Deduplication, Batch Editing & Imports
 
-| Flag                        | Description                                                                         |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| `-d, --detect-duplicates`   | Detect duplicate entries (and merge unless `--dry-run` / `--audit`)                 |
-| `-m, --auto-merge`          | Merge duplicates without prompting                                                  |
-| `-b, --batch-edit`          | Regex batch edit (requires `--pattern` and `--replacement`)                         |
-| `--field <name>`            | Target field: `name`, `uri`, `username`, or `notes` (default: `name`)               |
-| `--pattern <regex>`         | Regex pattern for batch editing (only valid with `--batch-edit`)                    |
-| `--replacement <text>`      | Replacement string for batch editing (only valid with `--batch-edit`; may be empty) |
-| `--target-mode <mode>`      | Target mode: `all`, `non-empty`, `empty`, or `clear` (default: `all`)               |
-| `--normalize`               | Normalize item names (lowercase) and URIs (origin-only)                             |
-| `--domain-mappings <path>`  | JSON file with subdomain-to-domain mappings                                         |
-| `--aegis-import <path>`     | Unencrypted Aegis JSON export for FIDO key import                                   |
-| `--merge-input <path>`      | Compare and merge entries from a second unencrypted vault export                    |
-| `--prefer-incoming`         | Prefer incoming values on conflicting matched fields                                |
-| `--migration-report <path>` | Write a sanitized JSON record of migration decisions                                |
+| Flag                        | Description                                                           |
+| --------------------------- | --------------------------------------------------------------------- |
+| `-d, --detect-duplicates`   | Detect duplicate entries (and merge unless `--dry-run` / `--audit`)   |
+| `-m, --auto-merge`          | Merge duplicates without prompting                                    |
+| `-b, --batch-edit`          | Regex batch edit (requires `--pattern` and `--replacement`)           |
+| `--field <name>`            | Target field: `name`, `uri`, `username`, or `notes` (default: `name`) |
+| `--pattern <regex>`         | Regex pattern (requires `--batch-edit`)                               |
+| `--replacement <text>`      | Replacement string, may be empty (requires `--batch-edit`)            |
+| `--target-mode <mode>`      | Target mode: `all`, `non-empty`, `empty`, or `clear` (default: `all`) |
+| `--normalize`               | Normalize item names (lowercase) and URIs (origin-only)               |
+| `--domain-mappings <path>`  | JSON file with subdomain-to-domain mappings                           |
+| `--aegis-import <path>`     | Unencrypted Aegis JSON export for FIDO key import                     |
+| `--merge-input <path>`      | Compare and merge entries from a second unencrypted vault export      |
+| `--prefer-incoming`         | Prefer incoming values on conflicting matched fields                  |
+| `--migration-report <path>` | Write a sanitized JSON record of migration decisions                  |
 
 ## Password and URI Checks
 
@@ -171,37 +171,37 @@ Choose a preset with `--ruleset <recommended|strict|minimal>`, or override singl
 
 ## Opt-In Network & AI Flags
 
-| Flag                     | Description                                                                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `--check-compromised`    | Check passwords against HIBP k-anonymity API (5-char SHA-1 prefix only)                                                                  |
-| `--check-redirects`      | Opt-in HTTP reachability check for dead links and redirects                                                                              |
-| `--fix-redirects`        | Append detected redirect targets to matching items                                                                                       |
-| `--validate-mobile-uris` | Opt-in validation for `androidapp://` and `iosapp://` URIs                                                                               |
-| `--enable-ai`            | Enable opt-in AI folder categorization                                                                                                   |
-| `--ai-organize`          | Categorize folders and clean up item names with AI                                                                                       |
-| `--ai-duplicates`        | Detect semantic, brand, and domain-alias duplicates with AI                                                                              |
-| `--ai-suggest-uris`      | Suggest missing login URIs for review; suggestions are not applied                                                                       |
-| `--ai-hygiene`           | Review naming, folder, and domain patterns with AI                                                                                       |
-| `--ai-provider <name>`   | Provider: `openai`, `anthropic`, `openrouter`, `grok`, `gemini`, `ollama`                                                                |
-| `--ai-model <model>`     | Override default model for the selected AI provider                                                                                      |
-| `--ai-base-url <url>`    | Custom base URL for AI provider (e.g., Ollama host)                                                                                      |
-| `--ai-api-key <key>`     | API key for the selected AI provider. Visible in process listings; prefer the provider's environment variable (such as `OPENAI_API_KEY`) |
+| Flag                     | Description                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `--check-compromised`    | Check passwords against HIBP k-anonymity API (5-char SHA-1 prefix only)                                                |
+| `--check-redirects`      | HTTP reachability check for dead links and redirects                                                                   |
+| `--fix-redirects`        | Append detected redirect targets to matching items                                                                     |
+| `--validate-mobile-uris` | Validate `androidapp://` and `iosapp://` URIs                                                                          |
+| `--enable-ai`            | Enable AI folder categorization                                                                                        |
+| `--ai-organize`          | Categorize folders and clean up item names with AI                                                                     |
+| `--ai-duplicates`        | Detect semantic, brand, and domain-alias duplicates with AI                                                            |
+| `--ai-suggest-uris`      | Suggest missing login URIs for review; suggestions are not applied                                                     |
+| `--ai-hygiene`           | Review naming, folder, and domain patterns with AI                                                                     |
+| `--ai-provider <name>`   | Provider: `openai`, `anthropic`, `openrouter`, `grok`, `gemini`, `ollama`                                              |
+| `--ai-model <model>`     | Override default model for the selected AI provider                                                                    |
+| `--ai-base-url <url>`    | Custom base URL for AI provider (e.g., Ollama host)                                                                    |
+| `--ai-api-key <key>`     | API key for the selected provider. Visible in process listings; prefer the provider's env var (e.g., `OPENAI_API_KEY`) |
 
 ## Interactive Mode, Reports & Web UI
 
-| Flag                      | Description                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| `-I, --interactive`       | Open the interactive CLI menu                                                        |
-| `--export-report <path>`  | Export a sanitized summary report (`.json` or `.md`; the extension picks the format) |
-| `--sarif <path>`          | Export lint findings as SARIF 2.1.0                                                  |
-| `--sarif-baseline <path>` | Compare findings against a previous SARIF report                                     |
-| `--fail-on-new`           | Exit nonzero only when the baseline comparison finds new errors or warnings          |
-| `--dry-run`               | Preview operations without writing output file                                       |
-| `-s, --skip-confirmation` | Skip confirmation prompts                                                            |
-| `--json`                  | Output results as machine-readable JSON                                              |
-| `-v, --verbose`           | Show detailed per-item findings                                                      |
-| `-q, --quiet`             | Minimal output                                                                       |
-| `--no-color`              | Disable ANSI color output                                                            |
-| `--ui`                    | Start the local Angular Web UI server on `127.0.0.1`                                 |
-| `--port <number>`         | Port for `--ui` server, 1 to 65535 (default: `4173`)                                 |
-| `--mcp`                   | Start the local stdio MCP server for agent clients                                   |
+| Flag                      | Description                                                                 |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `-I, --interactive`       | Open the interactive CLI menu                                               |
+| `--export-report <path>`  | Export a sanitized report (`.json` or `.md`, inferred from extension)       |
+| `--sarif <path>`          | Export lint findings as SARIF 2.1.0                                         |
+| `--sarif-baseline <path>` | Compare findings against a previous SARIF report                            |
+| `--fail-on-new`           | Exit nonzero only when the baseline comparison finds new errors or warnings |
+| `--dry-run`               | Preview operations without writing output file                              |
+| `-s, --skip-confirmation` | Skip confirmation prompts                                                   |
+| `--json`                  | Output results as machine-readable JSON                                     |
+| `-v, --verbose`           | Show detailed per-item findings                                             |
+| `-q, --quiet`             | Minimal output                                                              |
+| `--no-color`              | Disable ANSI color output                                                   |
+| `--ui`                    | Start the local Angular Web UI server on `127.0.0.1`                        |
+| `--port <number>`         | Port for `--ui` server, 1 to 65535 (default: `4173`)                        |
+| `--mcp`                   | Start the local stdio MCP server for agent clients                          |

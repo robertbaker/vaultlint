@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: Export an unencrypted vault and run vaultlint locally via CLI or Web UI.
+description: Export an unencrypted vault and run vaultlint in the browser or from the terminal.
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
@@ -22,10 +22,10 @@ Export an **unencrypted** backup from your password manager or browser. vaultlin
   <Alert variant="warning">
     <AlertTitle>Use an unencrypted export</AlertTitle>
     <AlertDescription>
-      Encrypted exports such as Bitwarden <code>encrypted: true</code>, Proton Pass{" "}
-      <code>encrypted: true</code>, KeePass <code>.kdbx</code>, and Bramble <code>.bramble</code>{" "}
-      are rejected. Bramble’s KeePass export is password-protected; open it in KeePassXC and export
-      CSV or XML. Keep a backup of the original before writing changes.
+      vaultlint rejects encrypted exports: Bitwarden <code>encrypted: true</code>, Proton Pass{" "}
+      <code>encrypted: true</code>, KeePass <code>.kdbx</code>, and Bramble <code>.bramble</code>.
+      Bramble’s KeePass export is password-protected; open it in KeePassXC and export CSV or XML.
+      Keep a backup of the original before writing changes.
     </AlertDescription>
   </Alert>
 </div>

@@ -26,7 +26,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
     </CardHeader>
     <CardContent>
       <p>
-        Unencrypted JSON and CSV. JSON exports with <code>encrypted: true</code> are rejected.
+        JSON and CSV. Rejects <code>encrypted: true</code> JSON.
       </p>
     </CardContent>
   </Card>
@@ -44,7 +44,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
     </CardHeader>
     <CardContent>
       <p>
-        Unencrypted <code>.1pux</code> archive and CSV exports.
+        <code>.1pux</code> archive and CSV.
       </p>
     </CardContent>
   </Card>
@@ -62,7 +62,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
     </CardHeader>
     <CardContent>
       <p>
-        KeePass 2.x XML and CSV. Encrypted <code>.kdbx</code> databases are rejected.
+        KeePass 2.x XML and CSV. Rejects encrypted <code>.kdbx</code>.
       </p>
     </CardContent>
   </Card>
@@ -82,7 +82,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted JSON, CSV, and ZIP. Encrypted exports are rejected.</p>
+      <p>JSON, CSV, and ZIP. Rejects encrypted exports.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -98,7 +98,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted JSON and CSV exports.</p>
+      <p>JSON and CSV.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -111,7 +111,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Standard LastPass CSV export.</p>
+      <p>Standard CSV export.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -124,7 +124,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Standard NordPass CSV export.</p>
+      <p>Standard CSV export.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -140,7 +140,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted JSON and login-only CSV template.</p>
+      <p>JSON and login-only CSV template.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -156,7 +156,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted JSON and standard CSV exports.</p>
+      <p>JSON and standard CSV.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -169,7 +169,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Unencrypted CSV export (excludes cards and identities).</p>
+      <p>CSV export (excludes cards and identities).</p>
     </CardContent>
   </Card>
 </div>
@@ -187,7 +187,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Chromium password manager CSV export.</p>
+      <p>Chromium CSV export.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -200,7 +200,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Firefox Lockwise or password CSV export.</p>
+      <p>Lockwise or password CSV export.</p>
     </CardContent>
   </Card>
   <Card size="sm" class="vl-doc-card">
@@ -213,7 +213,7 @@ import { Badge, Card, CardContent, CardHeader } from "../../../ui";
       </div>
     </CardHeader>
     <CardContent>
-      <p>Safari or macOS Passwords CSV export.</p>
+      <p>Safari or macOS Passwords CSV.</p>
     </CardContent>
   </Card>
 </div>
@@ -224,7 +224,7 @@ See the [format schema reference](../format-schemas/) for provider fields, valid
 
 ## Cross-Format Conversion
 
-Use `--output-format` to convert between providers during the same pass as an audit or merge. Only `.1pux` and `.xml` are inferred from the output filename; `.json` and `.csv` default to the input format, so set `--output-format` explicitly:
+Pass `--output-format` to convert during an audit or merge. Only `.1pux` and `.xml` are inferred from the output filename; `.json` and `.csv` default to the input format:
 
 ```bash
 # Convert a Bitwarden JSON export to 1Password 1PUX after merging duplicates
@@ -244,6 +244,6 @@ vaultlint -i keeper.json -o roboform.csv --output-format roboform-csv
 
 Every registered format has both an import and an export adapter through the canonical schema. That covers adapter availability, not lossless mapping of every provider field.
 
-Adapters emit warnings for known losses before export, and the Web UI compares those warnings across target formats for the loaded vault. For a field-level check, `@vaultlint/vault-formats` exposes `inspectVaultRoundTrip(vault, format)`: it exports and re-parses in memory and reports item counts and canonical field differences (labels and counts only, never values). Use the asynchronous parser for ZIP-based formats.
+Adapters warn on known losses before export, and the Web UI compares warnings across target formats. For a field-level check, `inspectVaultRoundTrip(vault, format)` exports and re-parses in memory, reporting item counts and canonical field diffs (labels and counts only, never values). Use the async parser for ZIP formats.
 
-The package also exports `getFormatConformanceMatrix()` (import/export capabilities) and `getFormatPairCoverage()` (supported pairs). Round-trip inspection only checks one vault at runtime; it does not replace adapter fixtures or guarantee target app acceptance.
+`getFormatConformanceMatrix()` lists import/export capabilities; `getFormatPairCoverage()` lists supported pairs. Round-trip inspection tests one vault at runtime—it does not replace fixtures or guarantee target-app acceptance.

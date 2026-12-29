@@ -33,8 +33,8 @@ What vaultlint stores locally and what it sends over the network.
     </CardHeader>
     <CardContent>
       <p>
-        Plaintext vault contents and AI provider API keys entered in the Web UI stay in memory and
-        are cleared when you close or reload the tab.
+        Plaintext vault contents and AI provider API keys entered in the Web UI stay in memory until
+        you close or reload the tab.
       </p>
     </CardContent>
   </Card>
@@ -94,8 +94,8 @@ Neither the documentation site nor the Web UI uses cookies. The Web UI stores on
     <CardContent>
       <p>
         <code>vaultlint-recovery-copy</code> stores only whether the optional recovery copy is
-        enabled (off by default). When enabled, an AES-GCM encrypted copy of the open vault is saved
-        in IndexedDB; see the{" "}
+        enabled (off by default). When enabled, your browser stores an AES-GCM encrypted copy of the
+        open vault in IndexedDB; see the{" "}
         <a href="https://github.com/robertbaker/vaultlint/blob/main/docs/USER_GUIDE.md#local-recovery-copy">
           user guide
         </a>
@@ -111,14 +111,14 @@ Clear these anytime in your browser settings.
 
 All network features are off by default and run only when you trigger them:
 
-| Feature                                                      | Data Sent                                                                                                                                         | Destination                                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **HIBP Breach Check**                                        | First 5 characters of a SHA-1 password hash (k-anonymity)                                                                                         | `api.pwnedpasswords.com`                             |
-| **AI Assistant / Categorization**                            | Item names and hostnames only (never item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom fields, or notes)              | Your selected AI provider, or `127.0.0.1` for Ollama |
-| **Vendor CLI Import / Push** (`--from-cli`, `--push-to-cli`) | Nothing from `vaultlint`. Runs the vendor CLI you installed and signed in to, which connects to that vendor's servers as usual                    | The vendor's own servers                             |
-| **Redirect & Dead-Link Check**                               | HTTP `HEAD`/`GET` requests to each stored `http(s)` login URL, including path and query; embedded `user:password@` credentials are stripped first | Target login domains                                 |
-| **Mobile App URI Validation**                                | App package/bundle IDs from `androidapp://` and `iosapp://` URIs                                                                                  | App store lookup endpoints                           |
-| **What's New Changelog**                                     | Standard `GET` request when checking release notes in the Web UI                                                                                  | `raw.githubusercontent.com`                          |
+| Feature                                                      | Data Sent                                                                                                                                   | Destination                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **HIBP Breach Check**                                        | First 5 characters of a SHA-1 password hash (k-anonymity)                                                                                   | `api.pwnedpasswords.com`                             |
+| **AI Assistant / Categorization**                            | Item names and hostnames only (never item IDs, folder names, passwords, usernames, TOTP secrets, FIDO keys, custom fields, or notes)        | Your selected AI provider, or `127.0.0.1` for Ollama |
+| **Vendor CLI Import / Push** (`--from-cli`, `--push-to-cli`) | Nothing from `vaultlint`. Runs the vendor CLI you installed and signed in to, which connects to that vendor's servers as usual              | The vendor's own servers                             |
+| **Redirect & Dead-Link Check**                               | HTTP `HEAD`/`GET` requests to each stored `http(s)` login URL, including path and query; strips embedded `user:password@` credentials first | Target login domains                                 |
+| **Mobile App URI Validation**                                | App package/bundle IDs from `androidapp://` and `iosapp://` URIs                                                                            | App store lookup endpoints                           |
+| **What's New Changelog**                                     | Standard `GET` request when checking release notes in the Web UI                                                                            | `raw.githubusercontent.com`                          |
 
 ## Hosted Site
 

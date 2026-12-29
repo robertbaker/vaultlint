@@ -25,7 +25,7 @@ vaultlint --ui --port 4200
 
 ## "Could not locate built Web UI" (source checkouts)
 
-Source checkouts only. Build the UI with `bun run build:web`, or run `bun run ui` to build and start it together. The npm package bundles the built UI.
+Source checkouts only. Build the UI with `bun run build:web`, or run `bun run ui` to build and start it. The npm package bundles the built UI.
 
 ## The Local CLI Bridge is unavailable
 
@@ -33,7 +33,7 @@ The hosted Web App cannot access local password manager CLIs. Run `vaultlint --u
 
 ## My changes were not saved
 
-The CLI never overwrites your input unless you pass `--in-place`, and `--dry-run` writes nothing. Use `-o <path>` to write a cleaned copy, and `--backup` to keep a `.bak` before overwriting. In the Web UI, nothing is written until you click **Export**.
+The CLI never overwrites your input unless you pass `--in-place`, and `--dry-run` writes nothing. Use `-o <path>` to write a cleaned copy, and `--backup` to keep a `.bak` before overwriting. In the Web UI, changes aren't saved until you click **Export**.
 
 ## Network checks fail or hang
 

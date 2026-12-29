@@ -1,6 +1,6 @@
 ---
 title: Web UI Guide
-description: Walkthrough of the vaultlint Web UI tabs and workflows.
+description: Navigate vaultlint's Web UI tabs, edits, merge tools, and export options.
 ---
 
 import { Badge, Card, CardContent, CardHeader } from "../../../ui";
@@ -8,7 +8,7 @@ import { Kbd, KbdGroup } from "../../../ui/kbd";
 
 The hosted Web App runs in your browser. You can also run the same interface locally with `vaultlint --ui`.
 
-It accepts the same 20 file formats as the CLI for password manager and browser exports. See [supported formats](../../cli/formats/) for the list and [format schemas](../../cli/format-schemas/) for provider-specific columns and JSON fields.
+It reads the same 20 password manager and browser export formats as the CLI. See [supported formats](../../cli/formats/) for the list and [format schemas](../../cli/format-schemas/) for provider-specific columns and JSON fields.
 
 ## Loading a Vault
 
@@ -43,11 +43,10 @@ Nothing leaves your browser unless you run an opt-in network check or AI action.
     </CardHeader>
     <CardContent>
       <p>
-        Run <strong>Vault checks</strong> with the <code>recommended</code>, <code>strict</code>, or
-        <code>minimal</code> ruleset, save named lint profiles, import or export
-        <code>vaultlint.config.json</code>, and apply safe or all autofixes. Inspect duplicates and
-        review password and URI findings. Breach, redirect, and mobile URI checks stay off until you
-        run them.
+        Run <strong>Vault checks</strong> (<code>recommended</code>, <code>strict</code>, or{" "}
+        <code>minimal</code>), save named lint profiles, import or export{" "}
+        <code>vaultlint.config.json</code>, and apply autofixes. Inspect duplicates, password
+        findings, and URI issues. Network checks stay off until you run them.
       </p>
     </CardContent>
   </Card>
@@ -78,7 +77,7 @@ Nothing leaves your browser unless you run an opt-in network check or AI action.
     <CardContent>
       <p>
         Suggest folders, detect duplicates, fill missing URIs, or review names and folders. Sends
-        only item names and hostnames—and only when you run an action.
+        only item names and hostnames.
       </p>
     </CardContent>
   </Card>
@@ -103,4 +102,4 @@ Choose an export format in the header and click **Export** to download the updat
 
 ## Keeping Work Across a Refresh
 
-Nothing is stored by default. Opt in to an encrypted local recovery copy that expires after 8 hours of inactivity and can be cleared anytime. See the [User Guide](https://github.com/robertbaker/vaultlint/blob/main/docs/USER_GUIDE.md#local-recovery-copy) for what it stores and its limits.
+Nothing is stored by default. Opt in to an encrypted local recovery copy; it expires after 8 hours of inactivity and you can clear it anytime. See the [User Guide](https://github.com/robertbaker/vaultlint/blob/main/docs/USER_GUIDE.md#local-recovery-copy) for what it stores and its limits.
