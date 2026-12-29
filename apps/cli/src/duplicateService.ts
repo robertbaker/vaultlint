@@ -1,4 +1,8 @@
-import { type DuplicateConflictSummary, analyzeDuplicateGroup } from "@vaultlint/vault-ops";
+import {
+  type DuplicateConflictSummary,
+  analyzeDuplicateGroup,
+  hasConflictingSecondFactors,
+} from "@vaultlint/vault-ops";
 import {
   type VaultData,
   type VaultItem,
@@ -222,7 +226,9 @@ export async function findAndMergeDuplicates(vaultData: VaultData): Promise<numb
       : Symbol(`unnamed-${item.id ?? index}`);
     const existingItem = uniqueItems.get(key);
 
-    if (existingItem) {
+    if (existingItem && hasConflictingSecondFactors([existingItem, item])) {
+      uniqueItems.set(Symbol(), item);
+    } else if (existingItem) {
       try {
         mergeEntries(existingItem, item);
         mergedCount++;
@@ -263,7 +269,9 @@ export function mergeDuplicates(vaultData: VaultData): number {
 
     const key = JSON.stringify([inferItemType(item), name]);
     const original = firstByName.get(key);
-    if (original) {
+    if (original && hasConflictingSecondFactors([original, item])) {
+      retained.push(item);
+    } else if (original) {
       mergeEntries(original, item);
       mergedCount++;
     } else {

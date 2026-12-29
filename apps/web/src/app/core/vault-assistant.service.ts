@@ -1117,6 +1117,13 @@ export class VaultAssistantService {
             error: `No duplicate group found matching "${String(args["name"])}".`,
           };
         }
+        if (group.conflicts.hasConflictingSecondFactors) {
+          return {
+            ok: false,
+            error:
+              "These entries have conflicting two-factor credentials and must be kept separate.",
+          };
+        }
         this.store.mergeGroup(group);
         return {
           ok: true,

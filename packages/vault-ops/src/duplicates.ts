@@ -10,6 +10,7 @@ import {
 export interface DuplicateConflictSummary {
   hasDifferentUsernames: boolean;
   hasDifferentPasswords: boolean;
+  hasConflictingSecondFactors: boolean;
   hasDifferentSubdomains: boolean;
   distinctUsernames: string[];
   distinctHostnames: string[];
@@ -53,10 +54,20 @@ export function analyzeDuplicateGroup(items: readonly VaultItem[]): DuplicateCon
   return {
     hasDifferentUsernames: usernames.size > 1,
     hasDifferentPasswords: passwords.size > 1,
+    hasConflictingSecondFactors: hasConflictingSecondFactors(items),
     hasDifferentSubdomains: baseDomains.size === 1 && hostnames.size > 1,
     distinctUsernames: [...usernames],
     distinctHostnames: [...hostnames],
   };
+}
+
+/** These fields can each hold only one value after a merge. */
+export function hasConflictingSecondFactors(items: readonly VaultItem[]): boolean {
+  const totp = new Set(items.flatMap(({ login }) => (login?.totp ? [login.totp] : [])));
+  const fido = new Set(
+    items.flatMap(({ login }) => (login?.fido ? [JSON.stringify(login.fido)] : [])),
+  );
+  return totp.size > 1 || fido.size > 1;
 }
 
 const getMergeType = inferItemType;
@@ -278,6 +289,12 @@ export function mergeDuplicateIndices(vaultData: VaultData, indices: number[]): 
   const removeSet = new Set(indices.slice(1));
   removeSet.delete(indices[0]);
 
+  const candidates = [...removeSet].flatMap((idx) => {
+    const item = vaultData.items[idx];
+    return item && getMergeType(item) === getMergeType(primary) ? [item] : [];
+  });
+  if (hasConflictingSecondFactors([primary, ...candidates])) return;
+
   for (const idx of removeSet) {
     const dup = vaultData.items[idx];
     if (dup && getMergeType(dup) !== getMergeType(primary)) removeSet.delete(idx);
@@ -291,7 +308,10 @@ export function mergeDuplicateIndices(vaultData: VaultData, indices: number[]): 
 export function mergeAllDuplicateGroups(vaultData: VaultData): number {
   const groups = collectDuplicateEntries(vaultData);
   const toRemove = new Set<VaultItem>();
+  let mergedGroups = 0;
   for (const { entries } of groups) {
+    if (hasConflictingSecondFactors(entries.map(({ item }) => item))) continue;
+    mergedGroups++;
     const primary = entries[0].item;
     for (const { item: dup } of entries.slice(1)) {
       toRemove.add(dup);
@@ -301,5 +321,5 @@ export function mergeAllDuplicateGroups(vaultData: VaultData): number {
   if (toRemove.size > 0) {
     vaultData.items = vaultData.items.filter((item) => !toRemove.has(item));
   }
-  return groups.length;
+  return mergedGroups;
 }

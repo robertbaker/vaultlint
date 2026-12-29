@@ -15,6 +15,20 @@ import { mergeVaultMigration, previewVaultMigration } from "../src/migration";
 import { applyDomainMappingsToVault, findInvalidUriFindings } from "../src/uri";
 
 describe("duplicate merging keeps data", () => {
+  test.each(["totp", "fido"] as const)("preserves entries with conflicting %s values", (field) => {
+    const vault: VaultData = {
+      items: [
+        { name: "Site", login: { [field]: "one" } },
+        { name: "Site", login: { [field]: "two" } },
+      ],
+    };
+    const original = structuredClone(vault);
+    expect(groupDuplicatesByName(vault)[0].conflicts.hasConflictingSecondFactors).toBe(true);
+    mergeDuplicateIndices(vault, [0, 1]);
+    expect(mergeAllDuplicateGroups(vault)).toBe(0);
+    expect(vault).toEqual(original);
+  });
+
   const makeVault = (): VaultData => ({
     items: [
       {

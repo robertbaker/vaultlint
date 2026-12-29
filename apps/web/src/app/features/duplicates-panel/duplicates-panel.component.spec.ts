@@ -32,6 +32,7 @@ describe("DuplicatesPanelComponent", () => {
         hasDifferentUsernames: false,
         hasDifferentPasswords: false,
         hasDifferentSubdomains: false,
+        hasConflictingSecondFactors: false,
         distinctUsernames: [],
         distinctHostnames: [],
       },
@@ -53,6 +54,7 @@ describe("DuplicatesPanelComponent", () => {
       hasDifferentUsernames: false,
       hasDifferentPasswords: false,
       hasDifferentSubdomains: false,
+      hasConflictingSecondFactors: false,
       distinctUsernames: [],
       distinctHostnames: [],
     };

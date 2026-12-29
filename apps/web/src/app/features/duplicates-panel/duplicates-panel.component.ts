@@ -99,8 +99,8 @@ import type { DuplicateGroup } from "../../core/vault.models";
               }
             </div>
             <p class="text-muted-foreground text-xs leading-relaxed text-pretty tabular-nums">
-              Merging all combines {{ groups().length }}
-              {{ groups().length === 1 ? "group" : "groups" }} and removes
+              Merging all combines {{ mergeableGroups().length }}
+              {{ mergeableGroups().length === 1 ? "group" : "groups" }} and removes
               {{ removableCount() }} duplicate entr{{ removableCount() === 1 ? "y" : "ies" }},
               keeping the most recently modified credentials and unique URIs.
             </p>
@@ -110,6 +110,7 @@ import type { DuplicateGroup } from "../../core/vault.models";
             [variant]="hasAnyConflicts() ? 'outline' : 'default'"
             size="sm"
             class="shrink-0"
+            [disabled]="mergeableGroups().length === 0"
             (click)="mergeAll.emit()"
           >
             <ng-icon name="matMergeRound" class="size-4" aria-hidden="true" />
@@ -168,7 +169,13 @@ import type { DuplicateGroup } from "../../core/vault.models";
                 <span hlmBadge variant="success" size="sm">Safe to merge</span>
               }
             </div>
-            <button hlmBtn variant="outline" size="sm" (click)="mergeGroup.emit(group)">
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              [disabled]="group.conflicts.hasConflictingSecondFactors"
+              (click)="mergeGroup.emit(group)"
+            >
               <ng-icon name="matMergeRound" class="size-4" aria-hidden="true" />
               Merge Group
             </button>
@@ -395,16 +402,14 @@ export class DuplicatesPanelComponent {
     });
   }
 
+  protected readonly mergeableGroups = computed(() =>
+    this.groups().filter((group) => !group.conflicts.hasConflictingSecondFactors),
+  );
   protected readonly removableCount = computed(() =>
-    this.groups().reduce((sum, g) => sum + Math.max(0, g.items.length - 1), 0),
+    this.mergeableGroups().reduce((sum, g) => sum + Math.max(0, g.items.length - 1), 0),
   );
   protected readonly hasAnyConflicts = computed(() =>
-    this.groups().some(
-      (g) =>
-        g.conflicts.hasDifferentUsernames ||
-        g.conflicts.hasDifferentPasswords ||
-        g.conflicts.hasDifferentSubdomains,
-    ),
+    this.groups().some((group) => this.hasConflict(group)),
   );
 
   protected newestIndex(group: DuplicateGroup): number {
@@ -434,6 +439,7 @@ export class DuplicatesPanelComponent {
     return (
       group.conflicts.hasDifferentUsernames ||
       group.conflicts.hasDifferentPasswords ||
+      group.conflicts.hasConflictingSecondFactors ||
       group.conflicts.hasDifferentSubdomains
     );
   }
@@ -483,6 +489,9 @@ export class DuplicatesPanelComponent {
   }
 
   protected conflictMessage(group: DuplicateGroup): string {
+    if (group.conflicts.hasConflictingSecondFactors) {
+      return "These entries have conflicting two-factor credentials and must be kept separate.";
+    }
     const reasons: string[] = [];
     if (group.conflicts.hasDifferentUsernames) reasons.push("different usernames");
     if (group.conflicts.hasDifferentPasswords) reasons.push("different passwords");

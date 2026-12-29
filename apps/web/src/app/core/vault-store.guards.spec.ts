@@ -626,6 +626,74 @@ describe("vendor CLI push preview consistency", () => {
     expect(store.auditLog()[0]?.action).toContain("vault changed while preparing");
   });
 
+  it("preserves edits and undo history while refreshing after a successful push", async () => {
+    const response = deferred<Response>();
+    const refreshStarted = deferred<void>();
+    const store = TestBed.inject(VaultStoreService);
+    await store.loadSampleVault();
+    const original = store.vaultData()!;
+    store.activeVendorProvider.set("bitwarden");
+    store.vendorOriginalVault.set(structuredClone(original));
+    const fetch = vi.fn<(path: string) => Promise<Response>>(async (path) => {
+      if (path.endsWith("/fetch")) {
+        refreshStarted.resolve(undefined);
+        return response.promise;
+      }
+      return Response.json({
+        updated: 1,
+        created: 0,
+        removed: 0,
+        newFolders: 0,
+        updatedFolders: 0,
+        removedFolders: 0,
+      });
+    });
+    vi.stubGlobal("fetch", fetch);
+    await store.planVendorCliPush();
+
+    const pushing = store.pushToVendorCli();
+    await refreshStarted.promise;
+    store.updateItem(0, {
+      name: "Edited during the refresh",
+      username: "",
+      password: "",
+      urisText: "",
+      notes: "",
+    });
+    response.resolve(
+      Response.json({ format: "bitwarden-json", content: JSON.stringify(original) }),
+    );
+    await pushing;
+
+    expect(store.vaultData()?.items[0].name).toBe("Edited during the refresh");
+    expect(store.canUndo()).toBe(true);
+    expect(store.vendorOriginalVault()).toBeNull();
+    expect(await store.planVendorCliPush()).toBeNull();
+  });
+
+  it("requires a fresh vendor load after a push may have partially applied", async () => {
+    const store = TestBed.inject(VaultStoreService);
+    await store.loadSampleVault();
+    store.activeVendorProvider.set("bitwarden");
+    store.vendorOriginalVault.set(structuredClone(store.vaultData()!));
+    const local = store.vaultData();
+    const fetch = vi.fn<(path: string) => Promise<Response>>(async (path) => {
+      if (path.endsWith("/push")) return Response.json({ error: "Sync failed" }, { status: 502 });
+      return Response.json({ creates: 1 });
+    });
+    vi.stubGlobal("fetch", fetch);
+    expect(await store.planVendorCliPush()).not.toBeNull();
+
+    await store.pushToVendorCli();
+
+    expect(store.vaultData()).toBe(local);
+    expect(store.vendorOriginalVault()).toBeNull();
+    expect(store.auditLog()[0]?.action).toContain("Some changes may have been applied");
+    expect(await store.planVendorCliPush()).toBeNull();
+    await store.pushToVendorCli();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects a push if the vault changes after preview and before confirmation", async () => {
     const fetch = vi.fn<() => Promise<{ ok: boolean; json: () => Promise<unknown> }>>(async () => ({
       ok: true,

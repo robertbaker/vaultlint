@@ -668,6 +668,8 @@ async function runVaultEnhancementInner(
             const flags: string[] = [];
             if (g.conflicts.hasDifferentUsernames) flags.push("diff users");
             if (g.conflicts.hasDifferentPasswords) flags.push("diff passwords");
+            if (g.conflicts.hasConflictingSecondFactors)
+              flags.push("conflicting two-factor credentials");
             if (g.conflicts.hasDifferentSubdomains) flags.push("diff subdomains");
             return [
               g.name,

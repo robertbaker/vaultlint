@@ -1101,13 +1101,16 @@ export class VaultStoreService {
       );
       return;
     }
-    this.pushHistory();
-
     const next = structuredClone(current);
     mergeDuplicateIndices(
       next,
       group.items.map((e) => e.index),
     );
+    if (next.items.length === current.items.length) {
+      this.notify("These entries have conflicting two-factor credentials and were kept separate.");
+      return;
+    }
+    this.pushHistory();
     this.vaultData.set(next);
     this.notify(`Merged ${group.items.length} entries for "${group.name}".`);
   }
@@ -1116,12 +1119,16 @@ export class VaultStoreService {
     const groups = this.duplicateGroups();
     const current = this.vaultData();
     if (!current || groups.length === 0) return;
-    this.pushHistory();
 
     const next = structuredClone(current);
     const before = next.items.length;
     mergeAllDuplicateGroups(next);
     const mergedCount = before - next.items.length;
+    if (mergedCount === 0) {
+      this.notify("Entries with conflicting two-factor credentials were kept separate.");
+      return;
+    }
+    this.pushHistory();
     this.vaultData.set(next);
     this.notify(`Merged ${mergedCount} duplicate ${mergedCount === 1 ? "entry" : "entries"}.`);
   }
@@ -1788,6 +1795,7 @@ export class VaultStoreService {
       return;
     }
     this.mergeGroup(currentGroup);
+    if (currentGroup.conflicts.hasConflictingSecondFactors) return;
     this.aiDuplicateGroups.update((list) =>
       list.filter(
         (entry) =>
@@ -2115,6 +2123,10 @@ export class VaultStoreService {
   }
 
   async loadFromVendorCli(providerId: VendorCliId): Promise<void> {
+    await this.fetchVendorVault(providerId);
+  }
+
+  private async fetchVendorVault(providerId: VendorCliId, refreshOf?: VaultData): Promise<void> {
     if (this.vendorBusy()) return;
     this.vendorBusy.set(true);
     const request = ++this.loadRequest;
@@ -2134,6 +2146,12 @@ export class VaultStoreService {
       }
       const { parseVault } = await import("@vaultlint/vault-formats");
       if (request !== this.loadRequest) return;
+      if (refreshOf && this.vaultData() !== refreshOf) {
+        this.notify(
+          "The vault was edited during the refresh. Reload it from the vendor CLI before pushing again.",
+        );
+        return;
+      }
       const parsed = parseVault(body.content, { format: body.format });
       const label =
         this.vendorProviders().find((p) => p.id === providerId)?.displayName ?? providerId;
@@ -2147,7 +2165,7 @@ export class VaultStoreService {
       this.activeVendorProvider.set(providerId);
       this.vendorOriginalVault.set(structuredClone(parsed.vault));
     } catch (err) {
-      this.notify(errorMessage(err));
+      if (request === this.loadRequest) this.notify(errorMessage(err));
     } finally {
       this.vendorBusy.set(false);
     }
@@ -2229,19 +2247,22 @@ export class VaultStoreService {
         `Pushed to ${label}: ${body.updated} updated, ${body.created} created, ${body.removed} moved to trash, ${plural(body.newFolders, "folder")} created, ${body.updatedFolders} renamed, ${body.removedFolders} permanently deleted.`,
       );
     } catch (err) {
-      this.notify(errorMessage(err));
+      this.notify(
+        `${errorMessage(err)} Some changes may have been applied. Reload from the vendor CLI before pushing again.`,
+      );
     } finally {
       this.vendorBusy.set(false);
     }
-    if (!pushed || this.activeVendorProvider() !== providerId) return;
+    if (this.vendorOriginalVault() !== original) return;
+    this.activeVendorProvider.set(null);
+    this.vendorOriginalVault.set(null);
+    if (!pushed) return;
     // The vendor assigned new IDs to created items and folders and new revision dates to updated
     // ones. Treating the local copy as the new baseline would make the next push fail its
     // freshness check (or re-create items), so re-read the vault the vendor now holds.
-    if (plan.updatedSnapshot === JSON.stringify(this.vaultData())) {
-      await this.loadFromVendorCli(providerId);
+    if (this.vaultData() === updated) {
+      await this.fetchVendorVault(providerId, updated);
     } else {
-      this.activeVendorProvider.set(null);
-      this.vendorOriginalVault.set(null);
       this.notify(
         "The vault was edited during the push; reload it from the vendor CLI before pushing again.",
       );

@@ -2,9 +2,26 @@ import { describe, expect, it, spyOn } from "bun:test";
 
 import { VaultData } from "@vaultlint/vault-schema";
 
-import { findAndMergeDuplicates, findDuplicateGroups } from "../src/duplicateService";
+import {
+  findAndMergeDuplicates,
+  findDuplicateGroups,
+  mergeDuplicates,
+} from "../src/duplicateService";
 
 describe("Duplicate Service", () => {
+  it("keeps duplicate entries with different TOTP seeds in both CLI merge paths", async () => {
+    const vault: VaultData = {
+      items: [
+        { name: "Site", login: { totp: "seed-one" } },
+        { name: "Site", login: { totp: "seed-two" } },
+      ],
+    };
+    const original = structuredClone(vault);
+    expect(await findAndMergeDuplicates(vault)).toBe(0);
+    expect(mergeDuplicates(vault)).toBe(0);
+    expect(vault).toEqual(original);
+  });
+
   it("should find and merge duplicates in the vault", async () => {
     const vaultData: VaultData = {
       items: [

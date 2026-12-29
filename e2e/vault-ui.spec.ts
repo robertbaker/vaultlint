@@ -1,6 +1,35 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("vaultlint Web UI", () => {
+  test("keeps duplicate logins with conflicting two-factor credentials separate", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles({
+        name: "vault.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(
+          JSON.stringify({
+            encrypted: false,
+            folders: [],
+            items: [
+              { id: "first", type: 1, name: "Example", login: { totp: "seed-one" } },
+              { id: "second", type: 1, name: "Example", login: { totp: "seed-two" } },
+            ],
+          }),
+        ),
+      });
+    const summary = page.getByLabel("Vault health summary");
+    await summary.getByRole("button", { name: "Review duplicates" }).click();
+    await expect(page.getByText(/conflicting two-factor credentials/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Merge Group", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Merge All Duplicates" })).toBeDisabled();
+    await expect(summary.getByRole("button", { name: /Total Items/ })).toContainText("2");
+  });
+
   test("keeps the header sticky, hides it on downward scroll, and reveals it on upward scroll", async ({
     page,
   }) => {
