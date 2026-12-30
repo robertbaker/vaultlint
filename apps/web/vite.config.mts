@@ -11,6 +11,16 @@ const require = createRequire(import.meta.url);
 const tsc7 = join(dirname(require.resolve("typescript7/package.json")), "bin/tsc");
 
 /** `@angular/build` adds these tags itself; a plain Vite build needs them in the HTML. */
+// Prerelease workaround: `@angular/build` 22.4 needs its hash utility initialised before its
+// transformer runs, and Analog does not do that yet. Reaches into an internal file.
+const angularBuild = dirname(require.resolve("@angular/build/package.json"));
+const initHash: Plugin = {
+  name: "vaultlint:init-angular-hash",
+  async buildStart() {
+    await require(join(angularBuild, "src/utils/hash.js")).initializeHash();
+  },
+};
+
 let base = "/";
 const entryTags: Plugin = {
   name: "vaultlint:entry-tags",
@@ -35,6 +45,7 @@ export default defineConfig({
   publicDir: "../public",
   resolve: { tsconfigPaths: true },
   plugins: [
+    initHash,
     entryTags,
     tailwindcss(),
     angular({
