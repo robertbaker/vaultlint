@@ -312,7 +312,10 @@ import type { ThemeMode } from "../../core/vault.models";
                 <ng-icon name="matDownloadRound" class="size-4" aria-hidden="true" />
                 <span class="sm:hidden" aria-hidden="true">Export</span>
                 <span class="sr-only sm:not-sr-only">Export vault</span>
-                <span class="text-xs font-semibold md:hidden" aria-hidden="true">
+                <span
+                  class="text-xs font-semibold max-[22.5rem]:hidden md:hidden"
+                  aria-hidden="true"
+                >
                   · {{ exportFormatShortLabel() }}
                 </span>
               </button>

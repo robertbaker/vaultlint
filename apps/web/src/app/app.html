@@ -198,7 +198,7 @@
       [attr.aria-expanded]="summaryOpen()"
       (click)="summaryOpen.set(!summaryOpen())"
     >
-      <span class="flex flex-col items-start text-left">
+      <span class="flex min-w-0 flex-col items-start text-left whitespace-normal">
         <span class="font-semibold">Vault summary &amp; tools</span>
         <span class="text-muted-foreground text-xs font-normal">
           {{ store.totalItems() }} items · {{ store.duplicateGroups().length }} duplicate {{
