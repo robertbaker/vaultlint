@@ -19,7 +19,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.1"
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2"
   },
   "devDependencies": {
     "typescript": "^7.1.2"

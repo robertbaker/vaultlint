@@ -14,11 +14,11 @@
     "@astrojs/starlight": "^0.43.4",
     "@iconify-json/material-symbols": "^1.2.103",
     "@vaultlint/brand": "workspace:*",
-    "astro": "^7.5.3",
+    "astro": "^7.5.5",
     "astro-icon": "^1.2.0",
     "satteri": "0.12.0",
     "tailwind-merge": "^3.7.3",
-    "tailwind-variants": "^4.2.1"
+    "tailwind-variants": "^4.2.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
