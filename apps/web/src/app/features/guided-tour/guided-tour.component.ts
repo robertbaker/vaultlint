@@ -10,7 +10,7 @@ import {
 } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { matCloseRound } from "@ng-icons/material-symbols/round";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
 
 import type { VaultTabId } from "../../core/vault.models";
 

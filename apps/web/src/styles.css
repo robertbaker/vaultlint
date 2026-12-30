@@ -29,7 +29,9 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 48px;
 }
-@import "./styles/spartan-nova.css";
+/* Spartan components ship compiled, so Tailwind has to be pointed at them. */
+@source "../node_modules/@r5industries/spartan-ui/fesm2022";
+@import "@r5industries/spartan-ui/styles/spartan-nova.css";
 @import "./styles/house-tokens.css";
 @import "./app/app.css";
 

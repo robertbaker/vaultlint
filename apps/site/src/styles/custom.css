@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@vaultlint/brand/tokens.css";
 @import "@vaultlint/brand/typography.css";
+@import "./library-sources.css";
 
 /* ───────────────────────────────────────────────────────────
    vaultlint brand
@@ -88,6 +89,12 @@
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
+}
+
+/* Keycap edge on top of the Starwind kbd. */
+[data-slot="kbd"] {
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 0 0 var(--border);
 }
 
 /* Modern typography & subgrid feature cards */

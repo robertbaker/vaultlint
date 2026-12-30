@@ -1,6 +1,6 @@
 # vaultlint Web UI
 
-Angular 22 zoneless web application for `vaultlint`, built with Signals, `@spartan-ng/brain`, `@spartan-ng/helm`, and `@tanstack/angular-table`.
+Angular 22 zoneless web application for `vaultlint`, built with Signals, `@spartan-ng/brain`, `@r5industries/spartan-ui`, and `@tanstack/angular-table`.
 
 Run commands from the repository root using Bun:
 

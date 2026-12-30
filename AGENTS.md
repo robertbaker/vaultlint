@@ -5,7 +5,7 @@
 ## Workspace Layout
 
 - `apps/cli/` (`vaultlint`) — TypeScript CLI, vault services, interactive `@clack/prompts` menu, and local HTTP server (`webServer.ts`). Unit tests live in `apps/cli/tests/` (Bun test runner).
-- `apps/web/` (`web`) — Angular 22 zoneless Web UI using Signals, `@spartan-ng/brain`, `@spartan-ng/helm` (`src/app/ui/`), Tailwind CSS v4, and `@tanstack/angular-table`. Unit tests use Vitest (`ng test`). Targets evergreen browsers (`apps/web/.browserslistrc`: `last 1` Chrome/Firefox/Safari/Edge).
+- `apps/web/` (`web`) — Angular 22 zoneless Web UI using Signals, `@spartan-ng/brain`, `@r5industries/spartan-ui`, Tailwind CSS v4, and `@tanstack/angular-table`. Unit tests use Vitest (`ng test`). Targets evergreen browsers (`apps/web/.browserslistrc`: `last 1` Chrome/Firefox/Safari/Edge).
 - `apps/site/` (`site`) — Astro + Starlight docs/marketing site (Starwind UI primitives in `src/ui/`). Deployed with the Web UI under `/app/`.
 - `packages/brand/` (`@vaultlint/brand`) — Single source of brand truth for both `apps/site` and `apps/web`: `tokens.css` (colours via `light-dark()`, fonts, radius, motion, focus ring), `logo.svg`, and TS constants (name, tagline, theme colours, links, supported managers, trademark notice). Change brand values here, never in an app stylesheet.
 - `packages/vault-schema/` (`@vaultlint/vault-schema`) — Canonical vault TypeScript interfaces (`VaultData`, `VaultItem`, `VaultUri`, `VaultLogin`, `VaultFolder`) and URI/domain helpers (`getUriString`, `withUpdatedUri`, `extractDomainParts`).
@@ -38,6 +38,6 @@ Use **Bun** (`bun >= 1.4`) from the repository root:
 4. **Shared Packages First (SOLID / DI / IoC)**: Keep canonical vault schema types in `packages/vault-schema`, format adapters/codecs in `packages/vault-formats`, pure vault operations in `packages/vault-ops`, and AI provider adapters/IoC in `packages/ai` rather than duplicating business logic in `apps/cli` or `apps/web`.
 5. **TypeScript & ES2026**: All packages and apps target `ESNext` with strict typechecking (`isolatedModules`, `noImplicitOverride`, `noUnusedLocals`, `noUnusedParameters`).
 6. **Angular 22 Zoneless + Modern CSS**:
-   - Use standalone components, `inject()`, Signals (`signal`, `computed`, `input`, `output`, `model`, `viewChild`), and `@spartan-ng/brain` / `apps/web/src/app/ui/` primitives. `OnPush` is enabled by default in Angular 22 — omit redundant `changeDetection: ChangeDetectionStrategy.OnPush`.
+   - Use standalone components, `inject()`, Signals (`signal`, `computed`, `input`, `output`, `model`, `viewChild`), and `@spartan-ng/brain` / `@r5industries/spartan-ui/helm/*` primitives. `OnPush` is enabled by default in Angular 22 — omit redundant `changeDetection: ChangeDetectionStrategy.OnPush`.
    - Use modern CSS (`light-dark()`, `color-scheme` synced with `<meta name="color-scheme">`, `scrollbar-gutter: stable`, `text-wrap: balance`/`pretty`).
 7. **Never Commit Sensitive Vault Data**: `.ref/` is gitignored for local testing fixtures; never commit real vault exports or credentials.

@@ -7,11 +7,11 @@ import {
   matKeyboardArrowDownRound,
   matLockRound,
 } from "@ng-icons/material-symbols/round";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmLabelImports } from "@spartan-ng/helm/label";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { buttonVariants, HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmLabelImports } from "@r5industries/spartan-ui/helm/label";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
 import { parseVaultAsync, VAULT_FORMATS } from "@vaultlint/vault-formats";
 import {
   buildVaultMigrationDecisionReport,

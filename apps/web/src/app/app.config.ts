@@ -40,7 +40,7 @@ import {
   matVisibilityRound,
   matWarningRound,
 } from "@ng-icons/material-symbols/round";
-import { provideSpartanHlm } from "@spartan-ng/helm/utils";
+import { provideSpartanHlm } from "@r5industries/spartan-ui/helm/utils";
 
 export const appConfig: ApplicationConfig = {
   providers: [

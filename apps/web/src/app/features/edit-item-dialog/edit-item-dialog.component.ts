@@ -10,15 +10,15 @@ import {
   viewChild,
 } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmInputImports } from "@spartan-ng/helm/input";
-import { HlmKbdImports } from "@spartan-ng/helm/kbd";
-import { HlmLabelImports } from "@spartan-ng/helm/label";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
-import { HlmTextareaImports } from "@spartan-ng/helm/textarea";
-import { ModalDialogComponent } from "@ui/blocks/modal-dialog";
+import { ModalDialogComponent } from "@r5industries/spartan-ui/blocks/modal-dialog";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmInputImports } from "@r5industries/spartan-ui/helm/input";
+import { HlmKbdImports } from "@r5industries/spartan-ui/helm/kbd";
+import { HlmLabelImports } from "@r5industries/spartan-ui/helm/label";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
+import { HlmTextareaImports } from "@r5industries/spartan-ui/helm/textarea";
 import type { VaultFolder, VaultItem } from "@vaultlint/vault-schema";
 
 import type { ExplorerRow } from "../../core/vault.models";

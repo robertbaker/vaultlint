@@ -1,9 +1,9 @@
 import { Component, output, signal } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { matCheckCircleRound, matKeyRound, matLockRound } from "@ng-icons/material-symbols/round";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { buttonVariants, HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
 
 import { parseErrorMessage } from "../../core/parse-error";
 

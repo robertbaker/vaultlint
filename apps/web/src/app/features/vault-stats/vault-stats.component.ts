@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { matArrowForwardRound } from "@ng-icons/material-symbols/round";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
 
 import type { ExplorerFilterMode, VaultTabId } from "../../core/vault.models";
 
