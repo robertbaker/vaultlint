@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@r5industries/assistant-core": "0.1.2",
     "@vaultlint/vault-schema": "workspace:*"
   },
   "devDependencies": {

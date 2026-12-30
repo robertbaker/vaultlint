@@ -125,6 +125,8 @@ describe("VaultAssistantService", () => {
     expect(seenToolResults.join("\n")).not.toContain("SuperSecretPassword123!");
     expect(seenToolResults.join("\n")).not.toContain("alice@example.com");
     expect(assistant.entries().some((e) => e.kind === "table")).toBe(true);
+    // Tool results go back to the model, never into the chat.
+    expect(assistant.entries().filter((e) => e.kind === "assistant")).toHaveLength(1);
     expect(assistant.entries().at(-1)).toMatchObject({
       kind: "assistant",
       text: "Switched to the Lint tab, enabled dark mode, and found GitHub.",

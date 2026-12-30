@@ -49,6 +49,7 @@ describe("assistant wire formats", () => {
       tools: SAMPLE_TOOLS,
     });
     expect(body.tool_choice).toBe("auto");
+    expect(body).not.toHaveProperty("max_tokens");
     expect(Array.isArray(body.tools)).toBe(true);
 
     const parsed = parseAssistantResponse("openai", {
@@ -119,6 +120,22 @@ describe("assistant wire formats", () => {
     expect(parsed.toolCalls[0]?.arguments).toEqual({ a: 1 });
   });
 
+  it("names the output cap field each OpenAI-compatible provider accepts", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const http: IHttpClient = {
+      request: async <T>(req: { body?: unknown }) => {
+        bodies.push(req.body as Record<string, unknown>);
+        return { status: 200, data: {} as T };
+      },
+    };
+    const input = { system: "sys", messages: [], tools: [] };
+    await completeAssistantChat(http, { provider: "openai", apiKey: "k" }, input);
+    await completeAssistantChat(http, { provider: "grok", apiKey: "k" }, input);
+    expect(bodies[0]).toHaveProperty("max_completion_tokens", 4096);
+    expect(bodies[0]).not.toHaveProperty("max_tokens");
+    expect(bodies[1]).toHaveProperty("max_tokens", 4096);
+  });
+
   it("rejects cloud providers when API key is missing", async () => {
     const mockHttp: IHttpClient = {
       request: async () => ({ status: 200, data: {} }),
@@ -186,7 +203,7 @@ describe("runAssistantTurn", () => {
     expect(trimmed[0]).toEqual({ role: "user", content: "2" });
   });
 
-  it("falls back to trailing messages when no user message falls inside the trim window", () => {
+  it("keeps the whole current turn when its question falls outside the trim window", () => {
     const messages: AssistantMessage[] = [
       { role: "user", content: "1" },
       { role: "assistant", content: "", toolCalls: [{ id: "a", name: "x", arguments: {} }] },
@@ -194,8 +211,7 @@ describe("runAssistantTurn", () => {
       { role: "assistant", content: "step 2" },
     ];
     const trimmed = trimAssistantHistory(messages, 2);
-    expect(trimmed).toHaveLength(2);
-    expect(trimmed[0]).toEqual({ role: "tool", toolCallId: "a", toolName: "x", content: "{}" });
+    expect(trimmed).toEqual(messages);
   });
 });
 
@@ -228,6 +244,9 @@ describe("markdown, CSV, prompt, and follow-ups", () => {
       rows: [["GitHub, Inc", 2]],
     });
     expect(csv).toBe('Name,Count\r\n"GitHub, Inc",2');
+    expect(assistantTableToCsv({ title: "T", columns: ["Name"], rows: [["=1+1"]] })).toBe(
+      "Name\r\n'=1+1",
+    );
     expect(buildVaultAssistantSystemPrompt({ hasVault: true, itemCount: 5 })).toContain("5 items");
     const followUps = buildVaultAssistantFollowUps(
       [

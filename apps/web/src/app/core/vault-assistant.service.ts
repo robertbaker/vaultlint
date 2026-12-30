@@ -8,6 +8,7 @@ import {
   normalizeAssistantFabDock,
   renderAssistantMarkdown,
   runAssistantTurn,
+  summarizeAssistantTableForModel,
   type AiProviderConfig,
   type AiProviderId,
   type AssistantFabDock,
@@ -653,11 +654,15 @@ export class VaultAssistantService {
             signal,
           ),
         runTool: (call) => this.executeTool(call),
+        // The model needs more than the default five rows to answer questions about a table.
+        summarizeTable: (table) => summarizeAssistantTableForModel(table, 20),
         confirm: (call, spec) => this.askConfirmation(call, spec),
         onEvent: (event) => {
           if (event.type === "thinking") {
             this.thinking.set(true);
           } else if (event.type === "message") {
+            // Tool results are messages too; they are for the model, not the chat.
+            if (event.message.role !== "assistant") return;
             this.thinking.set(false);
             if (event.message.content.trim()) {
               this.entries.update((list) => [
@@ -687,12 +692,11 @@ export class VaultAssistantService {
               ...list,
               { id: makeId("tbl"), kind: "table", table: event.table },
             ]);
-          } else if (event.type === "stats") {
-            this.entries.update((list) => [
-              ...list,
-              { id: makeId("st"), kind: "stats", stats: event.stats },
-            ]);
           } else if (event.type === "tool-end") {
+            const { stats } = event.result as AssistantToolResult;
+            if (event.result.ok && stats) {
+              this.entries.update((list) => [...list, { id: makeId("st"), kind: "stats", stats }]);
+            }
             const nextStatus = event.declined ? "declined" : event.result.ok ? "done" : "error";
             this.entries.update((list) =>
               list.map((entry) =>
