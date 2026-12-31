@@ -30,7 +30,7 @@
     "e2e": "bunx playwright test",
     "e2e:ui": "bunx playwright test --ui",
     "e2e:site": "bun run build:site && bunx playwright test -c playwright.site.config.ts",
-    "lint": "oxlint -c oxlint.json apps/cli/src apps/cli/tests apps/web/src packages/*/src e2e e2e-site scripts",
+    "lint": "oxlint apps/cli/src apps/cli/tests apps/web/src packages/*/src e2e e2e-site scripts",
     "format": "oxfmt --write apps/cli/src apps/cli/tests apps/web/src packages/*/src e2e e2e-site scripts playwright.config.ts playwright.site.config.ts",
     "format:check": "oxfmt --check apps/cli/src apps/cli/tests apps/web/src packages/*/src e2e e2e-site scripts playwright.config.ts playwright.site.config.ts",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
@@ -44,6 +44,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "@r5industries/presets": "^0.1.0",
     "@release-it/conventional-changelog": "^12.0.2",
     "bun-git-hooks": "^0.3.3",
     "oxfmt": "^0.85.0",

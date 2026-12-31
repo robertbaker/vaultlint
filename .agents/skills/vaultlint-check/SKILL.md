@@ -17,7 +17,7 @@ Run verification from the repository root (`d:\git\vaultlint`) using Bun.
    bun run check
    ```
    - If `format:check` fails, run `bun run format` and re-run `bun run format:check`.
-   - If `lint` fails, inspect the `oxlint` output (config: `oxlint.json`) and fix warnings/errors.
+   - If `lint` fails, inspect the `oxlint` output (config: `oxlint.config.ts`) and fix warnings/errors.
    - If `typecheck` fails, check strict ESNext rules (`isolatedModules`, `noImplicitOverride`, `noUnusedLocals`, `noUnusedParameters`).
 2. **Build both apps** (required before `bun run ui` or `e2e` if CLI/Web changed):
    ```bash
