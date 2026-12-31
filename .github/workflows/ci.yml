@@ -44,7 +44,7 @@ jobs:
               - 'bun.lock'
               - 'tsconfig.json'
               - 'oxlint.config.ts'
-              - '.oxfmtrc.json'
+              - 'oxfmt.config.mts'
               - '.github/workflows/**'
               - '.github/actions/**'
             cli:

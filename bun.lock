@@ -7,7 +7,7 @@
       "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "^1.66.1",
-        "@r5industries/presets": "^0.1.0",
+        "@r5industries/presets": "^0.2.0",
         "@release-it/conventional-changelog": "^12.0.2",
         "bun-git-hooks": "^0.3.3",
         "oxfmt": "^0.85.0",
@@ -829,7 +829,7 @@
 
     "@r5industries/assistant-core": ["@r5industries/assistant-core@0.1.2", "https://npm.pkg.github.com/download/@r5industries/assistant-core/0.1.2/21735b7b6107700887de91ac079762aa1bb961c0", {}, "sha512-HGPkBdFkIKSncRpdHJ0Th4ebmOlj94HLTBgODmXq0kT2rzF28W2EjwFLJIbvivapcJYrCwZ/CoLAbk70gQFozA=="],
 
-    "@r5industries/presets": ["@r5industries/presets@0.1.0", "https://npm.pkg.github.com/download/@r5industries/presets/0.1.0/6a13bab7fea8726d9e5b68551d69fdf37666833e", { "peerDependencies": { "bun-git-hooks": ">=0.3.3", "oxlint": ">=1.100.0" } }, "sha512-IzEz/aFdWpxovNniR5LR3O66iQNV5NxlFKKGoGxolubakrg5QhsdKuiaz6Z7SMle2Pbgq2rffxjhPJeXIYrlwg=="],
+    "@r5industries/presets": ["@r5industries/presets@0.2.0", "https://npm.pkg.github.com/download/@r5industries/presets/0.2.0/af63d434548790a20fb4599b812f3f59da3f577c", { "peerDependencies": { "bun-git-hooks": ">=0.3.3", "oxfmt": ">=0.85.0", "oxlint": ">=1.100.0" } }, "sha512-kUZkPnF8Hp0nYOWLmdhwYX/it7uVcuAGB7RBzj56HKBBGFQJ86mdQ2YxKitMcKzooTezlZHInnkCoEok5VfyaA=="],
 
     "@r5industries/shared": ["@r5industries/shared@1.3.0", "https://npm.pkg.github.com/download/@r5industries/shared/1.3.0/ce0aa29a529b1d25badf02c36c5ff9b247b451eb", {}, "sha512-ODqBd+ewdAcSlx/2FYCJNaX5h6P542IGCC8VPu6qwuIm50OweRX/ardA8g0czsMwlvOaMRRjSdzFelTtFKZNqA=="],
 
