@@ -115,7 +115,7 @@
       "name": "@vaultlint/ai",
       "version": "1.0.0",
       "dependencies": {
-        "@r5industries/assistant-core": "0.1.2",
+        "@r5industries/assistant-core": "0.2.0",
         "@vaultlint/vault-schema": "workspace:*",
       },
       "devDependencies": {
@@ -827,7 +827,7 @@
 
     "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 
-    "@r5industries/assistant-core": ["@r5industries/assistant-core@0.1.2", "https://npm.pkg.github.com/download/@r5industries/assistant-core/0.1.2/21735b7b6107700887de91ac079762aa1bb961c0", {}, "sha512-HGPkBdFkIKSncRpdHJ0Th4ebmOlj94HLTBgODmXq0kT2rzF28W2EjwFLJIbvivapcJYrCwZ/CoLAbk70gQFozA=="],
+    "@r5industries/assistant-core": ["@r5industries/assistant-core@0.2.0", "https://npm.pkg.github.com/download/@r5industries/assistant-core/0.2.0/384c7b0718191c7837d148a3dcd41e0d57ab7181", {}, "sha512-LCtIV0lXXdq/GniERnL4HjniyAG2R59/+uZdL41dJzORujSITpL8P8MjoUg6VawweEv6bAz7vadcp/mVt1oWQg=="],
 
     "@r5industries/presets": ["@r5industries/presets@0.2.0", "https://npm.pkg.github.com/download/@r5industries/presets/0.2.0/af63d434548790a20fb4599b812f3f59da3f577c", { "peerDependencies": { "bun-git-hooks": ">=0.3.3", "oxfmt": ">=0.85.0", "oxlint": ">=1.100.0" } }, "sha512-kUZkPnF8Hp0nYOWLmdhwYX/it7uVcuAGB7RBzj56HKBBGFQJ86mdQ2YxKitMcKzooTezlZHInnkCoEok5VfyaA=="],
 

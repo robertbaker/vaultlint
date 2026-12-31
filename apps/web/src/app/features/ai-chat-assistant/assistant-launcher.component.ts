@@ -1,7 +1,11 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { matCloseRound, matSmartToyRound } from "@ng-icons/material-symbols/round";
-import type { AssistantFabDock } from "@vaultlint/ai";
+import {
+  assistantPanelPlacement,
+  type AssistantFabDock,
+  snapAssistantFabDock,
+} from "@vaultlint/ai";
 
 import { VaultAssistantService } from "../../core/vault-assistant.service";
 import { AssistantPanelComponent } from "./assistant-panel.component";
@@ -103,17 +107,7 @@ export class AssistantLauncherComponent {
   protected readonly panelPlacement = computed(() => {
     const dock = this.assistant.prefs().showFab ? this.assistant.prefs().fabDock : null;
     if (!dock) return { left: null, right: FAB_INSET, top: null, bottom: FAB_CLEARANCE };
-    const vertical = dock.edge === "left" || dock.edge === "right";
-    const leftSide = dock.edge === "left" || (!vertical && dock.offset < 0.5);
-    const topSide = dock.edge === "top" || (vertical && dock.offset < 0.5);
-    const sideGap = vertical ? FAB_CLEARANCE : FAB_INSET;
-    const endGap = vertical ? FAB_INSET : FAB_CLEARANCE;
-    return {
-      left: leftSide ? sideGap : null,
-      right: leftSide ? null : sideGap,
-      top: topSide ? endGap : null,
-      bottom: topSide ? null : endGap,
-    };
+    return assistantPanelPlacement(dock, { inset: FAB_INSET, clearance: FAB_CLEARANCE });
   });
 
   protected onShortcut(event: KeyboardEvent): void {
@@ -148,16 +142,8 @@ export class AssistantLauncherComponent {
     const vh = globalThis.innerHeight || 800;
     const x = Math.min(Math.max(event.clientX, 0), vw);
     const y = Math.min(Math.max(event.clientY, 0), vh);
-    const distances: Array<{ edge: AssistantFabDock["edge"]; d: number; offset: number }> = [
-      { edge: "left", d: x, offset: y / vh },
-      { edge: "right", d: vw - x, offset: y / vh },
-      { edge: "top", d: y, offset: x / vw },
-      { edge: "bottom", d: vh - y, offset: x / vw },
-    ];
-    distances.sort((a, b) => a.d - b.d);
-    const nearest = distances[0]!;
     this.assistant.updatePrefs({
-      fabDock: { edge: nearest.edge, offset: Math.min(1, Math.max(0, nearest.offset)) },
+      fabDock: snapAssistantFabDock({ x, y }, { width: vw, height: vh }),
     });
   }
 

@@ -20,6 +20,7 @@ import {
   type AssistantToolResult,
   type AssistantToolSpec,
   type IHttpClient,
+  assistantSchema,
 } from "@vaultlint/ai";
 import type { VaultFormatId } from "@vaultlint/vault-formats";
 import { VAULT_FORMATS } from "@vaultlint/vault-formats/metadata";
@@ -135,15 +136,7 @@ const VALID_TABS: readonly VaultTabId[] = [
   "activity",
 ];
 
-const str = (description: string) => ({ type: "string", description });
-const int = (description: string) => ({ type: "integer", description });
-const bool = (description: string) => ({ type: "boolean", description });
-const obj = (properties: Record<string, unknown>, required: string[] = []) => ({
-  type: "object",
-  properties,
-  ...(required.length ? { required } : {}),
-  additionalProperties: false,
-});
+const { str, int, bool, object: obj } = assistantSchema;
 
 export const VAULTLINT_CHAT_TOOLS: readonly AssistantToolSpec[] = Object.freeze([
   {
