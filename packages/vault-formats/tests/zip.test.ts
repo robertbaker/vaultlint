@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { deflateRawSync } from "node:zlib";
 
 import { createZipArchive, readZipEntries, readZipEntriesSync } from "../src/zip";
 
@@ -77,5 +78,24 @@ describe("ZIP archive validation", () => {
     const nameLength = new DataView(archive.buffer).getUint16(26, true);
     archive[30 + nameLength] ^= 0xff;
     await expect(readZipEntries(archive)).rejects.toThrow(/CRC check failed/);
+  });
+
+  test("stops a zip bomb that understates its size, in both readers", async () => {
+    const packed = new Uint8Array(deflateRawSync(new Uint8Array(16 * 1024 * 1024)));
+    const zip = createZipArchive({ "export.data": packed }).slice();
+    const view = new DataView(zip.buffer);
+    const central = view.getUint32(zip.length - 6, true);
+    view.setUint16(8, 8, true);
+    view.setUint16(central + 10, 8, true);
+    view.setUint32(central + 24, 100, true);
+    await expect(readZipEntries(zip)).rejects.toThrow(
+      "ZIP entry exceeds the maximum supported uncompressed size.",
+    );
+    expect(() => readZipEntriesSync(zip)).toThrow(/decompression failed or too large/);
+  });
+
+  test("treats a traversal-looking name as a map key and nothing else", async () => {
+    const zip = createZipArchive({ "../../etc/passwd": "x" });
+    expect([...(await readZipEntries(zip)).keys()]).toEqual(["../../etc/passwd"]);
   });
 });

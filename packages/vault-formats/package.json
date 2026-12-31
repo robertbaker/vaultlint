@@ -15,6 +15,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@r5industries/zip": "^0.1.0",
     "@vaultlint/vault-schema": "workspace:*",
     "zod": "^4.6.7"
   },
