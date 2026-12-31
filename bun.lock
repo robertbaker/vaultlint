@@ -74,6 +74,7 @@
         "@angular/router": "22.4.0-next.2",
         "@ng-icons/core": "^36.2.1",
         "@ng-icons/material-symbols": "^36.2.1",
+        "@r5industries/shared": "^1.3.0",
         "@r5industries/spartan-ui": "1.3.0",
         "@spartan-ng/brain": "^1.11.3",
         "@tanstack/angular-table": "^9.3.8",
@@ -826,6 +827,8 @@
     "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 
     "@r5industries/assistant-core": ["@r5industries/assistant-core@0.1.2", "https://npm.pkg.github.com/download/@r5industries/assistant-core/0.1.2/21735b7b6107700887de91ac079762aa1bb961c0", {}, "sha512-HGPkBdFkIKSncRpdHJ0Th4ebmOlj94HLTBgODmXq0kT2rzF28W2EjwFLJIbvivapcJYrCwZ/CoLAbk70gQFozA=="],
+
+    "@r5industries/shared": ["@r5industries/shared@1.3.0", "https://npm.pkg.github.com/download/@r5industries/shared/1.3.0/ce0aa29a529b1d25badf02c36c5ff9b247b451eb", {}, "sha512-ODqBd+ewdAcSlx/2FYCJNaX5h6P542IGCC8VPu6qwuIm50OweRX/ardA8g0czsMwlvOaMRRjSdzFelTtFKZNqA=="],
 
     "@r5industries/spartan-ui": ["@r5industries/spartan-ui@1.3.0", "https://npm.pkg.github.com/download/@r5industries/spartan-ui/1.3.0/dc95b89ccd782487937e838cc06978a7ab0c0c90", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/cdk": ">=22.0.0", "@angular/common": ">=22.0.0", "@angular/core": ">=22.0.0", "@angular/forms": ">=22.0.0", "@angular/router": ">=22.0.0", "@ng-icons/core": ">=33.0.0", "@ng-icons/material-symbols": ">=33.0.0", "@spartan-ng/brain": ">=1.3.4", "@tanstack/angular-charts": ">=0.18.0", "@tanstack/charts": ">=0.18.0", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "cn": "^0.5.2", "embla-carousel": ">=8.0.0 <9.0.0", "embla-carousel-angular": ">=21.0.0 <23.0.0", "ngx-scrollbar": "^19.1.5", "rxjs": "^7.8.0", "tailwind-merge": "^3.6.0" } }, "sha512-n84xflN79StKq0IIc38Zrcs6/8uanlRmBOlbuiJYVQqCYgg63TTWx5jOVUncFv2E47sy8z3IGOSKXxoKLd6DjQ=="],
 
