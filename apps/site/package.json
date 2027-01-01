@@ -14,7 +14,7 @@
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
     "@iconify-json/material-symbols": "^1.2.103",
-    "@r5industries/starwind-ui": "3.13.1",
+    "@r5industries/starwind-ui": "3.17.0",
     "@vaultlint/brand": "workspace:*",
     "astro": "^7.5.5",
     "astro-icon": "^1.2.0",
