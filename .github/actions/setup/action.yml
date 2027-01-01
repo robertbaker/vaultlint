@@ -1,6 +1,11 @@
 name: Set up Bun and install
 description: Install Bun, restore the Bun package cache, and install locked dependencies.
 
+inputs:
+  packages-token:
+    description: Token with read access to the @r5industries packages.
+    required: false
+
 runs:
   using: composite
   steps:
@@ -13,5 +18,15 @@ runs:
         key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
         restore-keys: |
           ${{ runner.os }}-bun-
-    - run: bun install --frozen-lockfile
+    # The @r5industries packages are private, so installing them needs a token with read:packages.
+    # Fork pull requests get no secrets. The token is removed again once the install is done.
+    - run: |
+        if [ -n "$R5I_PACKAGES_TOKEN" ]; then
+          printf '%s\n' '@r5industries:registry=https://npm.pkg.github.com/' \
+            "//npm.pkg.github.com/:_authToken=$R5I_PACKAGES_TOKEN" > "$HOME/.npmrc"
+          trap 'rm -f "$HOME/.npmrc"' EXIT
+        fi
+        bun install --frozen-lockfile
       shell: bash
+      env:
+        R5I_PACKAGES_TOKEN: ${{ inputs.packages-token }}

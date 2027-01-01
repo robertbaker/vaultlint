@@ -61,6 +61,8 @@ jobs:
           fi
 
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
         if: steps.gate.outputs.deploy == 'true'
       - name: Build Astro Starlight site for GitHub Pages
         if: steps.gate.outputs.deploy == 'true'

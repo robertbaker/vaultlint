@@ -97,6 +97,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
       - run: bun run lint
       - run: bun run format:check
       - if: failure()
@@ -114,6 +116,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
       - run: bun run typecheck
       - if: failure()
         uses: ./.github/actions/cancel-run
@@ -130,6 +134,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
       - run: bun run test:packages
       - if: needs.changes.outputs.cli == 'true'
         run: bun run test:cli
@@ -161,6 +167,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
       - run: bun run build:publish
       - name: Smoke test publish/ tarball
         run: bun run test:publish
@@ -179,6 +187,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
@@ -233,6 +243,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
