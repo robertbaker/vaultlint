@@ -67,7 +67,7 @@ interface OnePassword1PuxItem {
 }
 
 interface OnePassword1PuxData {
-  accounts?: Array<{
+  accounts: Array<{
     attrs?: {
       accountName?: string;
       name?: string;
@@ -325,25 +325,6 @@ function map1PasswordStructuredFields(
   };
 }
 
-function extract1PuxJsonFromContext(ctx: VaultParseContext): OnePassword1PuxData | null {
-  if (ctx.json && typeof ctx.json === "object" && !Array.isArray(ctx.json)) {
-    const parsed = onePassword1puxSchema.safeParse(ctx.json);
-    if (!parsed.success) return null;
-    const obj = ctx.json as OnePassword1PuxData;
-    return obj;
-  }
-  if (ctx.bytes && isZipBytes(ctx.bytes)) {
-    const entries = readZipEntriesSync(ctx.bytes);
-    const exportDataBytes = entries.get("export.data");
-    if (exportDataBytes) {
-      const text = new TextDecoder().decode(exportDataBytes);
-      const json = JSON.parse(text);
-      if (onePassword1puxSchema.safeParse(json).success) return json as OnePassword1PuxData;
-    }
-  }
-  return null;
-}
-
 export const onePassword1puxAdapter: VaultFormatAdapter = {
   info: {
     id: "1password-1pux",
@@ -370,27 +351,32 @@ export const onePassword1puxAdapter: VaultFormatAdapter = {
   },
 
   parse(ctx: VaultParseContext) {
-    const data = extract1PuxJsonFromContext(ctx);
-    if (!data || !Array.isArray(data.accounts)) {
+    const entries =
+      ctx.zipEntries ??
+      (ctx.bytes && isZipBytes(ctx.bytes) ? readZipEntriesSync(ctx.bytes) : undefined);
+    const exportData = entries?.get("export.data");
+    const json: unknown = exportData ? JSON.parse(new TextDecoder().decode(exportData)) : ctx.json;
+    if (!onePassword1puxSchema.safeParse(json).success) {
       throw new Error("Invalid 1Password 1PUX format: missing accounts/export.data.");
     }
+    const data = json as OnePassword1PuxData;
 
     const warnings: string[] = [];
-    if (ctx.bytes && isZipBytes(ctx.bytes)) {
-      const attributes = readZipEntriesSync(ctx.bytes).get("export.attributes");
-      if (attributes) {
-        try {
-          const { version } = JSON.parse(new TextDecoder().decode(attributes)) as {
-            version?: number;
-          };
-          if (version !== undefined && version !== 3) {
-            warnings.push(
-              `Unrecognized 1PUX format version ${version}; this importer targets version 3.`,
-            );
-          }
-        } catch {
-          warnings.push("Could not read 1PUX export.attributes.");
+    const attributes = entries?.get("export.attributes");
+    if (attributes) {
+      try {
+        const { version } = JSON.parse(new TextDecoder().decode(attributes)) as {
+          version?: unknown;
+        };
+        if (version !== undefined && version !== 3) {
+          warnings.push(
+            typeof version === "number"
+              ? `Unrecognized 1PUX format version ${version}; this importer targets version 3.`
+              : "Unrecognized 1PUX format version; this importer targets version 3.",
+          );
         }
+      } catch {
+        warnings.push("Could not read 1PUX export.attributes.");
       }
     }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { parseCsv, parseCsvRecords, serializeCsvRecords } from "../src/csv";
+import { getRecordField, parseCsv, parseCsvRecords, serializeCsvRecords } from "../src/csv";
 
 describe("CSV parser validation", () => {
   test("preserves escaped quotes and allows whitespace after quoted fields", () => {
@@ -30,6 +30,12 @@ describe("CSV parser validation", () => {
 });
 
 describe("CSV edge cases", () => {
+  test("checks a preferred header case-insensitively before using a fallback", () => {
+    const { records } = parseCsvRecords("Username,email\npreferred,fallback\n,fallback");
+    expect(getRecordField(records[0], "username", "email")).toBe("preferred");
+    expect(getRecordField(records[1], "username", "email")).toBe("fallback");
+  });
+
   test("allows padding before an opening quote", () => {
     expect(parseCsv('a,b\n1, "x, y"\n').rows).toEqual([["1", "x, y"]]);
     expect(() => parseCsv('a,b\n1, z"x"\n')).toThrow(/quote inside an unquoted field/);

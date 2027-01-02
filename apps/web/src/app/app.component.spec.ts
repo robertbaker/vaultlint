@@ -3,6 +3,7 @@ import { buildVaultItemRefs } from "@vaultlint/vault-schema";
 
 import { App } from "./app";
 import { VaultStoreService } from "./core/vault-store.service";
+import type { EditItemResult } from "./features/edit-item-dialog/edit-item-dialog.component";
 
 interface AppInternals {
   searchQuery: { set(v: string): void; (): string };
@@ -10,6 +11,8 @@ interface AppInternals {
   typeFilter: { set(v: string): void; (): string };
   folderFilter: { set(v: string): void; (): string };
   locateEditedItem(result: { index: number; original: unknown }): number;
+  onEditItemByIndex(index: number): void;
+  onEditSaved(result: EditItemResult): void;
   onDeleteRequested(row: { index: number; key: string; item: unknown; name: string }): void;
   onConfirmResolved(confirmed: boolean): void;
   activeSection(): { id: string };
@@ -113,6 +116,49 @@ describe("App", () => {
     await store.loadVaultObject({ items: [{ name: "X" }, idless] }, "idless.json");
     store.deleteItem(0);
     expect(app.locateEditedItem({ index: 1, original: idless })).toBe(0);
+  });
+
+  it("keeps an intervening item update when an older editor is submitted", async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance as unknown as AppInternals;
+    const store = TestBed.inject(VaultStoreService);
+    const original = { id: "entry", type: 2, name: "Original name", notes: "Original note" };
+    await store.loadVaultObject({ items: [original] });
+    const data = store.vaultData()!;
+    const snapshot = structuredClone(data.items[0]);
+    const updated = { ...data.items[0], name: "Updated name" };
+    store.vaultData.set({ ...data, items: [updated] });
+
+    app.onEditSaved({
+      index: 0,
+      original: snapshot,
+      name: original.name,
+      folderId: null,
+      username: "",
+      password: "",
+      urisText: "",
+      notes: "Unsubmitted note",
+    });
+
+    expect(store.vaultData()?.items).toEqual([updated]);
+    expect(store.auditLog()[0]?.action).toContain("changed or was removed while editing");
+  });
+
+  it("does not reassign an edit to the surviving copy of identical items", async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance as unknown as AppInternals;
+    const store = TestBed.inject(VaultStoreService);
+    const entry = { id: "repeated", type: 2, name: "Identical note" };
+    await store.loadVaultObject({ items: [entry, entry] });
+    const snapshot = structuredClone(store.vaultData()!.items[0]);
+    app.onEditItemByIndex(0);
+    expect(app.locateEditedItem({ index: 0, original: snapshot })).toBe(0);
+
+    expect(store.createFolder("New folder")).toBeTruthy();
+    expect(app.locateEditedItem({ index: 0, original: snapshot })).toBe(0);
+
+    store.deleteItem(0);
+    expect(app.locateEditedItem({ index: 0, original: snapshot })).toBe(-1);
   });
 
   it("re-locates the intended item if the list shifts while deletion is confirmed", async () => {

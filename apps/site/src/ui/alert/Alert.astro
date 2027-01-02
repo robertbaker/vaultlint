@@ -2,8 +2,8 @@
 import type { HTMLAttributes } from "astro/types";
 import type { VariantProps } from "tailwind-variants";
 
-import { alert } from "./variants";
 import { withPalette, type PaletteProps } from "../../lib/palette";
+import { alert } from "./variants";
 
 type Props = (HTMLAttributes<"div"> & VariantProps<typeof alert>) & PaletteProps;
 

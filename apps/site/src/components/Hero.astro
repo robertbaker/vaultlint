@@ -28,34 +28,32 @@ function resolveActionHref(link: string): string {
     </p>
     <h1 id="_top" data-page-title set:html={title} />
     {tagline && <p class="vl-tagline" set:html={tagline} />}
-    {
-      actions.length > 0 && (
-        <div class="vl-actions">
-          {actions.map(({ link, text, variant, icon }) => {
-            const href = resolveActionHref(link);
-            const iconName = typeof icon === "string" ? icon : icon?.name;
-            return (
-              <a
-                {href}
-                class:list={[
-                  "vl-btn",
-                  {
-                    "vl-btn-primary": variant === "primary",
-                    "vl-btn-minimal": variant === "minimal",
-                  },
-                ]}
-              >
-                {iconName === "left-arrow" && <span aria-hidden="true">←</span>}
-                {text}
-                {iconName !== "left-arrow" && variant === "primary" && (
-                  <span aria-hidden="true">→</span>
-                )}
-              </a>
-            );
-          })}
-        </div>
-      )
-    }
+    {actions.length > 0 && (
+      <div class="vl-actions">
+        {actions.map(({ link, text, variant, icon }) => {
+          const href = resolveActionHref(link);
+          const iconName = typeof icon === "string" ? icon : icon?.name;
+          return (
+            <a
+              {href}
+              class:list={[
+                "vl-btn",
+                {
+                  "vl-btn-primary": variant === "primary",
+                  "vl-btn-minimal": variant === "minimal",
+                },
+              ]}
+            >
+              {iconName === "left-arrow" && <span aria-hidden="true">←</span>}
+              {text}
+              {iconName !== "left-arrow" && variant === "primary" && (
+                <span aria-hidden="true">→</span>
+              )}
+            </a>
+          );
+        })}
+      </div>
+    )}
     <ul class="vl-proof" role="list">
       <li>No account</li>
       <li>No telemetry</li>
@@ -65,10 +63,16 @@ function resolveActionHref(link: string): string {
 
   <figure class="vl-terminal" aria-describedby="vl-terminal-note">
     <div class="vl-terminal-bar" aria-hidden="true">
-      <span></span><span></span><span></span>
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
     <figcaption id="vl-terminal-caption">vaultlint — audit</figcaption>
-<pre tabindex="0" aria-labelledby="vl-terminal-caption" aria-describedby="vl-terminal-note"><code><span class="t-dim">$</span> vaultlint -i vault.json --audit --dry-run
+    <pre
+      tabindex="0"
+      aria-labelledby="vl-terminal-caption"
+      aria-describedby="vl-terminal-note"
+    ><code><span class="t-dim">$</span> vaultlint -i vault.json --audit --dry-run
 
 <span class="t-ok">✔</span> Detected <b>Bitwarden</b> (unencrypted JSON)
 <span class="t-ok">✔</span> 1,284 items · 0 network requests
@@ -80,13 +84,17 @@ function resolveActionHref(link: string): string {
 
 <span class="t-dim">example.com  •••••••••••• (masked)</span>
 <span class="t-ok">✔</span> Dry run complete. Nothing was written.<span class="t-cursor"></span></code></pre>
-    <p id="vl-terminal-note" class="vl-terminal-note">Sample output. Passwords stay masked in real runs.</p>
+    <p id="vl-terminal-note" class="vl-terminal-note">
+      Sample output. Passwords stay masked in real runs.
+    </p>
   </figure>
 
   <div class="vl-works">
     <span class="vl-works-label">Works with</span>
     <ul role="list">
-      {formats.map((f) => <li>{f}</li>)}
+      {formats.map((f) => (
+        <li>{f}</li>
+      ))}
     </ul>
   </div>
 </div>

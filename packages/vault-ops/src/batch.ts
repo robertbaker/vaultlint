@@ -95,10 +95,10 @@ export function computeBatchFieldValue(
 }
 
 /**
- * Global regex replace that skips an empty match sitting directly after a non-empty match, so a
- * whole-field pattern such as `.*` replaces `"abc"` once instead of yielding the replacement twice.
- * Each kept match is substituted by the engine itself (via a sticky copy of the regex), so `$1`,
- * `$&`, `` $` ``, `$'` and `$<name>` keep their usual meaning.
+ * Global regex replace that skips a trailing empty match directly after a non-empty match at the
+ * end of a line or field, so a pattern such as `.*` replaces each line once. Each kept match is
+ * substituted by the engine itself (via a sticky copy of the regex), so `$1`, `$&`, `` $` ``, `$'`
+ * and `$<name>` keep their usual meaning.
  */
 function replaceSkippingTrailingEmptyMatches(
   input: string,
@@ -106,14 +106,20 @@ function replaceSkippingTrailingEmptyMatches(
   replacement: string,
 ): string {
   if (!regex.global) return input.replace(regex, replacement);
-  const sticky = new RegExp(regex.source, `${regex.flags.replace("g", "")}y`);
+  const sticky = new RegExp(regex.source, `${regex.flags.replace(/[gy]/g, "")}y`);
   let result = "";
   let cursor = 0;
   let previousEnd = -1;
   for (const match of input.matchAll(regex)) {
     const start = match.index;
     const end = start + match[0].length;
-    if (match[0].length === 0 && start === previousEnd) continue;
+    if (
+      match[0].length === 0 &&
+      start === previousEnd &&
+      (start === input.length || /[\r\n\u2028\u2029]/.test(input[start]))
+    ) {
+      continue;
+    }
     sticky.lastIndex = start;
     const replaced = input.replace(sticky, replacement);
     const substitution = replaced.slice(start, replaced.length - (input.length - end));

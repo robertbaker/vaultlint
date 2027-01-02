@@ -22,18 +22,16 @@ const {
 } = Astro.props;
 ---
 
-{
-  src && (
-    <AstroImage
-      class={image({ class: className })}
-      src={src}
-      alt={alt}
-      inferSize={inferSize}
-      fetchpriority={fetchpriority}
-      loading={loading}
-      decoding={decoding}
-      {...(rest as any)}
-      data-slot="image"
-    />
-  )
-}
+{src && (
+  <AstroImage
+    class={image({ class: className })}
+    src={src}
+    alt={alt}
+    inferSize={inferSize}
+    fetchpriority={fetchpriority}
+    loading={loading}
+    decoding={decoding}
+    {...(rest as any)}
+    data-slot="image"
+  />
+)}

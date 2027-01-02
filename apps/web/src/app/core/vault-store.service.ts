@@ -54,15 +54,23 @@ import {
   hasFidoCredentials,
   inferItemType,
   type VaultData,
-  type VaultItem,
   type VaultUri,
   withUpdatedUri,
 } from "@vaultlint/vault-schema";
 
 import { AI_CONTAINER, loadDefaultAiContainer } from "./ai-container.token";
+import { renderMarkdownAuditReport } from "./audit-report";
 import { downloadBlob } from "./download";
 import { parseErrorMessage } from "./parse-error";
 import { BROWSER_STORAGE } from "./storage.token";
+import {
+  aiKeyedItems,
+  fingerprintItem,
+  keyedItems,
+  locateFindingItem,
+  remapFindings,
+  unchangedAiItemIds,
+} from "./vault-item-identity";
 import type {
   AiResolvedDuplicateGroup,
   AuditLogEntry,
@@ -104,17 +112,6 @@ function errorMessage(err: unknown): string {
   if (err instanceof Error && err.message) return err.message;
   if (typeof err === "string" && err) return err;
   return "Unexpected error.";
-}
-
-/** A compact in-memory identity check; do not retain serialized vault secrets in findings. */
-function fingerprintItem(item: VaultItem): string {
-  const serialized = JSON.stringify(item);
-  let hash = 0xcbf29ce484222325n;
-  const mask = 0xffffffffffffffffn;
-  for (let index = 0; index < serialized.length; index++) {
-    hash = ((hash ^ BigInt(serialized.charCodeAt(index))) * 0x100000001b3n) & mask;
-  }
-  return hash.toString(16).padStart(16, "0");
 }
 
 /** Upper bound on retained undo/redo snapshots; each is a full serialized vault. */
@@ -221,56 +218,6 @@ export class VaultStoreService {
     });
   }
 
-  /** Items by collision-free local reference, using position when IDs are missing or duplicated. */
-  private keyedItems(data: VaultData): Map<string, VaultItem> {
-    return new Map(buildVaultItemRefs(data).map((ref, index) => [ref, data.items[index]] as const));
-  }
-
-  /**
-   * Items by AI reference (`@vaultlint/ai` `buildAiItemRefs`: the unique item id, else
-   * `index:<position>`). AI results are addressed and applied by these references, which differ
-   * from the explorer's `item.id || String(index)` keys for id-less or duplicate-id items.
-   */
-  private aiKeyedItems(data: VaultData): Map<string, VaultItem> {
-    const refs = buildAiItemRefs(data);
-    return new Map(refs.map((ref, index) => [ref, data.items[index]] as const));
-  }
-
-  /**
-   * Find the current index of the item a finding was produced for. Items with an id are located by
-   * id; id-less items by name (and URI when known), preferring the original position.
-   */
-  private locateFindingItem(
-    data: VaultData,
-    finding: { itemIndex: number; itemId?: string; itemName: string; itemFingerprint?: string },
-    uri?: string,
-  ): number {
-    const matchesFingerprint = (item: VaultItem | undefined): boolean =>
-      Boolean(item) &&
-      (finding.itemFingerprint === undefined ||
-        (item !== undefined && fingerprintItem(item) === finding.itemFingerprint));
-    if (finding.itemId) {
-      const matches = (item: VaultItem | undefined): boolean =>
-        Boolean(item) &&
-        matchesFingerprint(item) &&
-        item!.id === finding.itemId &&
-        (uri === undefined ||
-          (item!.login?.uris ?? []).some((entry) => getUriString(entry) === uri));
-      return matches(data.items[finding.itemIndex])
-        ? finding.itemIndex
-        : data.items.findIndex((item) => matches(item));
-    }
-    const matches = (item: VaultItem | undefined): boolean =>
-      Boolean(item) &&
-      matchesFingerprint(item) &&
-      !item!.id &&
-      (item!.name || "Unnamed") === finding.itemName &&
-      (uri === undefined || (item!.login?.uris ?? []).some((u) => getUriString(u) === uri));
-    return matches(data.items[finding.itemIndex])
-      ? finding.itemIndex
-      : data.items.findIndex((item) => matches(item));
-  }
-
   private retargetItemFingerprints(
     oldFingerprint: string | undefined,
     nextFingerprint: string,
@@ -287,33 +234,12 @@ export class VaultStoreService {
     this.mobileUriFindings.update(update);
   }
 
-  private remapFindings<T extends { itemIndex: number; itemId?: string; itemName: string }>(
-    list: T[],
-    data: VaultData,
-    uriOf: (finding: T) => string | undefined,
-  ): T[] {
-    let changed = false;
-    const next = list.flatMap((finding) => {
-      const index = this.locateFindingItem(data, finding, uriOf(finding));
-      if (index < 0) {
-        changed = true;
-        return [];
-      }
-      if (index !== finding.itemIndex) {
-        changed = true;
-        return [{ ...finding, itemIndex: index }];
-      }
-      return [finding];
-    });
-    return changed ? next : list;
-  }
-
   private syncVaultScopedState(data: VaultData | null): void {
     if (!data) return;
-    this.redirectFindings.update((list) => this.remapFindings(list, data, (f) => f.originalUri));
-    this.deadLinkFindings.update((list) => this.remapFindings(list, data, (f) => f.uri));
+    this.redirectFindings.update((list) => remapFindings(list, data, (f) => f.originalUri));
+    this.deadLinkFindings.update((list) => remapFindings(list, data, (f) => f.uri));
     this.mobileUriFindings.update((list) =>
-      this.remapFindings(list, data, (f) => (f.status === "suggested" ? f.sourceUri : f.uri)),
+      remapFindings(list, data, (f) => (f.status === "suggested" ? f.sourceUri : f.uri)),
     );
 
     // Revealed state for id-less items is positional and would unmask a different item's password
@@ -334,7 +260,7 @@ export class VaultStoreService {
   private pruneCompromised(data: VaultData): void {
     if (this.compromisedPasswords.size === 0) return;
     const compromised = this.compromisedIds();
-    const keyed = this.keyedItems(data);
+    const keyed = keyedItems(data);
     const kept = new Set(
       [...this.compromisedPasswords].flatMap(([key, checked]) =>
         keyed.get(key)?.login?.password === checked ? [key] : [],
@@ -830,12 +756,12 @@ export class VaultStoreService {
     if (existing) return existing.id;
 
     this.pushHistory();
-    const next = structuredClone(current);
-    next.folders = next.folders ?? [];
     const id =
       typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `folder_${Date.now()}`;
-    next.folders.push({ id, name: trimmed });
-    this.vaultData.set(next);
+    this.vaultData.set({
+      ...current,
+      folders: [...(current.folders ?? []), { id, name: trimmed }],
+    });
     this.notify(`Created folder "${trimmed}".`);
     return id;
   }
@@ -914,27 +840,44 @@ export class VaultStoreService {
     },
   ): void {
     const current = this.vaultData();
-    if (!current || !current.items[index]) return;
+    const original = current?.items[index];
+    if (!current || !original) return;
+
+    const name = patch.name.trim();
+    const folderId = patch.folderId || null;
+    const nameChanged = patch.name !== original.name && name !== original.name;
+    const folderChanged = patch.folderId !== undefined && folderId !== (original.folderId || null);
+    const notesChanged = patch.notes !== (original.notes ?? "");
+    const usernameChanged = patch.username !== (original.login?.username ?? "");
+    const passwordChanged = patch.password !== (original.login?.password ?? "");
+    const currentUris = (original.login?.uris ?? []).map(getUriString).filter(Boolean).join("\n");
+    const urisChanged = patch.urisText !== currentUris;
+    if (
+      !nameChanged &&
+      !folderChanged &&
+      !notesChanged &&
+      !usernameChanged &&
+      !passwordChanged &&
+      !urisChanged
+    ) {
+      return;
+    }
     this.pushHistory();
 
     const next = structuredClone(current);
     const item = next.items[index];
-    item.name = patch.name.trim();
-    if (patch.folderId !== undefined) {
-      item.folderId = patch.folderId || null;
-    }
-    item.notes = patch.notes;
+    if (nameChanged) item.name = name;
+    if (folderChanged) item.folderId = folderId;
+    if (notesChanged) item.notes = patch.notes;
     item.lastModified = new Date().toISOString();
-    // Notes, cards and identities carry no login; saving a rename must not attach an empty one.
-    const hasLoginInput = Boolean(patch.username || patch.password || patch.urisText.trim());
-    if (item.login || inferItemType(item) === 1 || hasLoginInput) {
+    if (usernameChanged || passwordChanged || urisChanged) {
       item.login = item.login ?? {};
-      item.login.username = patch.username;
-      if (patch.password !== (item.login.password ?? "")) {
+      if (usernameChanged) item.login.username = patch.username;
+      if (passwordChanged) {
         // Keeps the previous password in history, as Bitwarden does for a manual change.
         replaceItemPassword(item, patch.password);
       }
-      item.login.uris = mergeEditedUris(item.login.uris, patch.urisText);
+      if (urisChanged) item.login.uris = mergeEditedUris(item.login.uris, patch.urisText);
     }
 
     this.vaultData.set(next);
@@ -1039,52 +982,22 @@ export class VaultStoreService {
   }
 
   exportMarkdownReport(): void {
-    const data = this.vaultData();
-    if (!data) return;
-
-    const lines: string[] = [
-      "# vaultlint Audit Report",
-      "",
-      `- **Generated:** ${new Date().toISOString()}`,
-      `- **Total Items:** ${this.totalItems()}`,
-      `- **Password Health Score:** ${this.passwordHealthScore()}%`,
-      `- **Duplicate Groups:** ${this.duplicateGroups().length}`,
-      `- **Weak Passwords:** ${this.weakItems().length}`,
-      `- **Reused Password Groups:** ${this.reusedGroups().length}`,
-      `- **Invalid / Malformed URIs:** ${this.invalidUriItems().length}`,
-      `- **FIDO2 Keys:** ${this.fidoCount()}`,
-      "",
-    ];
-
-    if (this.weakItems().length > 0) {
-      lines.push("## Weak Passwords (masked)", "");
-      for (const w of this.weakItems().slice(0, 50)) {
-        lines.push(
-          `- **${w.item.name || "Unnamed"}** (${w.item.login?.username || "no username"}) — ${w.reasons.join(", ")}`,
-        );
-      }
-      lines.push("");
-    }
-
-    if (this.reusedGroups().length > 0) {
-      lines.push("## Reused Passwords", "");
-      this.reusedGroups().forEach((g, idx) => {
-        const names = g.items.map((e) => e.item.name || "Unnamed").join(", ");
-        lines.push(`- **Group ${idx + 1}** (${g.items.length} items): ${names}`);
-      });
-      lines.push("");
-    }
-
-    if (this.auditLog().length > 0) {
-      lines.push("## Session Activity Log", "");
-      for (const entry of this.auditLog()) {
-        lines.push(`- \`${entry.timestamp}\` — ${entry.action}`);
-      }
-      lines.push("");
-    }
-
-    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
-    downloadBlob(blob, "vaultlint-audit-report.md");
+    if (!this.vaultData()) return;
+    const markdown = renderMarkdownAuditReport({
+      generatedAt: new Date().toISOString(),
+      totalItems: this.totalItems(),
+      passwordHealthScore: this.passwordHealthScore(),
+      duplicateGroups: this.duplicateGroups().length,
+      weakItems: this.weakItems(),
+      reusedGroups: this.reusedGroups(),
+      invalidUriCount: this.invalidUriItems().length,
+      fidoCount: this.fidoCount(),
+      auditLog: this.auditLog(),
+    });
+    downloadBlob(
+      new Blob([markdown], { type: "text/markdown;charset=utf-8" }),
+      "vaultlint-audit-report.md",
+    );
     this.notify("Exported vault audit report (Markdown).");
   }
 
@@ -1333,8 +1246,8 @@ export class VaultStoreService {
         if (outcome.redirect) redirects.push(outcome.redirect);
         if (outcome.dead) deadLinks.push(outcome.dead);
       }
-      const liveRedirects = this.remapFindings(redirects, latest, (f) => f.originalUri);
-      const liveDeadLinks = this.remapFindings(deadLinks, latest, (f) => f.uri);
+      const liveRedirects = remapFindings(redirects, latest, (f) => f.originalUri);
+      const liveDeadLinks = remapFindings(deadLinks, latest, (f) => f.uri);
 
       this.redirectFindings.set(liveRedirects);
       this.deadLinkFindings.set(liveDeadLinks);
@@ -1349,7 +1262,7 @@ export class VaultStoreService {
   applyRedirect(finding: WebRedirectFinding, replaceOriginal = false): void {
     const current = this.vaultData();
     if (!current) return;
-    const index = this.locateFindingItem(current, finding, finding.originalUri);
+    const index = locateFindingItem(current, finding, finding.originalUri);
     if (index < 0) {
       this.redirectFindings.update((list) => list.filter((r) => r !== finding));
       this.notify("That item changed after the link check; the redirect finding was discarded.");
@@ -1383,7 +1296,7 @@ export class VaultStoreService {
   removeDeadUri(finding: WebDeadLinkFinding): void {
     const current = this.vaultData();
     if (!current) return;
-    const index = this.locateFindingItem(current, finding, finding.uri);
+    const index = locateFindingItem(current, finding, finding.uri);
     if (index < 0) {
       this.deadLinkFindings.update((list) => list.filter((d) => d !== finding));
       this.notify("That item changed after the link check; the dead-link finding was discarded.");
@@ -1618,20 +1531,6 @@ export class VaultStoreService {
     }
   }
 
-  /**
-   * Item keys whose item is byte-identical in both vaults. Keys that are ambiguous in either vault
-   * (duplicate ids, or an id equal to another item's position) are never considered unchanged.
-   */
-  private unchangedAiItemIds(original: VaultData, latest: VaultData): Set<string> {
-    const latestById = this.aiKeyedItems(latest);
-    return new Set(
-      [...this.aiKeyedItems(original)].flatMap(([id, item]) => {
-        const latestItem = latestById.get(id);
-        return latestItem && JSON.stringify(item) === JSON.stringify(latestItem) ? [id] : [];
-      }),
-    );
-  }
-
   async categorizeWithAi(config: AiProviderConfig): Promise<void> {
     await this.runAiOperation(
       "categorize",
@@ -1644,7 +1543,7 @@ export class VaultStoreService {
         );
         const latest = latestVault();
         if (!latest) return;
-        const unchangedIds = this.unchangedAiItemIds(current, latest);
+        const unchangedIds = unchangedAiItemIds(current, latest);
         const applicableCategories = Object.fromEntries(
           Object.entries(categories).filter(([id]) => unchangedIds.has(id)),
         );
@@ -1685,7 +1584,7 @@ export class VaultStoreService {
         };
         const latest = latestVault();
         if (!latest) return;
-        const unchangedIds = this.unchangedAiItemIds(current, latest);
+        const unchangedIds = unchangedAiItemIds(current, latest);
         const applicableResult = {
           ...result,
           categories: Object.fromEntries(
@@ -1739,7 +1638,7 @@ export class VaultStoreService {
         );
         const latest = latestVault();
         if (!latest) return;
-        const unchangedIds = this.unchangedAiItemIds(current, latest);
+        const unchangedIds = unchangedAiItemIds(current, latest);
         const resolved: AiResolvedDuplicateGroup[] = [];
         suggestions
           .filter((suggestion) => suggestion.itemIds.every((id) => unchangedIds.has(id)))
@@ -1768,7 +1667,7 @@ export class VaultStoreService {
   mergeAiDuplicateGroup(resolved: AiResolvedDuplicateGroup): void {
     const current = this.vaultData();
     if (!current) return;
-    const latestByRef = this.aiKeyedItems(current);
+    const latestByRef = aiKeyedItems(current);
     const entries = resolved.group.items.map(({ item, index }) => ({
       item,
       ref: item.id && latestByRef.has(item.id) ? item.id : `index:${index}`,
@@ -1819,7 +1718,7 @@ export class VaultStoreService {
         );
         const latest = latestVault();
         if (!latest) return;
-        const unchangedIds = this.unchangedAiItemIds(current, latest);
+        const unchangedIds = unchangedAiItemIds(current, latest);
         const aiRefs = buildAiItemRefs(latest);
         const itemsWithoutUris = new Set(
           latest.items.flatMap((item, index) => {
@@ -1830,7 +1729,7 @@ export class VaultStoreService {
         const currentSuggestions = suggestions.filter((suggestion) =>
           itemsWithoutUris.has(suggestion.itemId),
         );
-        const latestKeyed = this.aiKeyedItems(latest);
+        const latestKeyed = aiKeyedItems(latest);
         this.aiSuggestionFingerprints = new Map(
           currentSuggestions.flatMap((suggestion) => {
             const item = latestKeyed.get(suggestion.itemId);
@@ -1850,7 +1749,7 @@ export class VaultStoreService {
   /** A suggestion only applies to the exact item snapshot it was generated for. */
   private isAiSuggestionCurrent(current: VaultData, suggestion: AiUriSuggestion): boolean {
     const fingerprint = this.aiSuggestionFingerprints.get(suggestion.itemId);
-    const item = this.aiKeyedItems(current).get(suggestion.itemId);
+    const item = aiKeyedItems(current).get(suggestion.itemId);
     return fingerprint !== undefined && item !== undefined && JSON.stringify(item) === fingerprint;
   }
 
@@ -1901,7 +1800,7 @@ export class VaultStoreService {
         }));
         const latest = latestVault();
         if (!latest) return;
-        const unchangedIds = this.unchangedAiItemIds(current, latest);
+        const unchangedIds = unchangedAiItemIds(current, latest);
         const currentFindings = findings
           .map((finding) => ({
             ...finding,
@@ -2055,7 +1954,7 @@ export class VaultStoreService {
       // Items may have been edited/deleted/reordered while lookups were in flight; re-locate them.
       const latest = this.vaultData();
       if (!latest) return;
-      const live = this.remapFindings(findings, latest, (f) =>
+      const live = remapFindings(findings, latest, (f) =>
         f.status === "suggested" ? f.sourceUri : f.uri,
       );
       this.mobileUriFindings.set(live);
@@ -2072,7 +1971,7 @@ export class VaultStoreService {
   applySuggestedMobileUri(finding: WebMobileUriFinding): void {
     const current = this.vaultData();
     if (!current) return;
-    const index = this.locateFindingItem(
+    const index = locateFindingItem(
       current,
       finding,
       finding.status === "suggested" ? finding.sourceUri : finding.uri,

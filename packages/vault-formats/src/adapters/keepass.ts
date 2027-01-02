@@ -172,6 +172,14 @@ function getKeePassExportWarnings(vault: VaultData, csv: boolean): string[] {
         `${format} does not preserve linked custom fields; their values were exported as plain text.`,
       );
     }
+    if (
+      items.some((item) => {
+        const names = (item.fields ?? []).flatMap((field) => (field.name ? [field.name] : []));
+        return names.length !== new Set(names).size;
+      })
+    ) {
+      warnings.push(`${format} uses unique keys for repeated custom-field names.`);
+    }
   }
   if (
     items.some(
@@ -282,25 +290,24 @@ export const keepassCsvAdapter: VaultFormatAdapter = {
 
 interface EntryStrings {
   strings: Record<string, string>;
-  protectedKeys: Set<string>;
+  entries: Array<[key: string, value: string, isProtected: boolean]>;
 }
 
 function readEntryStrings(entryNode: XmlNode): EntryStrings {
   const strings = Object.create(null) as Record<string, string>;
-  const protectedKeys = new Set<string>();
+  const entries: EntryStrings["entries"] = [];
   for (const strNode of findChildren(entryNode, "String")) {
     const key = findChild(strNode, "Key")?.text.trim() ?? "";
     const valueNode = findChild(strNode, "Value");
     if (!key) continue;
-    strings[key] = valueNode?.text ?? "";
-    if (
+    const value = valueNode?.text ?? "";
+    const isProtected =
       valueNode?.attributes["ProtectInMemory"] === "True" ||
-      valueNode?.attributes["Protected"] === "True"
-    ) {
-      protectedKeys.add(key);
-    }
+      valueNode?.attributes["Protected"] === "True";
+    strings[key] = value;
+    entries.push([key, value, isProtected]);
   }
-  return { strings, protectedKeys };
+  return { strings, entries };
 }
 
 /** String keys that map onto canonical login fields and are therefore not custom fields. */
@@ -317,6 +324,8 @@ const KEEPASS_RESERVED_KEYS = new Set([
 ]);
 const KEEPASS_CUSTOM_PREFIX = "field:";
 // Reserved, namespaced prefixes so user-defined strings like "card.number" stay custom fields.
+const KEEPASS_REPEATED_FIELD_PREFIX = "vaultlint:field.";
+const KEEPASS_REPEATED_FIELD_KEY = /^vaultlint:field\.\d+:/;
 const KEEPASS_CARD_PREFIX = "vaultlint:card.";
 const KEEPASS_IDENTITY_PREFIX = "vaultlint:identity.";
 const KEEPASS_RESERVED_PREFIX = "vaultlint:";
@@ -345,7 +354,7 @@ function assertNoEncryptedValues(entry: XmlNode): void {
 
 function parseKeePassEntry(entry: XmlNode, folderId: string | null, fallbackId: string): VaultItem {
   assertNoEncryptedValues(entry);
-  const { strings: fields, protectedKeys } = readEntryStrings(entry);
+  const { strings: fields, entries } = readEntryStrings(entry);
   const times = findChild(entry, "Times");
   const lastMod = times ? findChild(times, "LastModificationTime")?.text.trim() : undefined;
   const created = times ? findChild(times, "CreationTime")?.text.trim() : undefined;
@@ -361,12 +370,18 @@ function parseKeePassEntry(entry: XmlNode, folderId: string | null, fallbackId: 
   const card: Record<string, string> = {};
   const identity: Record<string, string> = {};
   const customFields: NonNullable<VaultItem["fields"]> = [];
-  for (const [key, value] of Object.entries(fields)) {
+  for (const [key, value, isProtected] of entries) {
     if (key.startsWith(KEEPASS_CUSTOM_PREFIX)) {
       customFields.push({
         name: key.slice(KEEPASS_CUSTOM_PREFIX.length),
         value,
-        type: protectedKeys.has(key) ? 1 : 0,
+        type: isProtected ? 1 : 0,
+      });
+    } else if (KEEPASS_REPEATED_FIELD_KEY.test(key)) {
+      customFields.push({
+        name: key.replace(KEEPASS_REPEATED_FIELD_KEY, ""),
+        value,
+        type: isProtected ? 1 : 0,
       });
     } else if (key.startsWith(KEEPASS_CARD_PREFIX) && key.length > KEEPASS_CARD_PREFIX.length) {
       card[key.slice(KEEPASS_CARD_PREFIX.length)] = value;
@@ -376,7 +391,7 @@ function parseKeePassEntry(entry: XmlNode, folderId: string | null, fallbackId: 
     ) {
       identity[key.slice(KEEPASS_IDENTITY_PREFIX.length)] = value;
     } else if (!isKeePassManagedKey(key)) {
-      customFields.push({ name: key, value, type: protectedKeys.has(key) ? 1 : 0 });
+      customFields.push({ name: key, value, type: isProtected ? 1 : 0 });
     }
   }
   const hasCard = Object.keys(card).length > 0;
@@ -430,15 +445,20 @@ function renderKeePassEntry(item: VaultItem, keepassUuid: string): string {
       fields.push([`${KEEPASS_IDENTITY_PREFIX}${k}`, v, secretIdentityKeys.has(k)]);
     }
   }
+  const fieldOccurrences = new Map<string, number>();
   for (const field of item.fields ?? []) {
     if (!field.name) continue;
     const collides =
       isKeePassManagedKey(field.name) || field.name.startsWith(KEEPASS_CUSTOM_PREFIX);
-    fields.push([
-      collides ? `${KEEPASS_CUSTOM_PREFIX}${field.name}` : field.name,
-      field.value ?? "",
-      field.type === 1,
-    ]);
+    const occurrence = (fieldOccurrences.get(field.name) ?? 0) + 1;
+    fieldOccurrences.set(field.name, occurrence);
+    const key =
+      occurrence > 1
+        ? `${KEEPASS_REPEATED_FIELD_PREFIX}${occurrence}:${field.name}`
+        : collides
+          ? `${KEEPASS_CUSTOM_PREFIX}${field.name}`
+          : field.name;
+    fields.push([key, field.value ?? "", field.type === 1]);
   }
   const stringsXml = fields
     .map(

@@ -81,6 +81,27 @@ function protonTimestamp(value: number | undefined): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
+function getProtonExportFolderId(
+  folders: NonNullable<ProtonPassVault["folders"]>,
+  folderId: string | null | undefined,
+  folderName: string,
+  originalFolderId?: string | null,
+): string | null {
+  if (!folderId) return null;
+  const original = folders.find((folder) => folder?.folderId === originalFolderId);
+  if (original?.name?.trim() === folderName) return original.folderId;
+  const matching = folders.find((folder) => folder?.name?.trim() === folderName);
+  if (matching) return matching.folderId;
+
+  let exportedId = folderId;
+  let suffix = 2;
+  while (folders.some((folder) => folder?.folderId === exportedId)) {
+    exportedId = `${folderId}-${suffix++}`;
+  }
+  folders.push({ folderId: exportedId, parentFolderId: null, name: folderName });
+  return exportedId;
+}
+
 export const protonPassJsonAdapter: VaultFormatAdapter = {
   info: {
     id: "protonpass-json",
@@ -223,16 +244,14 @@ export const protonPassJsonAdapter: VaultFormatAdapter = {
           items: [],
         };
       }
-      if (item.folderId && !savedRaw?.folderId) {
-        const folders = vaults[vaultKey].folders ?? (vaults[vaultKey].folders = []);
-        if (!folders.some((folder) => folder.folderId === item.folderId)) {
-          folders.push({
-            folderId: item.folderId,
-            parentFolderId: null,
-            name: getItemFolderName(item, folderMap),
-          });
-        }
-      }
+      const targetVault = vaults[vaultKey];
+      const folders = targetVault.folders ?? (targetVault.folders = []);
+      const folderId = getProtonExportFolderId(
+        folders,
+        item.folderId,
+        getItemFolderName(item, folderMap).trim(),
+        savedRaw?.folderId,
+      );
 
       const savedType = savedRaw?.data?.type;
       const typeStr =
@@ -246,10 +265,13 @@ export const protonPassJsonAdapter: VaultFormatAdapter = {
                 ? savedType
                 : "login";
 
-      vaults[vaultKey].items!.push({
+      const savedContent = savedRaw?.data?.content;
+      const username = item.login?.username ?? "";
+      const clearEmailFallback = typeStr === "login" && !username;
+      targetVault.items!.push({
         ...savedRaw,
         itemId: savedRaw?.itemId || item.id || `item-${idx + 1}`,
-        folderId: savedRaw?.folderId ?? item.folderId ?? null,
+        folderId,
         state: 1,
         modifyTime: item.lastModified
           ? Math.floor(new Date(item.lastModified).getTime() / 1000) ||
@@ -263,10 +285,11 @@ export const protonPassJsonAdapter: VaultFormatAdapter = {
             note: item.notes ?? "",
           },
           content: {
-            ...savedRaw?.data?.content,
-            username: item.login?.username ?? "",
-            itemUsername: item.login?.username ?? "",
-            itemEmail: (savedRaw?.data?.content?.itemEmail as string | undefined) ?? "",
+            ...savedContent,
+            username,
+            itemUsername: username,
+            itemEmail: clearEmailFallback ? "" : (savedContent?.itemEmail ?? ""),
+            email: clearEmailFallback ? undefined : savedContent?.email,
             password: item.login?.password ?? "",
             urls: getAllUris(item),
             totpUri: item.login?.totp ?? "",
@@ -462,7 +485,10 @@ export const protonPassCsvAdapter: VaultFormatAdapter = {
       autofillUrls:
         (item._providerData?.["protonAutofillUrls"] as string | undefined) ||
         JSON.stringify(item.login?.uris ?? []),
-      email: (item._providerData?.["protonEmail"] as string | undefined) ?? "",
+      // Import uses email as a fallback for a blank username. Clear both to preserve the edit.
+      email: item.login?.username
+        ? ((item._providerData?.["protonEmail"] as string | undefined) ?? "")
+        : "",
       username: item.login?.username ?? "",
       password: item.login?.password ?? "",
       note: item.notes ?? "",

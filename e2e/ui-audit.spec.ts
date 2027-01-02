@@ -4,12 +4,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { makeVault } from "./audit-fixture";
 
-async function loadVault(page: Page): Promise<void> {
+async function loadVault(page: Page, vault = makeVault()): Promise<void> {
   await page.goto("/");
   await page.locator("#upload-vault input[type='file']").setInputFiles({
     name: "vault.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(makeVault())),
+    buffer: Buffer.from(JSON.stringify(vault)),
   });
   await expect(page.getByText(/\d+ matching items?/).first()).toBeVisible();
 }
@@ -42,6 +42,31 @@ test.describe("vaultlint Web UI audit", () => {
     await expect(page.getByText("No login items selected", { exact: false })).toBeVisible();
   });
 
+  test("deleting a row does not transfer a bulk selection to another item with the same ID", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const vault = makeVault();
+    vault.items = ["First note", "Selected note", "Other note"].map((name) => ({
+      id: "duplicate-id",
+      type: 2,
+      name,
+      secureNote: { type: 0 },
+    }));
+    await loadVault(page, vault);
+    await page.getByRole("checkbox", { name: "Select Selected note" }).check();
+
+    await page.getByRole("button", { name: "Delete First note", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+
+    await expect(page.getByRole("checkbox", { name: "Select First note" })).toHaveCount(0);
+    await expect(page.getByRole("checkbox", { name: "Select Other note" })).not.toBeChecked();
+    await expect(page.getByRole("button", { name: "Delete Selected", exact: true })).toHaveCount(0);
+  });
+
   test("file pickers in the migration and FIDO import panels are keyboard focusable", async ({
     page,
   }) => {
@@ -56,6 +81,84 @@ test.describe("vaultlint Web UI audit", () => {
     const aegisInput = page.locator("app-aegis-import-panel input[type='file']");
     await aegisInput.focus();
     await expect(aegisInput).toBeFocused();
+  });
+
+  test("applies a migration that fills a missing field without adding items", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const vault = makeVault();
+    await loadVault(page, vault);
+    await page.getByRole("button", { name: "Organize", exact: true }).click();
+    await page.getByRole("tab", { name: "Merge vault" }).click();
+    await page.locator("app-migration-panel input[type='file']").setInputFiles({
+      name: "incoming.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          ...vault,
+          items: [{ ...vault.items[0], notes: "Imported note" }],
+        }),
+      ),
+    });
+
+    await page.getByRole("button", { name: "Apply migration (0 new items)" }).click();
+    await page.getByRole("button", { name: "Items", exact: true }).click();
+    await page.getByRole("button", { name: "Edit Weak One", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("textbox", { name: "Notes" })).toHaveValue(
+      "Imported note",
+    );
+  });
+
+  test("saving a stale editor keeps a rename that finished while the dialog was open", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const reply = Promise.withResolvers<void>();
+    await page.route("**/api/chat", async (route) => {
+      await reply.promise;
+      await route.fulfill({
+        json: {
+          message: {
+            content: JSON.stringify({ categories: {}, renames: { "0": "Organized Weak One" } }),
+          },
+        },
+      });
+    });
+    await loadVault(page);
+    await page.getByRole("button", { name: "AI", exact: true }).click();
+    await page.locator("#ai-tab-provider").selectOption("ollama");
+    await page.locator("#ai-tab-base-url").fill(baseURL!);
+    const organizing = page.waitForRequest("**/api/chat");
+    await page.getByRole("button", { name: "Organize Folders & Clean Names" }).click();
+    await organizing;
+    await page.getByRole("button", { name: "Items", exact: true }).click();
+    await page.getByRole("button", { name: "Edit Weak One", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox", { name: "Notes" }).fill("Draft note");
+
+    reply.resolve();
+    await expect(
+      page.locator("tbody").getByText("Organized Weak One", { exact: true }),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Save Changes" }).click();
+    await expect(
+      page.getByText("That item changed or was removed while editing; the edit was not saved."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Edit Organized Weak One", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("saving an unchanged item leaves Undo disabled", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await loadVault(page);
+    const undo = page.getByTitle("Undo (Ctrl+Z)", { exact: true });
+    await expect(undo).toBeDisabled();
+    await page.getByRole("button", { name: "Edit Weak One", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Save Changes" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(undo).toBeDisabled();
   });
 
   test("breach flags only ask for the prefix, clear on edit and return on undo", async ({

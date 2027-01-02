@@ -49,6 +49,7 @@ import { SearchBoxComponent } from "@ui/blocks/search-box";
 import type { VaultFolder } from "@vaultlint/vault-schema";
 
 import type { ExplorerFilterMode, ExplorerRow, ExplorerTypeFilter } from "../../core/vault.models";
+import { ExplorerSelection, selectedExplorerIndices } from "./explorer-selection";
 
 const FILTER_MODE_LABELS: Record<Exclude<ExplorerFilterMode, "all">, string> = {
   weak: "Weak passwords",
@@ -1518,21 +1519,11 @@ export class VaultExplorerComponent {
         : this.rowSelection.set(updater),
   }));
 
-  protected readonly selectedIndices = computed(() => {
-    const selection = this.rowSelection();
-    const keyToIndex = new Map(this.rows().map((r) => [r.key, r.index]));
-    const indices: number[] = [];
-    for (const [key, isSelected] of Object.entries(selection)) {
-      if (isSelected && keyToIndex.has(key)) {
-        indices.push(keyToIndex.get(key)!);
-      }
-    }
-    return indices;
-  });
+  protected readonly selectedIndices = computed(() =>
+    selectedExplorerIndices(this.rows(), this.rowSelection()),
+  );
 
-  /** Previous row set and the item snapshots of selected id-less rows (see selection effect). */
-  private previousRows: ExplorerRow[] = [];
-  private readonly selectedSnapshots = new Map<string, string>();
+  private readonly selectionTracker = new ExplorerSelection();
 
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.copyResetTimer));
@@ -1541,7 +1532,7 @@ export class VaultExplorerComponent {
       this.vaultGeneration();
       untracked(() => {
         this.rowSelection.set({});
-        this.selectedSnapshots.clear();
+        this.selectionTracker.clearSnapshots();
         this.bulkFolderTarget.set("");
         this.pagination.update((p) => ({ ...p, pageIndex: 0 }));
       });
@@ -1572,42 +1563,13 @@ export class VaultExplorerComponent {
       }
     });
 
-    // Rows are keyed by item id, or by position for id-less items. A positional key can start
-    // pointing at a different item once the list shifts, so a selection of an id-less row only
-    // survives while that row still holds the item that was selected.
+    // Positional keys can refer to a different item after rows change.
     effect(() => {
       const rows = this.rows();
       const selection = this.rowSelection();
       untracked(() => {
-        const previous = new Map(this.previousRows.map((row) => [row.key, row]));
-        const current = new Map(rows.map((row) => [row.key, row]));
-        const next = { ...selection };
-        let changed = false;
-        for (const [key, selected] of Object.entries(selection)) {
-          if (!selected) {
-            this.selectedSnapshots.delete(key);
-            continue;
-          }
-          if (!this.selectedSnapshots.has(key)) {
-            const source = previous.get(key) ?? current.get(key);
-            if (source && !source.item.id) {
-              this.selectedSnapshots.set(key, JSON.stringify(source.item));
-            }
-          }
-          const snapshot = this.selectedSnapshots.get(key);
-          const row = current.get(key);
-          // Removed or filtered rows must not become selected again when they reappear.
-          if (!row || (snapshot !== undefined && JSON.stringify(row.item) !== snapshot)) {
-            delete next[key];
-            this.selectedSnapshots.delete(key);
-            changed = true;
-          }
-        }
-        for (const key of this.selectedSnapshots.keys()) {
-          if (!selection[key]) this.selectedSnapshots.delete(key);
-        }
-        this.previousRows = rows;
-        if (changed) this.rowSelection.set(next);
+        const next = this.selectionTracker.reconcile(rows, selection);
+        if (next) this.rowSelection.set(next);
       });
     });
   }

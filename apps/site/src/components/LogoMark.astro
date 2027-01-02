@@ -5,6 +5,7 @@
  * page can show the mark more than once (header + footer) without duplicate ids.
  */
 import logo from "@vaultlint/brand/logo.svg?raw";
+
 import { nextLogoId } from "../lib/logo-id";
 
 interface Props {
@@ -16,10 +17,7 @@ const uid = `vl-mark-${nextLogoId()}`;
 const svg = logo
   .replace(/id="([\w-]+)"/g, `id="$1-${uid}"`)
   .replace(/url\(#([\w-]+)\)/g, `url(#$1-${uid})`)
-  .replace(
-    "<svg ",
-    `<svg class="${className ?? ""}" aria-hidden="true" focusable="false" `,
-  );
+  .replace("<svg ", `<svg class="${className ?? ""}" aria-hidden="true" focusable="false" `);
 ---
 
 <Fragment set:html={svg} />

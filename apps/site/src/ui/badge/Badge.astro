@@ -1,6 +1,6 @@
 ---
-import type { HTMLAttributes } from "astro/types";
 import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
 import type { VariantProps } from "tailwind-variants";
 
 import { partClasses, type ClassesProps } from "../../lib/classes";
@@ -69,22 +69,18 @@ const linkAttrs = isTargetBlank ? { rel: "noopener noreferrer" } : {};
   data-slot="badge"
 >
   <slot name="prefix" />
-  {dot && <slot name="dot"><span class={cls("dot", "size-2 rounded-full bg-current")} aria-hidden="true" /></slot>}
-  {
-    iconPosition === "left" && (
-      <slot name="icon">
-        {icon && <Icon name={icon} class={cls("icon")} aria-hidden="true" />}
-      </slot>
-    )
-  }
+  {dot && (
+    <slot name="dot">
+      <span class={cls("dot", "size-2 rounded-full bg-current")} aria-hidden="true" />
+    </slot>
+  )}
+  {iconPosition === "left" && (
+    <slot name="icon">{icon && <Icon name={icon} class={cls("icon")} aria-hidden="true" />}</slot>
+  )}
   <slot />
-  {
-    iconPosition === "right" && (
-      <slot name="icon">
-        {icon && <Icon name={icon} class={cls("icon")} aria-hidden="true" />}
-      </slot>
-    )
-  }
+  {iconPosition === "right" && (
+    <slot name="icon">{icon && <Icon name={icon} class={cls("icon")} aria-hidden="true" />}</slot>
+  )}
   <slot name="suffix" />
   {isTargetBlank && <span class="sr-only"> (opens in a new tab)</span>}
 </Tag>

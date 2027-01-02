@@ -33,6 +33,7 @@ import {
   getUriString,
   hasFidoCredentials,
   inferItemType,
+  type VaultItem,
 } from "@vaultlint/vault-schema";
 
 import pkg from "../../../../package.json";
@@ -274,6 +275,7 @@ export class App {
   private pendingVendorPush = false;
   private pendingVaultAction: (() => void) | null = null;
   private readonly pendingEditDialogActions: Array<(dialog: EditItemDialogComponent) => void> = [];
+  private ambiguousEditItems?: WeakRef<VaultItem[]>;
 
   protected readonly previewBatchFn = (
     field: string,
@@ -669,6 +671,7 @@ export class App {
     // The vault can change while the dialog is open (AI results, link checks); re-locate the item
     // being edited instead of trusting the index it had when the dialog opened.
     const index = this.locateEditedItem(result);
+    this.ambiguousEditItems = undefined;
     if (index < 0) {
       this.store.notify("That item changed or was removed while editing; the edit was not saved.");
       return;
@@ -677,26 +680,19 @@ export class App {
   }
 
   private locateEditedItem(result: EditItemResult): number {
-    const items = this.store.vaultData()?.items ?? [];
+    const data = this.store.vaultData();
     const original = result.original;
-    if (!original) return items[result.index] ? result.index : -1;
+    if (!data || !original) return -1;
     const fingerprint = JSON.stringify(original);
-    if (original.id) {
-      const candidates = items.flatMap((item, index) => (item.id === original.id ? [index] : []));
-      if (candidates.length <= 1) return candidates[0] ?? -1;
-      // Duplicate ids: never guess; only an unchanged copy (preferring the opened position).
-      if (
-        candidates.includes(result.index) &&
-        JSON.stringify(items[result.index]) === fingerprint
-      ) {
-        return result.index;
-      }
-      return candidates.find((index) => JSON.stringify(items[index]) === fingerprint) ?? -1;
+    const isOriginal = (item: VaultItem | undefined) =>
+      item !== undefined && item.id === original.id && JSON.stringify(item) === fingerprint;
+    if (this.ambiguousEditItems) {
+      return this.ambiguousEditItems.deref() === data.items && isOriginal(data.items[result.index])
+        ? result.index
+        : -1;
     }
-    if (items[result.index] && JSON.stringify(items[result.index]) === fingerprint) {
-      return result.index;
-    }
-    return items.findIndex((item) => !item.id && JSON.stringify(item) === fingerprint);
+    const first = data.items.findIndex(isOriginal);
+    return first === data.items.findLastIndex(isOriginal) ? first : -1;
   }
 
   protected async onCopyValue(event: { label: string; value: string }): Promise<void> {
@@ -721,6 +717,7 @@ export class App {
   }
 
   protected onAddItemRequested(): void {
+    this.ambiguousEditItems = undefined;
     this.withEditDialog((dialog) => dialog.openCreate());
   }
 
@@ -738,6 +735,13 @@ export class App {
     const data = this.store.vaultData();
     const item = data?.items[index];
     if (!data || !item) return;
+    const fingerprint = JSON.stringify(item);
+    this.ambiguousEditItems = data.items.some(
+      (candidate, position) =>
+        position !== index && candidate.id === item.id && JSON.stringify(candidate) === fingerprint,
+    )
+      ? new WeakRef(data.items)
+      : undefined;
     const uris = (item.login?.uris ?? []).map(getUriString).filter(Boolean);
     this.withEditDialog((dialog) =>
       dialog.open({

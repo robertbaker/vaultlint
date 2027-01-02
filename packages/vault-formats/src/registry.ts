@@ -169,12 +169,16 @@ export function detectVaultFormat(
   return bestScore > 0 ? best : null;
 }
 
+function rejectEncryptedFileName(options?: ParseVaultOptions): void {
+  if (options?.fileName?.toLowerCase().endsWith(".bramble")) rejectEncryptedBramble();
+  if (options?.fileName?.toLowerCase().endsWith(".kdbx")) rejectEncryptedKeePass();
+}
+
 export function parseVault(
   input: string | Uint8Array | Record<string, unknown>,
   options?: ParseVaultOptions,
 ): ParsedVault {
-  if (options?.fileName?.toLowerCase().endsWith(".bramble")) rejectEncryptedBramble();
-  if (options?.fileName?.toLowerCase().endsWith(".kdbx")) rejectEncryptedKeePass();
+  rejectEncryptedFileName(options);
   const head =
     typeof input === "string"
       ? input.slice(0, 64)
@@ -197,9 +201,7 @@ export function parseVault(
       );
     }
     const payload = selectZipPayload(entries, options?.format);
-    if (payload && payload.format !== "1password-1pux") {
-      return parseVault(payload.text, { ...options, format: payload.format });
-    }
+    if (payload) return parseZipPayload(payload, entries, options);
   }
   const ctx = buildContext(input, options?.fileName);
 
@@ -231,11 +233,10 @@ const ENCRYPTED_PROTON_ZIP_MESSAGE =
  * another adapter. Returns null when no format was requested and the archive is not recognised.
  */
 function selectZipPayload(
-  entries: Map<string, Uint8Array>,
+  entries: ReadonlyMap<string, Uint8Array>,
   format: VaultFormatId | undefined,
-): { text: string; format: VaultFormatId } | null {
-  const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
-  const onePux = entries.get("export.data");
+): { format: "1password-1pux" } | { text: string; format: "protonpass-json" } | null {
+  const onePux = entries.has("export.data");
   const proton = entries.get("Proton Pass/data.json");
   const encryptedProton = entries.has("Proton Pass/data.pgp");
 
@@ -257,11 +258,22 @@ function selectZipPayload(
   }
 
   if (format === "protonpass-json" || (!format && !onePux && proton)) {
-    return { text: decode(proton!), format: "protonpass-json" };
+    return { text: new TextDecoder().decode(proton!), format: "protonpass-json" };
   }
-  if (onePux) return { text: decode(onePux), format: "1password-1pux" };
+  if (onePux) return { format: "1password-1pux" };
   if (encryptedProton) throw new Error(ENCRYPTED_PROTON_ZIP_MESSAGE);
   return null;
+}
+
+function parseZipPayload(
+  payload: NonNullable<ReturnType<typeof selectZipPayload>>,
+  entries: ReadonlyMap<string, Uint8Array>,
+  options?: ParseVaultOptions,
+): ParsedVault {
+  if (payload.format === "1password-1pux") {
+    return onePassword1puxAdapter.parse({ zipEntries: entries, fileName: options?.fileName });
+  }
+  return parseVault(payload.text, { ...options, format: payload.format });
 }
 
 /**
@@ -273,9 +285,10 @@ export async function parseVaultAsync(
   options?: ParseVaultOptions,
 ): Promise<ParsedVault> {
   if (input instanceof Uint8Array && isZipBytes(input)) {
+    rejectEncryptedFileName(options);
     const entries = await readZipEntries(input);
     const payload = selectZipPayload(entries, options?.format);
-    if (payload) return parseVault(payload.text, { ...options, format: payload.format });
+    if (payload) return parseZipPayload(payload, entries, options);
   }
   return parseVault(input, options);
 }

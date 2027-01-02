@@ -2,13 +2,15 @@
 import type { HTMLAttributes } from "astro/types";
 import type { VariantProps } from "tailwind-variants";
 
-import { separator } from "./variants";
 import { withPalette, type PaletteProps } from "../../lib/palette";
+import { separator } from "./variants";
 
-type Props = (Omit<HTMLAttributes<"div">, "role" | "aria-orientation"> & VariantProps<typeof separator> & {
-  "data-slot"?: string;
-  decorative?: boolean;
-}) & PaletteProps;
+type Props = (Omit<HTMLAttributes<"div">, "role" | "aria-orientation"> &
+  VariantProps<typeof separator> & {
+    "data-slot"?: string;
+    decorative?: boolean;
+  }) &
+  PaletteProps;
 
 const {
   orientation = "horizontal",

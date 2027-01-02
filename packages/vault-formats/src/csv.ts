@@ -142,16 +142,16 @@ export function hasAllHeaders(headers: readonly string[], required: readonly str
  * when every candidate is missing or empty.
  */
 export function getRecordField(record: Record<string, string>, ...candidates: string[]): string {
+  let lowerMap: Map<string, string> | undefined;
   for (const key of candidates) {
     const value = record[key];
     if (value) return value;
-  }
-  const lowerMap = new Map<string, string>();
-  for (const [k, v] of Object.entries(record)) {
-    const lower = k.toLowerCase();
-    if (v || !lowerMap.has(lower)) lowerMap.set(lower, v);
-  }
-  for (const key of candidates) {
+    if (!lowerMap) {
+      lowerMap = new Map<string, string>();
+      for (const [header, cell] of Object.entries(record)) {
+        if (cell) lowerMap.set(header.toLowerCase(), cell);
+      }
+    }
     const hit = lowerMap.get(key.toLowerCase());
     if (hit) return hit;
   }

@@ -117,41 +117,64 @@ function comparable(field: string, value: unknown): unknown {
   return value;
 }
 
-function itemIdentities(item: VaultItem): string[] {
-  const keys: string[] = [];
-  if (item.id) keys.push(`id:${item.id}`);
+function itemContentIdentity(item: VaultItem): string | undefined {
   const username = item.login?.username?.trim().toLowerCase() ?? "";
   const name = item.name?.trim().toLowerCase() ?? "";
   const uri = item.login?.uris?.[0];
   const uriValue = typeof uri === "string" ? uri : (uri?.uri ?? "");
-  const identity = [name, username, uriValue.trim().toLowerCase()].join("\u0000");
-  if (name && (username || uriValue.trim())) keys.push(`content:${identity}`);
-  return keys;
+  return name ? JSON.stringify([name, username, uriValue.trim().toLowerCase()]) : undefined;
 }
 
-function pairItems(source: VaultItem[], returned: VaultItem[]): Array<[number, number]> {
-  const outputByIdentity = new Map<string, number[]>();
-  returned.forEach((item, index) => {
-    for (const key of itemIdentities(item)) {
-      outputByIdentity.set(key, [...(outputByIdentity.get(key) ?? []), index]);
-    }
-  });
-  const consumed = new Set<number>();
+function pairItems(
+  source: VaultItem[],
+  returned: VaultItem[],
+  sourceFolders: ReadonlyMap<string, string>,
+  returnedFolders: ReadonlyMap<string, string>,
+): Array<[number, number]> {
+  const matchedSource = new Set<number>();
+  const matchedOutput = new Set<number>();
   const pairs: Array<[number, number]> = [];
-  source.forEach((item, index) => {
-    const exact = itemIdentities(item)
-      .map((key) => outputByIdentity.get(key)?.find((candidate) => !consumed.has(candidate)))
-      .find((candidate) => candidate !== undefined);
-    const fallback =
-      exact === undefined && source.length === returned.length && !consumed.has(index)
-        ? index
-        : undefined;
-    const returnedIndex = exact ?? fallback;
-    if (returnedIndex !== undefined) {
-      consumed.add(returnedIndex);
-      pairs.push([index, returnedIndex]);
+  const addPair = (sourceIndex: number, outputIndex: number) => {
+    pairs.push([sourceIndex, outputIndex]);
+    matchedSource.add(sourceIndex);
+    matchedOutput.add(outputIndex);
+  };
+  const matchBy = (
+    getSourceKey: (item: VaultItem) => string | undefined,
+    getOutputKey = getSourceKey,
+  ) => {
+    const outputByKey = new Map<string, number[]>();
+    for (let index = returned.length - 1; index >= 0; index--) {
+      if (matchedOutput.has(index)) continue;
+      const key = getOutputKey(returned[index]);
+      if (!key) continue;
+      const indices = outputByKey.get(key);
+      if (indices) indices.push(index);
+      else outputByKey.set(key, [index]);
     }
-  });
+    source.forEach((item, index) => {
+      if (matchedSource.has(index)) return;
+      const key = getSourceKey(item);
+      const outputIndex = key ? outputByKey.get(key)?.pop() : undefined;
+      if (outputIndex !== undefined) addPair(index, outputIndex);
+    });
+  };
+  matchBy((item) => item.id);
+  // Folder names and notes distinguish same-named entries that an adapter reorders.
+  const entryDetailsKey = (item: VaultItem, folders: ReadonlyMap<string, string>) => {
+    const content = itemContentIdentity(item);
+    return content && JSON.stringify([content, folders.get(item.folderId ?? ""), item.notes]);
+  };
+  matchBy(
+    (item) => entryDetailsKey(item, sourceFolders),
+    (item) => entryDetailsKey(item, returnedFolders),
+  );
+  matchBy(itemContentIdentity);
+  if (source.length === returned.length) {
+    source.forEach((_, index) => {
+      if (!matchedSource.has(index) && !matchedOutput.has(index)) addPair(index, index);
+    });
+  }
   return pairs;
 }
 
@@ -170,7 +193,9 @@ export async function inspectVaultRoundTrip(
     fileName: `roundtrip.${exported.extension}`,
   });
   const returned = parsed.vault.items;
-  const pairs = pairItems(vault.items, returned);
+  const sourceFolders = new Map(vault.folders?.map(({ id, name }) => [id, name]));
+  const returnedFolders = new Map(parsed.vault.folders?.map(({ id, name }) => [id, name]));
+  const pairs = pairItems(vault.items, returned, sourceFolders, returnedFolders);
   const pairedSource = new Set(pairs.map(([sourceIndex]) => sourceIndex));
   const pairedOutput = new Set(pairs.map(([, outputIndex]) => outputIndex));
   const counts = new Map<string, { affected: Set<number>; missing: number; changed: number }>();
@@ -185,7 +210,15 @@ export async function inspectVaultRoundTrip(
       const before = readPath(sourceItem, field);
       if (!hasContent(before)) continue;
       const after = readPath(returnedItem, field);
-      if (
+      if (field === "folderId" && typeof before === "string" && typeof after === "string") {
+        const beforeName = sourceFolders.get(before);
+        const afterName = returnedFolders.get(after);
+        if (beforeName !== undefined && afterName !== undefined) {
+          if (beforeName === afterName) continue;
+        } else if (before === after) {
+          continue;
+        }
+      } else if (
         hasContent(after) &&
         stableJson(comparable(field, before)) === stableJson(comparable(field, after))
       ) {

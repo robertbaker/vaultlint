@@ -10,13 +10,10 @@ import { HlmInputImports } from "@spartan-ng/helm/input";
 import { HlmLabelImports } from "@spartan-ng/helm/label";
 import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
 import {
-  LINT_RULE_MAP,
   LINT_RULES,
   parseLintConfigJson,
   sanitizeLintConfig,
   type ActiveLintSeverity,
-  type LintFinding,
-  type LintFixMode,
   type LintPresetName,
   type LintResult,
   type LintRuleId,
@@ -26,6 +23,7 @@ import {
 
 import { downloadBlob } from "../../core/download";
 import { BROWSER_STORAGE } from "../../core/storage.token";
+import { groupLintFindings, lintStatus } from "./lint-presentation";
 
 interface NamedLintProfile {
   id: string;
@@ -38,21 +36,6 @@ interface SavedLintProfiles {
   selectedId: string;
   profiles: NamedLintProfile[];
 }
-
-interface GroupedLintRule {
-  ruleId: LintRuleId;
-  title: string;
-  description: string;
-  severity: ActiveLintSeverity;
-  fixable: LintFixMode;
-  findings: LintFinding[];
-}
-
-const SEVERITY_RANK: Record<ActiveLintSeverity, number> = {
-  error: 0,
-  warning: 1,
-  hint: 2,
-};
 
 @Component({
   selector: "app-lint-panel",
@@ -809,33 +792,7 @@ export class LintPanelComponent implements OnInit {
     return (counts?.fixableSafe ?? 0) + (counts?.fixableUnsafe ?? 0);
   });
 
-  protected readonly status = computed<{
-    tone: "success" | "warning" | "danger";
-    icon: string;
-    title: string;
-    detail: string;
-  }>(() => {
-    const counts = this.lintResult()?.counts;
-    if (!counts || counts.total === 0) {
-      return {
-        tone: "success",
-        icon: "matCheckCircleRound",
-        title: "All checks passed",
-        detail: "No findings under the current ruleset.",
-      };
-    }
-    const fixable = this.fixableTotal();
-    const detail = `${counts.total} ${counts.total === 1 ? "finding" : "findings"}${
-      fixable > 0 ? `, ${fixable} can be fixed automatically` : ""
-    }.`;
-    if (counts.error > 0) {
-      return { tone: "danger", icon: "matErrorRound", title: "Needs attention", detail };
-    }
-    if (counts.warning > 0) {
-      return { tone: "warning", icon: "matWarningRound", title: "Worth a review", detail };
-    }
-    return { tone: "success", icon: "matCheckCircleRound", title: "Looking good", detail };
-  });
+  protected readonly status = computed(() => lintStatus(this.lintResult()));
 
   protected readonly ruleOptions = computed(() => {
     const res = this.lintResult();
@@ -886,35 +843,7 @@ export class LintPanelComponent implements OnInit {
     return total > 0 ? (part / total) * 100 : 0;
   }
 
-  protected readonly groupedFindings = computed<GroupedLintRule[]>(() => {
-    const groups = new Map<LintRuleId, GroupedLintRule>();
-    for (const finding of this.filteredFindings()) {
-      const existing = groups.get(finding.ruleId);
-      if (existing) {
-        existing.findings.push(finding);
-        if (SEVERITY_RANK[finding.severity] < SEVERITY_RANK[existing.severity]) {
-          existing.severity = finding.severity;
-        }
-        if (finding.fixable === "safe") existing.fixable = "safe";
-        else if (finding.fixable === "unsafe" && !existing.fixable) existing.fixable = "unsafe";
-      } else {
-        const meta = LINT_RULE_MAP.get(finding.ruleId);
-        groups.set(finding.ruleId, {
-          ruleId: finding.ruleId,
-          title: meta?.title ?? finding.ruleId,
-          description: meta?.description ?? "",
-          severity: finding.severity,
-          fixable: finding.fixable,
-          findings: [finding],
-        });
-      }
-    }
-    return [...groups.values()].sort(
-      (a, b) =>
-        SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] ||
-        b.findings.length - a.findings.length,
-    );
-  });
+  protected readonly groupedFindings = computed(() => groupLintFindings(this.filteredFindings()));
 
   protected effectiveSeverity(ruleId: LintRuleId): LintSeverity {
     return this.lintResult()?.effectiveRules[ruleId] ?? "off";

@@ -159,9 +159,10 @@ export function applyDomainMappingsToVault(
           return withUpdatedUri(u, nextUri);
         }
       }
-      if (Object.hasOwn(mappings, cur) && mappings[cur]) {
+      const exactMapping = Object.hasOwn(mappings, cur) ? mappings[cur] : undefined;
+      if (exactMapping && exactMapping !== cur) {
         updated++;
-        return withUpdatedUri(u, mappings[cur]);
+        return withUpdatedUri(u, exactMapping);
       }
       return u;
     });

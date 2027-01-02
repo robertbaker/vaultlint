@@ -9,10 +9,7 @@ import { button } from "./variants";
 type ButtonVariantProps = VariantProps<typeof button>;
 type StandardVariant = NonNullable<ButtonVariantProps["variant"]>;
 
-interface Props
-  extends HTMLAttributes<"button">,
-    Omit<HTMLAttributes<"a">, "type">,
-    PaletteProps {
+interface Props extends HTMLAttributes<"button">, Omit<HTMLAttributes<"a">, "type">, PaletteProps {
   variant?: StandardVariant;
   size?: ButtonVariantProps["size"];
   href?: string;
@@ -25,7 +22,7 @@ interface Props
   square?: boolean;
   loading?: boolean;
   loadingText?: string;
-  /** astro-icon name rendered beside the label. */
+  /** Astro-icon name rendered beside the label. */
   icon?: string;
   iconPosition?: "left" | "right";
   iconSize?: "auto" | "sm" | "md" | "lg";
@@ -56,9 +53,7 @@ const {
 
 const disabled = disabledProp || loading;
 const iconSizeClass =
-  iconSize === "auto"
-    ? undefined
-    : { sm: "size-4", md: "size-5", lg: "size-6" }[iconSize];
+  iconSize === "auto" ? undefined : { sm: "size-4", md: "size-5", lg: "size-6" }[iconSize];
 const resolvedAriaLabel = ariaLabel ?? (rest["aria-label"] as string | undefined);
 const resolvedClass = button({
   variant,
@@ -76,38 +71,36 @@ const externalAttrs = isTargetBlank ? { target: "_blank", rel: "noopener norefer
 const Tag = href !== undefined ? "a" : "button";
 ---
 
-{
-  Tag === "a" ? (
-    <a
-      {...withPalette(rest)}
-      class={resolvedClass}
-      href={disabled ? undefined : href}
-      aria-label={resolvedAriaLabel}
-      aria-busy={loading ? "true" : undefined}
-      aria-disabled={disabled ? "true" : undefined}
-      data-disabled={disabled ? "" : undefined}
-      tabindex={disabled ? -1 : tabindex}
-      data-slot="button"
-      {...externalAttrs}
-    >
-      <ButtonContent {loading} {loadingText} {icon} {iconPosition} iconClass={iconSizeClass}>
-        <slot />
-      </ButtonContent>
-      {isTargetBlank && <span class="sr-only"> (opens in a new tab)</span>}
-    </a>
-  ) : (
-    <button
-      {...withPalette(rest)}
-      type={rest.type ?? "button"}
-      class={resolvedClass}
-      aria-label={resolvedAriaLabel}
-      aria-busy={loading ? "true" : undefined}
-      disabled={disabled}
-      data-slot="button"
-    >
-      <ButtonContent {loading} {loadingText} {icon} {iconPosition} iconClass={iconSizeClass}>
-        <slot />
-      </ButtonContent>
-    </button>
-  )
-}
+{Tag === "a" ? (
+  <a
+    {...withPalette(rest)}
+    class={resolvedClass}
+    href={disabled ? undefined : href}
+    aria-label={resolvedAriaLabel}
+    aria-busy={loading ? "true" : undefined}
+    aria-disabled={disabled ? "true" : undefined}
+    data-disabled={disabled ? "" : undefined}
+    tabindex={disabled ? -1 : tabindex}
+    data-slot="button"
+    {...externalAttrs}
+  >
+    <ButtonContent {loading} {loadingText} {icon} {iconPosition} iconClass={iconSizeClass}>
+      <slot />
+    </ButtonContent>
+    {isTargetBlank && <span class="sr-only"> (opens in a new tab)</span>}
+  </a>
+) : (
+  <button
+    {...withPalette(rest)}
+    type={rest.type ?? "button"}
+    class={resolvedClass}
+    aria-label={resolvedAriaLabel}
+    aria-busy={loading ? "true" : undefined}
+    disabled={disabled}
+    data-slot="button"
+  >
+    <ButtonContent {loading} {loadingText} {icon} {iconPosition} iconClass={iconSizeClass}>
+      <slot />
+    </ButtonContent>
+  </button>
+)}

@@ -44,7 +44,10 @@ function getBrowserCsvExportWarnings(vault: VaultData, format: BrowserCsvFormat)
         item.card ||
         item.identity ||
         item.fields?.length ||
-        item._providerData ||
+        (item._providerData &&
+          Object.keys(item._providerData).some(
+            (key) => format !== "Firefox CSV" || key !== "firefoxCsv",
+          )) ||
         item.login?.fido ||
         item.login?.fido2Credentials?.length,
     )
@@ -148,6 +151,15 @@ const FIREFOX_CSV_HEADERS = [
   "timePasswordChanged",
 ] as const;
 
+type FirefoxMetadataField = "httpRealm" | "formActionOrigin" | "timeCreated" | "timeLastUsed";
+type FirefoxMetadata = Partial<Record<FirefoxMetadataField, string>>;
+const FIREFOX_METADATA_FIELDS: readonly FirefoxMetadataField[] = [
+  "httpRealm",
+  "formActionOrigin",
+  "timeCreated",
+  "timeLastUsed",
+];
+
 export const firefoxCsvAdapter: VaultFormatAdapter = {
   info: {
     id: "firefox-csv",
@@ -168,7 +180,11 @@ export const firefoxCsvAdapter: VaultFormatAdapter = {
   },
 
   parse(ctx: VaultParseContext) {
-    const { records } = parseCsvRecords(ctx.text ?? "");
+    const { headers, records } = parseCsvRecords(ctx.text ?? "");
+    const headerNames = new Set(headers.map((header) => header.toLowerCase()));
+    const metadataFields = FIREFOX_METADATA_FIELDS.filter((field) =>
+      headerNames.has(field.toLowerCase()),
+    );
     const usedItemIds = new Set<string>();
     const items: VaultItem[] = records.map((rec, idx) => {
       const url = getRecordField(rec, "url");
@@ -193,6 +209,13 @@ export const firefoxCsvAdapter: VaultFormatAdapter = {
         password: getRecordField(rec, "password"),
         uris: url ? [url] : [],
         lastModified,
+        providerData: metadataFields.length
+          ? {
+              firefoxCsv: Object.fromEntries(
+                metadataFields.map((field) => [field, getRecordField(rec, field)]),
+              ),
+            }
+          : undefined,
       });
     });
 
@@ -209,6 +232,7 @@ export const firefoxCsvAdapter: VaultFormatAdapter = {
     const now = String(Date.now());
     const records = vault.items.map((item, idx) => {
       const url = getPrimaryUri(item);
+      const metadata = item._providerData?.["firefoxCsv"] as FirefoxMetadata | undefined;
       const changedMs = item.lastModified
         ? String(new Date(item.lastModified).getTime() || Date.now())
         : now;
@@ -216,11 +240,11 @@ export const firefoxCsvAdapter: VaultFormatAdapter = {
         url,
         username: item.login?.username ?? "",
         password: item.login?.password ?? "",
-        httpRealm: "",
-        formActionOrigin: url,
+        httpRealm: metadata?.httpRealm ?? "",
+        formActionOrigin: metadata?.formActionOrigin ?? url,
         guid: item.id || `{ff-${idx + 1}}`,
-        timeCreated: now,
-        timeLastUsed: now,
+        timeCreated: metadata?.timeCreated ?? now,
+        timeLastUsed: metadata?.timeLastUsed ?? now,
         timePasswordChanged: changedMs,
       };
     });

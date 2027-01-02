@@ -4,7 +4,11 @@ import path from "node:path";
 
 import type { VaultData } from "@vaultlint/vault-schema";
 
-import { applyBatchEditToVault, previewBatchEditOnVault } from "../src/batch";
+import {
+  applyBatchEditToVault,
+  computeBatchFieldValue,
+  previewBatchEditOnVault,
+} from "../src/batch";
 import { applyLintFixes, lintVault, sanitizeLintConfig } from "../src/lint";
 import { mergeVaultMigration } from "../src/migration";
 import {
@@ -65,6 +69,18 @@ describe("password regeneration keeps the previous password", () => {
 describe("batch edit whole-field patterns", () => {
   const vault = (): VaultData => ({ items: [{ name: "abc", notes: "x\ny" }] });
 
+  test("keeps an interior zero-width match adjacent to a consumed match", () => {
+    const data = vault();
+    const pattern = "a|(?=b)";
+    expect(previewBatchEditOnVault(data, "name", pattern, "Z")[0]?.after).toBe("ZZbc");
+    expect(applyBatchEditToVault(data, "name", pattern, "Z")).toBe(1);
+    expect(data.items[0].name).toBe("ZZbc");
+  });
+
+  test("preserves sticky matching when the caller passes a sticky global regex", () => {
+    expect(computeBatchFieldValue("aXa", /a/gy, "Z", {})).toBe("ZXa");
+  });
+
   test(".* replaces a field once, not twice", () => {
     const data = vault();
     expect(previewBatchEditOnVault(data, "name", ".*", "X")[0]?.after).toBe("X");
@@ -91,6 +107,13 @@ describe("batch edit whole-field patterns", () => {
 });
 
 describe("domain mappings only count real changes", () => {
+  test("does not count a full URI mapped to itself", () => {
+    const entry = { uri: "https://example.com/path", match: 3 };
+    const vault: VaultData = { items: [{ login: { uris: [entry] } }] };
+    expect(applyDomainMappingsToVault(vault, { [entry.uri]: entry.uri })).toBe(0);
+    expect(vault.items[0].login?.uris?.[0]).toBe(entry);
+  });
+
   test("invalid or case-only targets are not counted", () => {
     const data: VaultData = {
       items: [{ login: { uris: [{ uri: "https://a.com/x" }, { uri: "https://c.com" }] } }],

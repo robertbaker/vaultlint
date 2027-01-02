@@ -728,6 +728,62 @@ describe("vendor CLI push preview consistency", () => {
   });
 });
 
+describe("item editor changes", () => {
+  beforeEach(() => TestBed.configureTestingModule({}));
+
+  it("leaves the item and undo history untouched when the form was not changed", async () => {
+    const store = TestBed.inject(VaultStoreService);
+    await store.loadVaultObject({
+      items: [{ id: "entry", name: "  Example  ", lastModified: "2025-01-01T00:00:00Z" }],
+    });
+    const original = store.vaultData()!;
+    store.updateItem(0, {
+      name: "  Example  ",
+      folderId: null,
+      username: "",
+      password: "",
+      urisText: "",
+      notes: "",
+    });
+
+    expect(store.vaultData()).toBe(original);
+    expect(store.canUndo()).toBe(false);
+  });
+
+  it("keeps absent login fields and URI metadata on an unrelated edit", async () => {
+    const store = TestBed.inject(VaultStoreService);
+    await store.loadVaultObject({
+      items: [
+        {
+          id: "entry",
+          name: "Example",
+          login: {
+            uris: [
+              { uri: "", match: 1 },
+              { uri: "https://example.test", match: 3 },
+            ],
+          },
+        },
+      ],
+    });
+    const original = store.vaultData()!.items[0];
+    store.updateItem(0, {
+      name: "Example",
+      folderId: null,
+      username: "",
+      password: "",
+      urisText: "https://example.test",
+      notes: "New note",
+    });
+
+    const edited = store.vaultData()!.items[0];
+    expect(edited.login).toEqual(original.login);
+    expect(edited.folderId).toBe(original.folderId);
+    expect(edited.notes).toBe("New note");
+    expect(store.canUndo()).toBe(true);
+  });
+});
+
 describe("vault export consistency", () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 

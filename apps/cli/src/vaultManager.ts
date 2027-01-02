@@ -1,5 +1,4 @@
 import fs from "fs";
-import { createHash } from "node:crypto";
 import path from "path";
 
 import {
@@ -32,12 +31,7 @@ import {
   type VaultMigrationDecisionReport,
   type VaultLintConfig,
 } from "@vaultlint/vault-ops";
-import {
-  extractDomainParts,
-  getSafeUriDisplayLabel,
-  getUriString,
-  hasFidoCredentials,
-} from "@vaultlint/vault-schema";
+import { getSafeUriDisplayLabel, getUriString, hasFidoCredentials } from "@vaultlint/vault-schema";
 
 import { handleAegisImport } from "./aegisManager";
 import {
@@ -63,6 +57,9 @@ import {
 import { loadDomainMappings, applyDomainMappings } from "./domainMappingService";
 import { findDuplicateGroups, runDuplicateDetection } from "./duplicateService";
 import { assertSafeReportTarget, isSamePath, readUtf8Text, writeReportFile } from "./safeWrite";
+import { createFindingFingerprinter, readSarifBaselineFingerprints } from "./sarifIdentity";
+import { filterVaultItems, getItemIssueBadges, type VaultFilterType } from "./vaultItemListing";
+export { filterVaultItems, type VaultFilterType } from "./vaultItemListing";
 import { addToHistory } from "./undoRedoManager";
 import {
   loadVault,
@@ -82,7 +79,6 @@ import {
   isWeakPassword,
   type VaultData,
   type VaultHealthSummary,
-  type VaultItem,
 } from "./vaultService";
 import {
   describeVendorCliSupport,
@@ -92,15 +88,6 @@ import {
   type CommandRunner,
   type VendorCliId,
 } from "./vendorCli";
-
-export type VaultFilterType =
-  | "weak"
-  | "reused"
-  | "duplicate"
-  | "fido"
-  | "totp"
-  | "malformed-uri"
-  | "no-uri";
 
 export interface VaultEnhancementOptions {
   input: string;
@@ -268,87 +255,6 @@ export async function saveProcessedVault(
   console.log("Saving processed vault to:", outputPath);
   await saveVault(vaultData, outputPath, undefined, options);
   console.log("Vault saved successfully.");
-}
-
-function getItemIssueBadges(
-  item: VaultItem,
-  reusedSet: Set<VaultItem>,
-  duplicateSet: Set<VaultItem>,
-  malformedSet: Set<VaultItem>,
-  style: CliStyle,
-): string {
-  const badges: string[] = [];
-  if (item.login?.password && isWeakPassword(item.login.password)) {
-    badges.push(style.yellow("WEAK"));
-  }
-  if (reusedSet.has(item)) {
-    badges.push(style.yellow("REUSED"));
-  }
-  if (duplicateSet.has(item)) {
-    badges.push(style.cyan("DUP"));
-  }
-  if (malformedSet.has(item)) {
-    badges.push(style.red("BAD-URI"));
-  }
-  if (hasFidoCredentials(item)) {
-    badges.push(style.green("FIDO"));
-  }
-  if (item.login?.totp) {
-    badges.push(style.blue("TOTP"));
-  }
-  return badges.length > 0 ? badges.join(" ") : style.dim("OK");
-}
-
-/** Filter and search vault items for `--list`, `--search`, or `--filter`. */
-export function filterVaultItems(
-  vaultData: VaultData,
-  search?: string,
-  filter?: VaultFilterType,
-): {
-  items: VaultItem[];
-  reusedSet: Set<VaultItem>;
-  duplicateSet: Set<VaultItem>;
-  malformedSet: Set<VaultItem>;
-} {
-  const reusedSet = new Set<VaultItem>();
-  for (const g of findReusedPasswordGroups(vaultData)) {
-    for (const item of g.items) reusedSet.add(item);
-  }
-
-  const duplicateSet = new Set<VaultItem>();
-  for (const g of findDuplicateGroups(vaultData)) {
-    for (const item of g.items) duplicateSet.add(item);
-  }
-
-  const malformedSet = new Set<VaultItem>();
-  for (const issue of findMalformedUris(vaultData)) {
-    malformedSet.add(issue.item);
-  }
-
-  const query = search?.trim().toLowerCase();
-  const items = vaultData.items.filter((item) => {
-    if (filter === "weak" && !(item.login?.password && isWeakPassword(item.login.password))) {
-      return false;
-    }
-    if (filter === "reused" && !reusedSet.has(item)) return false;
-    if (filter === "duplicate" && !duplicateSet.has(item)) return false;
-    if (filter === "malformed-uri" && !malformedSet.has(item)) return false;
-    if (filter === "no-uri" && (item.login?.uris?.length ?? 0) > 0) return false;
-    if (filter === "fido" && !hasFidoCredentials(item)) return false;
-    if (filter === "totp" && !item.login?.totp) return false;
-
-    if (query) {
-      const nameMatch = (item.name ?? "").toLowerCase().includes(query);
-      const userMatch = (item.login?.username ?? "").toLowerCase().includes(query);
-      const uriMatch = (item.login?.uris ?? []).some((u) =>
-        getUriString(u).toLowerCase().includes(query),
-      );
-      return nameMatch || userMatch || uriMatch;
-    }
-    return true;
-  });
-
-  return { items, reusedSet, duplicateSet, malformedSet };
 }
 
 export function renderVaultItemsTable(
@@ -1062,6 +968,7 @@ async function runVaultEnhancementInner(
   }
 
   // 10.5 Rule-based Linter & Autofix
+  const lintTarget = options.dryRun && options.fix ? structuredClone(vaultData) : vaultData;
   const shouldRunLint = Boolean(
     options.lint ||
     options.fix ||
@@ -1074,10 +981,9 @@ async function runVaultEnhancementInner(
   if (shouldRunLint) {
     const lintConfig = loadEffectiveLintConfig(options);
     if (options.fix) {
-      const fixResult = applyLintFixes(vaultData, {
+      const fixResult = applyLintFixes(lintTarget, {
         config: lintConfig,
         unsafe: Boolean(options.fixUnsafe),
-        dryRun: Boolean(options.dryRun),
       });
       report.lintFixesApplied = fixResult.appliedCount;
       report.lint = fixResult.lintAfter;
@@ -1094,7 +1000,7 @@ async function runVaultEnhancementInner(
         }
       }
     } else {
-      report.lint = lintVault(vaultData, lintConfig);
+      report.lint = lintVault(lintTarget, lintConfig);
     }
 
     if ((options.lint || options.fix) && report.lint && !quiet) {
@@ -1208,26 +1114,7 @@ async function runVaultEnhancementInner(
     await pushThroughVendorCli({ options, vendor, vendorOriginal, vaultData, style, log });
   }
 
-  // 13. Export report (Markdown when .md, JSON otherwise)
-  if (options.exportReport) {
-    if (options.exportReport.toLowerCase().endsWith(".md")) {
-      writeReportFile(
-        options.exportReport,
-        formatMarkdownReport(report, healthAfter),
-        "summary report",
-        protectedReportPaths(options),
-      );
-    } else {
-      writeReportFile(
-        options.exportReport,
-        JSON.stringify(report, null, 2),
-        "summary report",
-        protectedReportPaths(options),
-      );
-    }
-    log(`${style.green("✔")} Summary report exported to ${options.exportReport}`);
-  }
-
+  // 13. Export reports
   if (options.sarif && report.lint) {
     const baselinePath = options.sarifBaseline;
     const baselineFingerprints = sarifBaselineFingerprints;
@@ -1247,7 +1134,7 @@ async function runVaultEnhancementInner(
       },
       properties: { category: rule.category, fixable: rule.fixable },
     }));
-    const fingerprintOf = createFindingFingerprinter(vaultData);
+    const fingerprintOf = createFindingFingerprinter(lintTarget);
     const sarifResults = report.lint.findings.map((finding) => {
       const fingerprint = fingerprintOf(finding);
       const baselineState = baselineFingerprints.has(fingerprint) ? "unchanged" : "new";
@@ -1319,6 +1206,14 @@ async function runVaultEnhancementInner(
         `  New findings: ${report.sarifNewFindingCount} (${report.sarifNewErrorCount} errors, ${report.sarifNewWarningCount} warnings)`,
       );
     }
+  }
+
+  if (options.exportReport) {
+    const content = options.exportReport.toLowerCase().endsWith(".md")
+      ? formatMarkdownReport(report, healthAfter)
+      : JSON.stringify(report, null, 2);
+    writeReportFile(options.exportReport, content, "summary report", protectedReportPaths(options));
+    log(`${style.green("✔")} Summary report exported to ${options.exportReport}`);
   }
 
   // 14. Output
@@ -1408,118 +1303,6 @@ async function pushThroughVendorCli(args: {
   log(
     `${style.green("✔")} Pushed to ${provider.displayName}: ${result.updated} updated, ${result.created} created, ${result.removed} moved to trash, ${result.newFolders} folder(s) created, ${result.updatedFolders} folder(s) renamed, ${result.removedFolders} folder(s) permanently deleted`,
   );
-}
-
-function readSarifBaselineFingerprints(filePath: string): Set<string> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readUtf8Text(filePath));
-  } catch (err) {
-    throw new Error(`Could not read SARIF baseline "${filePath}": ${(err as Error).message}`);
-  }
-  if (
-    !parsed ||
-    typeof parsed !== "object" ||
-    !Array.isArray((parsed as { runs?: unknown }).runs)
-  ) {
-    throw new Error(`Invalid SARIF baseline "${filePath}": expected a SARIF document with runs.`);
-  }
-  const fingerprints = new Set<string>();
-  for (const run of (parsed as { runs: unknown[] }).runs) {
-    if (!run || typeof run !== "object") continue;
-    const results = (run as { results?: unknown }).results;
-    if (!Array.isArray(results)) continue;
-    for (const result of results) {
-      if (!result || typeof result !== "object") continue;
-      const value = (result as { fingerprints?: Record<string, unknown> }).fingerprints?.[
-        "vaultlint/v1"
-      ];
-      if (typeof value === "string") fingerprints.add(value);
-    }
-  }
-  return fingerprints;
-}
-
-/**
- * Build a fingerprint function for one vault. Everything that needs to look at other items (ID
- * counts, first occurrence of an ID, ordinal among look-alike items) is indexed once, so computing
- * a fingerprint per finding is O(log n) instead of rescanning the whole vault each time.
- */
-function createFindingFingerprinter(
-  vaultData: VaultData,
-): (finding: LintResult["findings"][number]) => string {
-  const items = vaultData.items;
-  const idCounts = new Map<string, number>();
-  const firstIdIndex = new Map<string, number>();
-  items.forEach((candidate, index) => {
-    if (!candidate.id) return;
-    idCounts.set(candidate.id, (idCounts.get(candidate.id) ?? 0) + 1);
-    if (!firstIdIndex.has(candidate.id)) firstIdIndex.set(candidate.id, index);
-  });
-
-  const baseKeys: string[] = [];
-  const baseKeyOf = (item: VaultItem): string => {
-    const name = (item.name ?? "").trim().toLowerCase();
-    const username = (item.login?.username ?? "").trim().toLowerCase();
-    const host = extractDomainParts(getUriString(item.login?.uris?.[0])).hostname;
-    return `${name}\u0000${username}\u0000${host}`;
-  };
-  // Ascending item indices per (id scope, base key); built lazily because most vaults never need it.
-  let lookAlikes: Map<string, number[]> | undefined;
-  const scopeKey = (id: string | undefined, base: string) => `${id ? `id:${id}` : "none"}${base}`;
-  const occurrenceBefore = (
-    itemId: string | undefined,
-    base: string,
-    itemIndex: number,
-  ): number => {
-    if (!lookAlikes) {
-      lookAlikes = new Map();
-      items.forEach((candidate, index) => {
-        baseKeys[index] = baseKeyOf(candidate);
-        const key = scopeKey(candidate.id, baseKeys[index]);
-        const list = lookAlikes!.get(key);
-        if (list) list.push(index);
-        else lookAlikes!.set(key, [index]);
-      });
-    }
-    const list = lookAlikes.get(scopeKey(itemId, base));
-    if (!list) return 0;
-    let low = 0;
-    let high = list.length;
-    while (low < high) {
-      const mid = (low + high) >>> 1;
-      if (list[mid] < itemIndex) low = mid + 1;
-      else high = mid;
-    }
-    return low;
-  };
-
-  return (finding) => {
-    const item = items[finding.itemIndex];
-    const itemId = finding.itemId ?? item?.id;
-    const idCount = itemId ? (idCounts.get(itemId) ?? 0) : 0;
-    let identity: string;
-    if (itemId && idCount === 1) {
-      identity = `id:${itemId}`;
-    } else if (item) {
-      const base = baseKeyOf(item);
-      const occurrence = occurrenceBefore(itemId, base, finding.itemIndex);
-      // Preserve the existing stable-ID fingerprint for the first occurrence so adding a malformed
-      // duplicate ID does not make every prior finding appear new. Later occurrences include their
-      // metadata and ordinal so they cannot collapse into the first item's baseline fingerprint.
-      const firstIndex = itemId ? firstIdIndex.get(itemId) : undefined;
-      const firstIdOccurrence =
-        itemId && (firstIndex === undefined || firstIndex >= finding.itemIndex);
-      identity = firstIdOccurrence
-        ? `id:${itemId}`
-        : `composite:${itemId ? `id:${itemId}\u0000` : ""}${base}\u0000${occurrence}`;
-    } else {
-      identity = itemId ? `id:${itemId}` : `index:${finding.itemIndex}`;
-    }
-    return createHash("sha256")
-      .update(`vaultlint/v1\u0000${finding.ruleId}\u0000${identity}`)
-      .digest("hex");
-  };
 }
 
 /** Print rule-based lint findings grouped by severity (error, warning, hint). */

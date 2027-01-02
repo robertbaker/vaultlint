@@ -16,6 +16,7 @@ import { parseVaultAsync, VAULT_FORMATS } from "@vaultlint/vault-formats";
 import {
   buildVaultMigrationDecisionReport,
   previewVaultMigration,
+  resolveSelectedCandidateIndices,
   type MigrationConflictPreference,
   type VaultMigrationOptions,
 } from "@vaultlint/vault-ops";
@@ -467,12 +468,13 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                 </div>
                 <div class="space-y-2">
                   @for (candidate of result.candidates; track candidate.incomingIndex) {
+                    @let unavailable = candidateUnavailableReason(candidate);
                     <div class="vl-option-card space-y-2 p-3">
                       <label class="flex min-h-9 cursor-pointer items-start gap-2.5 text-sm">
                         <input
                           type="checkbox"
                           class="accent-primary mt-0.5 size-4 shrink-0"
-                          [disabled]="!candidateCanMerge(candidate)"
+                          [disabled]="!!unavailable"
                           [checked]="candidateSelected(candidate.incomingIndex)"
                           (change)="toggleCandidate(candidate.incomingIndex, $event)"
                         />
@@ -485,9 +487,9 @@ function buildFormatMatrix(): Array<{ provider: string; extensions: string[] }> 
                           </span>
                         </span>
                       </label>
-                      @if (!candidateCanMerge(candidate)) {
+                      @if (unavailable) {
                         <p class="text-warning-readable ml-6 text-xs">
-                          Several possible matches were found. This entry will be added separately.
+                          {{ unavailable }} This entry will be added separately.
                         </p>
                       }
                       @if (candidateSelected(candidate.incomingIndex)) {
@@ -607,6 +609,23 @@ export class MigrationPanelComponent {
   >({});
   protected readonly incoming = signal<VaultData | null>(null);
   protected readonly preview = signal<ReturnType<typeof previewVaultMigration> | null>(null);
+  private readonly selectedCandidates = computed(() => {
+    const preview = this.preview();
+    return preview
+      ? resolveSelectedCandidateIndices(preview, this.mergeOptions().mergeCandidateIndices)
+      : new Set<number>();
+  });
+  private readonly matchedCurrentIndices = computed(() => {
+    const preview = this.preview();
+    if (!preview) return new Set<number>();
+    const selected = this.selectedCandidates();
+    return new Set([
+      ...preview.matches.map((match) => match.currentIndex),
+      ...preview.candidates.flatMap((candidate) =>
+        selected.has(candidate.incomingIndex) ? [candidate.currentIndex] : [],
+      ),
+    ]);
+  });
   protected readonly error = signal("");
   protected readonly dragOver = signal(false);
   protected readonly parsing = signal(false);
@@ -668,11 +687,24 @@ export class MigrationPanelComponent {
   }
 
   protected candidateSelected(index: number): boolean {
-    return this.candidateSelections()[index] ?? false;
+    return this.selectedCandidates().has(index);
   }
 
-  protected candidateCanMerge(candidate: { reasons: string[] }): boolean {
-    return !candidate.reasons.some((reason) => reason.startsWith("ambiguous:"));
+  protected candidateUnavailableReason(candidate: {
+    incomingIndex: number;
+    currentIndex: number;
+    reasons: string[];
+  }): string | undefined {
+    if (candidate.reasons.some((reason) => reason.startsWith("ambiguous:"))) {
+      return "Several possible matches were found.";
+    }
+    if (
+      !this.candidateSelected(candidate.incomingIndex) &&
+      this.matchedCurrentIndices().has(candidate.currentIndex)
+    ) {
+      return "The current item is already matched.";
+    }
+    return undefined;
   }
 
   protected toggleCandidate(index: number, event: Event): void {
@@ -713,39 +745,24 @@ export class MigrationPanelComponent {
   }
 
   protected selectedAdditions(result: NonNullable<ReturnType<typeof this.preview>>): number {
-    const selected = new Set(this.mergeOptions().mergeCandidateIndices);
-    const usedCurrentIndices = new Set(result.matches.map((m) => m.currentIndex));
-    const effectiveMerged = new Set<number>();
-    for (const candidate of result.candidates) {
-      if (
-        selected.has(candidate.incomingIndex) &&
-        !usedCurrentIndices.has(candidate.currentIndex)
-      ) {
-        usedCurrentIndices.add(candidate.currentIndex);
-        effectiveMerged.add(candidate.incomingIndex);
-      }
-    }
+    const selected = this.selectedCandidates();
     return (
-      result.additions.length -
-      result.additionIndices.filter((index) => effectiveMerged.has(index)).length
+      result.additions.length - result.additionIndices.filter((index) => selected.has(index)).length
     );
   }
 
   protected hasChanges(result: NonNullable<ReturnType<typeof this.preview>>): boolean {
-    const selected = new Set([
-      ...result.matches.map((match) => match.incomingIndex),
-      ...result.candidates
-        .filter((candidate) => this.candidateSelected(candidate.incomingIndex))
-        .map((candidate) => candidate.incomingIndex),
-    ]);
-    const hasIncomingChoices = Object.entries(this.choices()).some(
-      ([index, fields]) =>
-        selected.has(Number(index)) && Object.values(fields).includes("incoming"),
+    return (
+      this.selectedAdditions(result) > 0 ||
+      this.selectedCandidates().size > 0 ||
+      result.matches.some(
+        (match) =>
+          match.fillsMissingFields ||
+          match.conflicts.some(
+            (field) => this.fieldChoice(match.incomingIndex, field) === "incoming",
+          ),
+      )
     );
-    const hasReviewedCandidate = result.candidates.some((candidate) =>
-      this.candidateSelected(candidate.incomingIndex),
-    );
-    return this.selectedAdditions(result) > 0 || hasIncomingChoices || hasReviewedCandidate;
   }
 
   private mergeOptions(): VaultMigrationOptions {

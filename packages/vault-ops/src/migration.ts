@@ -3,7 +3,10 @@ import {
   inferItemType,
   type VaultData,
   type VaultItem,
+  type VaultLogin,
 } from "@vaultlint/vault-schema";
+
+import { mergeMigrationCollections, mergeMigrationContainers } from "./migration-containers";
 
 export interface VaultMigrationMatch {
   currentIndex: number;
@@ -11,6 +14,7 @@ export interface VaultMigrationMatch {
   currentName: string;
   incomingName: string;
   conflicts: string[];
+  fillsMissingFields?: boolean;
   confidence: "high" | "medium" | "low";
   reasons: string[];
 }
@@ -34,12 +38,13 @@ export interface VaultMigrationOptions {
   defaultPreference?: MigrationConflictPreference;
 }
 
-function resolveSelectedCandidateIndices(
+/** Resolve reviewed candidates, reserving the existing items that have automatic matches. */
+export function resolveSelectedCandidateIndices(
   preview: VaultMigrationPreview,
   requestedIndices: readonly number[] | undefined,
 ): Set<number> {
   const requested = new Set(requestedIndices ?? []);
-  const usedCurrentIndices = new Set<number>();
+  const usedCurrentIndices = new Set(preview.matches.map((match) => match.currentIndex));
   const selected = new Set<number>();
   for (const candidate of preview.candidates) {
     if (!requested.has(candidate.incomingIndex) || usedCurrentIndices.has(candidate.currentIndex)) {
@@ -139,13 +144,18 @@ function itemConflicts(
   incoming: VaultItem,
   currentFolder: FolderNameResolver,
   incomingFolder: FolderNameResolver,
+  collectionIdMap: ReadonlyMap<string, string>,
 ): string[] {
   const fields: Array<[string, unknown, unknown]> = [
     ["name", current.name, incoming.name],
     ["type", current.type, incoming.type],
     // Folder IDs are vault-local; compare names so identical folders do not look like conflicts.
     ["folder", currentFolder(current), incomingFolder(incoming)],
-    ["collections", current.collectionIds, incoming.collectionIds],
+    [
+      "collections",
+      current.collectionIds,
+      remapCollectionIds(incoming.collectionIds, collectionIdMap),
+    ],
     ["favorite", current.favorite, incoming.favorite],
     ["username", current.login?.username, incoming.login?.username],
     ["password", current.login?.password, incoming.login?.password],
@@ -173,10 +183,75 @@ function itemConflicts(
     .map((entry) => entry[0]);
 }
 
+function remapCollectionIds(
+  ids: VaultItem["collectionIds"],
+  collectionIdMap: ReadonlyMap<string, string>,
+): VaultItem["collectionIds"] {
+  return ids?.map((id) => (id ? (collectionIdMap.get(id) ?? id) : id)) ?? ids;
+}
+
+function pickMissingFields<T extends object>(
+  current: T | undefined,
+  incoming: T,
+  keys: readonly (keyof T)[],
+): Partial<T> {
+  const fields: Partial<T> = {};
+  for (const key of keys) {
+    if (current?.[key] === undefined && incoming[key] !== undefined) {
+      fields[key] = incoming[key];
+    }
+  }
+  return fields;
+}
+
+function getMissingFields(
+  current: VaultItem,
+  incoming: VaultItem,
+): { item: Partial<VaultItem>; login?: Partial<VaultLogin> } {
+  const item = pickMissingFields(current, incoming, [
+    "name",
+    "notes",
+    "fields",
+    "type",
+    "favorite",
+    "card",
+    "identity",
+    "passwordHistory",
+    "secureNote",
+    "folderId",
+  ]);
+  if (current.collectionIds === undefined && incoming.collectionIds?.length) {
+    item.collectionIds = incoming.collectionIds;
+  }
+  const login = incoming.login
+    ? pickMissingFields(current.login, incoming.login, [
+        "username",
+        "password",
+        "totp",
+        "fido",
+        "fido2Credentials",
+        "uris",
+      ])
+    : undefined;
+  return {
+    item,
+    login: login && (!current.login || Object.keys(login).length > 0) ? login : undefined,
+  };
+}
+
 /** Compare an incoming export to the current vault without changing either input. */
 export function previewVaultMigration(
   current: VaultData,
   incoming: VaultData,
+): VaultMigrationPreview {
+  const collectionIdMap = mergeMigrationCollections({ collections: current.collections }, incoming);
+  return buildMigrationPreview(current, incoming, collectionIdMap);
+}
+
+function buildMigrationPreview(
+  current: VaultData,
+  incoming: VaultData,
+  collectionIdMap: ReadonlyMap<string, string>,
 ): VaultMigrationPreview {
   const currentFolder = folderNameResolver(current);
   const incomingFolder = folderNameResolver(incoming);
@@ -263,16 +338,19 @@ export function previewVaultMigration(
       currentIndex: number,
       confidence: VaultMigrationMatch["confidence"],
       reasons: string[],
-    ) =>
+    ) => {
+      const missing = getMissingFields(existing, item);
       target.push({
         currentIndex,
         incomingIndex,
         currentName: existing.name || "(Unnamed)",
         incomingName: item.name || "(Unnamed)",
-        conflicts: itemConflicts(existing, item, currentFolder, incomingFolder),
+        conflicts: itemConflicts(existing, item, currentFolder, incomingFolder, collectionIdMap),
+        fillsMissingFields: Object.keys(missing.item).length > 0 || missing.login !== undefined,
         confidence,
         reasons,
       });
+    };
 
     if (highMatches.length === 1) {
       const hit = highMatches[0];
@@ -310,64 +388,19 @@ export function previewVaultMigration(
   };
 }
 
-/** Add only entries without an identity match; existing records remain untouched. */
+/** Add new entries and merge fields into automatic matches and selected review candidates. */
 export function mergeVaultMigration(
   current: VaultData,
   incoming: VaultData,
   optionsOrPreference: MigrationConflictPreference | VaultMigrationOptions = "current",
 ): VaultData {
-  const preview = previewVaultMigration(current, incoming);
   const options =
     typeof optionsOrPreference === "string"
       ? { defaultPreference: optionsOrPreference }
       : optionsOrPreference;
   const merged = structuredClone(current);
-  const usedFolderIds = new Set((merged.folders ?? []).map((folder) => folder.id));
-  const folderIdMap = new Map<string, string>();
-  for (const folder of incoming.folders ?? []) {
-    // Reuse an existing folder with the same name instead of creating a duplicate.
-    const sameName = merged.folders?.find((candidate) => candidate.name === folder.name);
-    if (sameName) {
-      folderIdMap.set(folder.id, sameName.id);
-      continue;
-    }
-    if (usedFolderIds.has(folder.id)) {
-      const existing = merged.folders?.find((candidate) => candidate.id === folder.id);
-      if (existing?.name === folder.name) folderIdMap.set(folder.id, folder.id);
-      else {
-        let nextId = `migration-${folder.id}`;
-        let suffix = 2;
-        while (usedFolderIds.has(nextId)) nextId = `migration-${folder.id}-${suffix++}`;
-        folderIdMap.set(folder.id, nextId);
-        usedFolderIds.add(nextId);
-        merged.folders = [...(merged.folders ?? []), { ...folder, id: nextId }];
-      }
-    } else {
-      usedFolderIds.add(folder.id);
-      folderIdMap.set(folder.id, folder.id);
-      merged.folders = [...(merged.folders ?? []), structuredClone(folder)];
-    }
-  }
-  const usedCollectionIds = new Set((merged.collections ?? []).map((collection) => collection.id));
-  const collectionIdMap = new Map<string, string>();
-  for (const collection of incoming.collections ?? []) {
-    if (usedCollectionIds.has(collection.id)) {
-      const existing = merged.collections?.find((candidate) => candidate.id === collection.id);
-      if (existing?.name === collection.name) collectionIdMap.set(collection.id, collection.id);
-      else {
-        let nextId = `migration-${collection.id}`;
-        let suffix = 2;
-        while (usedCollectionIds.has(nextId)) nextId = `migration-${collection.id}-${suffix++}`;
-        collectionIdMap.set(collection.id, nextId);
-        usedCollectionIds.add(nextId);
-        merged.collections = [...(merged.collections ?? []), { ...collection, id: nextId }];
-      }
-    } else {
-      usedCollectionIds.add(collection.id);
-      collectionIdMap.set(collection.id, collection.id);
-      merged.collections = [...(merged.collections ?? []), structuredClone(collection)];
-    }
-  }
+  const { folderIdMap, collectionIdMap } = mergeMigrationContainers(merged, incoming);
+  const preview = buildMigrationPreview(current, incoming, collectionIdMap);
   const selectedCandidateIndices = resolveSelectedCandidateIndices(
     preview,
     options.mergeCandidateIndices,
@@ -383,55 +416,15 @@ export function mergeVaultMigration(
   for (const match of selectedMatches) {
     const target = merged.items[match.currentIndex];
     const source = incoming.items[match.incomingIndex];
-    if (target.name === undefined && source.name !== undefined) target.name = source.name;
-    if (target.notes === undefined && source.notes !== undefined) target.notes = source.notes;
-    if (target.fields === undefined && source.fields !== undefined) {
-      target.fields = structuredClone(source.fields);
+    const missing = structuredClone(getMissingFields(target, source));
+    if (missing.item.folderId) {
+      missing.item.folderId = folderIdMap.get(missing.item.folderId) ?? missing.item.folderId;
     }
-    if (target.type === undefined && source.type !== undefined) target.type = source.type;
-    if (target.favorite === undefined && source.favorite !== undefined)
-      target.favorite = source.favorite;
-    if (target.card === undefined && source.card !== undefined)
-      target.card = structuredClone(source.card);
-    if (target.identity === undefined && source.identity !== undefined)
-      target.identity = structuredClone(source.identity);
-    if (target.passwordHistory === undefined && source.passwordHistory !== undefined) {
-      target.passwordHistory = structuredClone(source.passwordHistory);
+    if (missing.item.collectionIds) {
+      missing.item.collectionIds = remapCollectionIds(missing.item.collectionIds, collectionIdMap);
     }
-    if (target.secureNote === undefined && source.secureNote !== undefined) {
-      target.secureNote = structuredClone(source.secureNote);
-    }
-    if (target.folderId === undefined && source.folderId !== undefined) {
-      target.folderId = source.folderId
-        ? (folderIdMap.get(source.folderId) ?? source.folderId)
-        : source.folderId;
-    }
-    if (!target.login && source.login) target.login = {};
-    if (target.login && source.login) {
-      if (target.login.username === undefined && source.login.username !== undefined)
-        target.login.username = source.login.username;
-      if (target.login.password === undefined && source.login.password !== undefined)
-        target.login.password = source.login.password;
-      if (target.login.totp === undefined && source.login.totp !== undefined)
-        target.login.totp = source.login.totp;
-      if (target.login.fido === undefined && source.login.fido !== undefined)
-        target.login.fido = structuredClone(source.login.fido);
-      if (
-        target.login.fido2Credentials === undefined &&
-        source.login.fido2Credentials !== undefined
-      ) {
-        target.login.fido2Credentials = structuredClone(source.login.fido2Credentials);
-      }
-      if (target.login.uris === undefined && source.login.uris !== undefined) {
-        target.login.uris = structuredClone(source.login.uris);
-      }
-    }
-    if (source.collectionIds?.length) {
-      const importedIds = source.collectionIds.map((id) =>
-        id ? (collectionIdMap.get(id) ?? id) : id,
-      );
-      if (target.collectionIds === undefined) target.collectionIds = importedIds;
-    }
+    Object.assign(target, missing.item);
+    if (missing.login) Object.assign((target.login ??= {}), missing.login);
     const currentPassword = target.login?.password;
     for (const field of match.conflicts) {
       if (incomingChoice(match, field) === "incoming") {
@@ -443,9 +436,7 @@ export function mergeVaultMigration(
             : source.folderId;
         } else if (field === "favorite") target.favorite = source.favorite;
         else if (field === "collections") {
-          target.collectionIds = source.collectionIds?.map((id) =>
-            id ? (collectionIdMap.get(id) ?? id) : id,
-          );
+          target.collectionIds = remapCollectionIds(source.collectionIds, collectionIdMap);
         } else if (field === "notes") target.notes = source.notes;
         else if (field === "custom fields") target.fields = structuredClone(source.fields);
         else if (field === "card") target.card = structuredClone(source.card);
@@ -501,9 +492,7 @@ export function mergeVaultMigration(
     if (item.id) usedItemIds.add(item.id);
     if (item.folderId) item.folderId = folderIdMap.get(item.folderId) ?? item.folderId;
     if (item.collectionIds) {
-      item.collectionIds = item.collectionIds.map((id) =>
-        id ? (collectionIdMap.get(id) ?? id) : id,
-      );
+      item.collectionIds = remapCollectionIds(item.collectionIds, collectionIdMap);
     }
   }
   merged.items = [...merged.items, ...items];

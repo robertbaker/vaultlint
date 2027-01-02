@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { previewVaultMigration } from "@vaultlint/vault-ops";
 import type { VaultData } from "@vaultlint/vault-schema";
 import { describe, expect, it, vi } from "vitest";
 
@@ -19,6 +20,33 @@ function bitwardenJson(name: string): string {
 }
 
 describe("MigrationPanelComponent", () => {
+  it("enables Apply when an exact match fills a missing field", () => {
+    TestBed.configureTestingModule({ imports: [MigrationPanelComponent] });
+    const fixture = TestBed.createComponent(MigrationPanelComponent);
+    const item = {
+      id: "entry",
+      name: "Example",
+      login: { username: "example", uris: ["https://example.com"] },
+    };
+    const current: VaultData = { items: [item] };
+    const incoming: VaultData = { items: [{ ...item, notes: "Imported note" }] };
+    fixture.componentRef.setInput("current", current);
+    fixture.detectChanges();
+    const preview = previewVaultMigration(current, incoming);
+    const component = fixture.componentInstance as unknown as {
+      preview: { set(value: typeof preview): void };
+    };
+    component.preview.set(preview);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const apply = Array.from(element.querySelectorAll<HTMLButtonElement>("button")).find((button) =>
+      button.textContent.includes("Apply migration"),
+    );
+    expect(apply?.disabled).toBe(false);
+    expect(apply?.textContent).toContain("0 new items");
+  });
+
   it("keeps a slower earlier file parse from replacing the latest selection", async () => {
     TestBed.configureTestingModule({ imports: [MigrationPanelComponent] });
     const fixture = TestBed.createComponent(MigrationPanelComponent);

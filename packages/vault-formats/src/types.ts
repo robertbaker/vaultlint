@@ -60,6 +60,7 @@ export interface ExportVaultOptions {
 export interface VaultParseContext {
   text?: string;
   bytes?: Uint8Array;
+  zipEntries?: ReadonlyMap<string, Uint8Array>;
   json?: unknown;
   fileName?: string;
 }

@@ -1,6 +1,7 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
 import { BRAND_LICENSE, BRAND_LINKS, BRAND_TAGLINE, TRADEMARK_NOTICE } from "@vaultlint/brand";
+
 import LogoMark from "./LogoMark.astro";
 
 const year = new Date().getFullYear();
@@ -13,7 +14,13 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
 <div class="vl-site-footer">
   <div class="vl-site-footer-inner">
-    <p class="vl-site-footer-brand"><LogoMark class="vl-fmark" /><span>vault<em>lint</em></span><small>{BRAND_TAGLINE.join(" ")}</small></p>
+    <p class="vl-site-footer-brand">
+      <LogoMark class="vl-fmark" />
+      <span>
+        vault<em>lint</em>
+      </span>
+      <small>{BRAND_TAGLINE.join(" ")}</small>
+    </p>
     <p class="vl-site-footer-links">
       <a href={`${base}security/privacy-policy/`}>Privacy Policy</a>
       <span aria-hidden="true">·</span>

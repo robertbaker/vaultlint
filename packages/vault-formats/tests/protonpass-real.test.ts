@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { parseVault } from "../src/index";
+import { parseCsvRecords } from "../src/csv";
+import { exportVault, parseVault } from "../src/index";
 
 // Shape from bitwarden/clients libs/importer/src/importers/protonpass/types/protonpass-json-type.ts
 // and protonpass-json-importer.ts: username = itemUsername, falling back to itemEmail; alias items
@@ -69,4 +70,23 @@ test("Proton Pass alias item exposes aliasEmail as username", () => {
     ]),
   ).vault.items[0];
   expect(item.login?.username).toBe("foo.bar@passmail.net");
+});
+
+test("Proton Pass CSV preserves a cleared username and keeps secondary email on unchanged items", () => {
+  const header = "type,name,url,email,username,password,totp,vault";
+  const fallbackLogin =
+    "login,Example,https://example.test,fallback@example.test,,example,,Personal";
+  const explicitLogin =
+    "login,Second,https://example.test,other@example.test,user,example,,Personal";
+  const { vault } = parseVault([header, fallbackLogin, explicitLogin].join("\n"));
+  expect(vault.items[0].login?.username).toBe("fallback@example.test");
+  vault.items[0].login!.username = "";
+
+  const exported = exportVault(vault, "protonpass-csv");
+  const { records } = parseCsvRecords(exported.content as string);
+  expect(records[0].email).toBe("");
+  expect(records[1].email).toBe("other@example.test");
+  const items = parseVault(exported.content).vault.items;
+  expect(items[0].login?.username ?? "").toBe("");
+  expect(items[1].login?.username).toBe("user");
 });
