@@ -1,6 +1,6 @@
 import { Component, type ElementRef, input, output, viewChild } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
 
 import type { ToastItem } from "../../core/vault.models";
 

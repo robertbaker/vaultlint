@@ -1,4 +1,5 @@
 import { effect, inject, Injectable, signal } from "@angular/core";
+import { indexedDbTransaction, openIndexedDb } from "@r5industries/shared/browser";
 
 import { BROWSER_STORAGE } from "./storage.token";
 import { VaultStoreService, type VaultRecoverySnapshot } from "./vault-store.service";
@@ -260,60 +261,43 @@ export class VaultDraftService {
 
   private async getRecord(): Promise<EncryptedVaultDraft | null> {
     const db = await this.openDatabase();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, "readonly");
-      const request = transaction.objectStore(STORE_NAME).get(DRAFT_KEY) as IDBRequest<
-        EncryptedVaultDraft | undefined
-      >;
-      transaction.oncomplete = () => {
-        db.close();
-        resolve(request.result ?? null);
-      };
-      transaction.onerror = () => {
-        db.close();
-        reject(transaction.error ?? new Error("Unable to read local recovery draft"));
-      };
-      transaction.onabort = () => {
-        db.close();
-        reject(transaction.error ?? new Error("Unable to read local recovery draft"));
-      };
-    });
+    const record = await indexedDbTransaction(
+      db,
+      STORE_NAME,
+      "readonly",
+      (store) => store.get(DRAFT_KEY) as IDBRequest<EncryptedVaultDraft | undefined>,
+      { failed: "Unable to read local recovery draft" },
+    ).finally(() => db.close());
+    return record ?? null;
   }
 
   private async writeDraft(record: EncryptedVaultDraft): Promise<void> {
     const db = await this.openDatabase();
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, "readwrite");
-      transaction.objectStore(STORE_NAME).put(record, DRAFT_KEY);
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error("Draft write failed"));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Draft write failed"));
-    }).finally(() => db.close());
+    await indexedDbTransaction(
+      db,
+      STORE_NAME,
+      "readwrite",
+      (store) => void store.put(record, DRAFT_KEY),
+      { failed: "Draft write failed" },
+    ).finally(() => db.close());
   }
 
   private async deleteDraft(): Promise<void> {
     if (!this.isSupported()) return;
     const db = await this.openDatabase();
-    await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, "readwrite");
-      transaction.objectStore(STORE_NAME).delete(DRAFT_KEY);
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error("Draft removal failed"));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Draft removal failed"));
-    }).finally(() => db.close());
+    await indexedDbTransaction(
+      db,
+      STORE_NAME,
+      "readwrite",
+      (store) => void store.delete(DRAFT_KEY),
+      { failed: "Draft removal failed" },
+    ).finally(() => db.close());
   }
 
   private openDatabase(): Promise<IDBDatabase> {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-          request.result.createObjectStore(STORE_NAME);
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error ?? new Error("Local recovery is unavailable"));
-      request.onblocked = () => reject(new Error("Local recovery database is blocked"));
+    return openIndexedDb(DATABASE_NAME, DATABASE_VERSION, STORE_NAME, {
+      failed: "Local recovery is unavailable",
+      blocked: "Local recovery database is blocked",
     });
   }
 }

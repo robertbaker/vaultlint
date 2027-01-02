@@ -96,6 +96,8 @@ jobs:
 
       - name: Set up Bun and install dependencies
         uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
         if: steps.gate.outputs.release == 'true'
 
       - name: Release

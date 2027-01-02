@@ -1,10 +1,10 @@
 import { Component, computed, input, linkedSignal, output } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmEmptyImports } from "@spartan-ng/helm/empty";
-import { HlmWarningBox } from "@ui/components/warning-box";
+import { HlmWarningBox } from "@r5industries/spartan-ui/components/warning-box";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmEmptyImports } from "@r5industries/spartan-ui/helm/empty";
 import { getUriString } from "@vaultlint/vault-schema";
 
 import type { DuplicateGroup } from "../../core/vault.models";

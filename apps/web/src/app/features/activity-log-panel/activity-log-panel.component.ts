@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmEmptyImports } from "@spartan-ng/helm/empty";
-import { SearchBoxComponent } from "@ui/blocks/search-box";
+import { SearchBoxComponent } from "@r5industries/spartan-ui/blocks/search-box";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmEmptyImports } from "@r5industries/spartan-ui/helm/empty";
 
 import { VaultStoreService } from "../../core/vault-store.service";
 import type { AuditLogEntry } from "../../core/vault.models";

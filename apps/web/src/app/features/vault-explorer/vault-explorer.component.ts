@@ -22,13 +22,14 @@ import {
   matStarRound,
   matSwapVertRound,
 } from "@ng-icons/material-symbols/round";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmEmptyImports } from "@spartan-ng/helm/empty";
-import { HlmInputImports } from "@spartan-ng/helm/input";
-import { HlmKbdImports } from "@spartan-ng/helm/kbd";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
-import { HlmTableImports } from "@spartan-ng/helm/table";
+import { SearchBoxComponent } from "@r5industries/spartan-ui/blocks/search-box";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmEmptyImports } from "@r5industries/spartan-ui/helm/empty";
+import { HlmInputImports } from "@r5industries/spartan-ui/helm/input";
+import { HlmKbdImports } from "@r5industries/spartan-ui/helm/kbd";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
+import { HlmTableImports } from "@r5industries/spartan-ui/helm/table";
 import {
   type ColumnDef,
   createColumnHelper,
@@ -45,7 +46,6 @@ import {
   type SortingState,
   tableFeatures,
 } from "@tanstack/angular-table";
-import { SearchBoxComponent } from "@ui/blocks/search-box";
 import type { VaultFolder } from "@vaultlint/vault-schema";
 
 import type { ExplorerFilterMode, ExplorerRow, ExplorerTypeFilter } from "../../core/vault.models";

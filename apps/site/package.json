@@ -8,17 +8,17 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "astro sync && tsc --noEmit --runExternalCode"
+    "tailwind:sources": "r5i-tailwind-sources",
+    "typecheck": "r5i-tailwind-sources --check && astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
     "@iconify-json/material-symbols": "^1.2.103",
+    "@r5industries/starwind-ui": "3.17.1",
     "@vaultlint/brand": "workspace:*",
     "astro": "^7.5.5",
     "astro-icon": "^1.2.0",
-    "satteri": "0.12.0",
-    "tailwind-merge": "^3.7.3",
-    "tailwind-variants": "^4.2.2"
+    "satteri": "0.12.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -23,14 +23,15 @@ import {
   matTuneRound,
   matWarningRound,
 } from "@ng-icons/material-symbols/round";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmInputImports } from "@spartan-ng/helm/input";
-import { HlmLabelImports } from "@spartan-ng/helm/label";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
-import { HlmTextareaImports } from "@spartan-ng/helm/textarea";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmInputImports } from "@r5industries/spartan-ui/helm/input";
+import { HlmLabelImports } from "@r5industries/spartan-ui/helm/label";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
+import { HlmTextareaImports } from "@r5industries/spartan-ui/helm/textarea";
 import {
   AI_PROVIDER_REGISTRY,
+  assistantTableFileName,
   assistantTableToCsv,
   isNonLocalAiEndpoint,
   type AiProviderId,
@@ -207,11 +208,9 @@ export class AssistantPanelComponent {
   protected downloadTableCsv(table: AssistantTable): void {
     const csv = assistantTableToCsv(table);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const slug =
-      table.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "vaultlint-table";
-    downloadBlob(blob, `${slug}.csv`);
+    downloadBlob(
+      blob,
+      assistantTableFileName(table.title, { fallback: "vaultlint-table", extension: "csv" }),
+    );
   }
 }

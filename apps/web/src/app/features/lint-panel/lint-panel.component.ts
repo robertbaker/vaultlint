@@ -1,14 +1,14 @@
 import { Component, computed, inject, input, OnInit, output, signal } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { matBuildRound, matErrorRound } from "@ng-icons/material-symbols/round";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmButtonGroupImports } from "@spartan-ng/helm/button-group";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmEmptyImports } from "@spartan-ng/helm/empty";
-import { HlmInputImports } from "@spartan-ng/helm/input";
-import { HlmLabelImports } from "@spartan-ng/helm/label";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { buttonVariants, HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmButtonGroupImports } from "@r5industries/spartan-ui/helm/button-group";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmEmptyImports } from "@r5industries/spartan-ui/helm/empty";
+import { HlmInputImports } from "@r5industries/spartan-ui/helm/input";
+import { HlmLabelImports } from "@r5industries/spartan-ui/helm/label";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
 import {
   LINT_RULE_MAP,
   LINT_RULES,

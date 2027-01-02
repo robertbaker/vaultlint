@@ -11,10 +11,10 @@ import {
   viewChild,
 } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmButtonGroupImports } from "@spartan-ng/helm/button-group";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmButtonGroupImports } from "@r5industries/spartan-ui/helm/button-group";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
 import { BRAND_LINKS } from "@vaultlint/brand";
 import type { VaultFormatId } from "@vaultlint/vault-formats";
 import { VAULT_FORMATS } from "@vaultlint/vault-formats/metadata";

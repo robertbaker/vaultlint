@@ -1,11 +1,11 @@
 import { Component, computed, input, model, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmLabelImports } from "@spartan-ng/helm/label";
-import { HlmNativeSelectImports } from "@spartan-ng/helm/native-select";
-import { HlmProgressImports } from "@spartan-ng/helm/progress";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmLabelImports } from "@r5industries/spartan-ui/helm/label";
+import { HlmNativeSelectImports } from "@r5industries/spartan-ui/helm/native-select";
+import { HlmProgressImports } from "@r5industries/spartan-ui/helm/progress";
 
 import type {
   InvalidUriInfo,

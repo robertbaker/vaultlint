@@ -1,7 +1,7 @@
 import { Component, computed, input, output, signal } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { buttonVariants, HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
+import { buttonVariants, HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
 
 import { parseErrorMessage } from "../../core/parse-error";
 import type { VendorCliId, VendorCliProviderInfo } from "../../core/vault.models";

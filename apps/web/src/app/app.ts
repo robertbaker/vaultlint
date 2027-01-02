@@ -12,13 +12,16 @@ import {
   viewChild,
 } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmAlertImports } from "@spartan-ng/helm/alert";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmKbdImports } from "@spartan-ng/helm/kbd";
-import { HlmTabsImports } from "@spartan-ng/helm/tabs";
-import { ConfirmDialogComponent, ConfirmDialogData } from "@ui/blocks/confirm-dialog";
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from "@r5industries/spartan-ui/blocks/confirm-dialog";
+import { HlmAlertImports } from "@r5industries/spartan-ui/helm/alert";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmKbdImports } from "@r5industries/spartan-ui/helm/kbd";
+import { HlmTabsImports } from "@r5industries/spartan-ui/helm/tabs";
 import {
   BRAND_LICENSE,
   BRAND_LINKS,

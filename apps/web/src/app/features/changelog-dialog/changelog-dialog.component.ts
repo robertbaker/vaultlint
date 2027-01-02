@@ -1,13 +1,13 @@
 import { Component, computed, inject, input, output, signal, viewChild } from "@angular/core";
 import { NgIcon } from "@ng-icons/core";
-import { HlmAlertImports } from "@spartan-ng/helm/alert";
-import { HlmBadgeImports } from "@spartan-ng/helm/badge";
-import { HlmButtonImports } from "@spartan-ng/helm/button";
-import { HlmCardImports } from "@spartan-ng/helm/card";
-import { HlmEmptyImports } from "@spartan-ng/helm/empty";
-import { HlmSkeletonImports } from "@spartan-ng/helm/skeleton";
-import { ModalDialogComponent } from "@ui/blocks/modal-dialog";
-import { SearchBoxComponent } from "@ui/blocks/search-box";
+import { ModalDialogComponent } from "@r5industries/spartan-ui/blocks/modal-dialog";
+import { SearchBoxComponent } from "@r5industries/spartan-ui/blocks/search-box";
+import { HlmAlertImports } from "@r5industries/spartan-ui/helm/alert";
+import { HlmBadgeImports } from "@r5industries/spartan-ui/helm/badge";
+import { HlmButtonImports } from "@r5industries/spartan-ui/helm/button";
+import { HlmCardImports } from "@r5industries/spartan-ui/helm/card";
+import { HlmEmptyImports } from "@r5industries/spartan-ui/helm/empty";
+import { HlmSkeletonImports } from "@r5industries/spartan-ui/helm/skeleton";
 
 import {
   CHANGELOG_CACHE_KEY,

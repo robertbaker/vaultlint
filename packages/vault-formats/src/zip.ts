@@ -1,5 +1,7 @@
 /** Minimal zero-dependency ZIP reader & store-mode writer for 1Password .1pux archives. */
 
+import { crc32, inflateRaw, writeStoredZip, ZipLimitError } from "@r5industries/zip";
+
 const MAX_ZIP_ENTRIES = 10_000;
 const MAX_ZIP_ENTRY_SIZE = 128 * 1024 * 1024;
 const MAX_ZIP_TOTAL_SIZE = 256 * 1024 * 1024;
@@ -13,26 +15,6 @@ interface ZipEntryDescriptor {
   dataStart: number;
 }
 
-const CRC32_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let j = 0; j < 8; j++) {
-      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    }
-    table[i] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (let i = 0; i < bytes.length; i++) {
-    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
 export function isZipBytes(bytes: Uint8Array): boolean {
   return (
     bytes.length >= 4 &&
@@ -44,38 +26,14 @@ export function isZipBytes(bytes: Uint8Array): boolean {
 }
 
 async function inflateRawBytes(compressed: Uint8Array, maxOutputSize: number): Promise<Uint8Array> {
-  if (typeof DecompressionStream !== "undefined") {
-    const stream = new DecompressionStream("deflate-raw");
-    const writer = stream.writable.getWriter();
-    const copy = new Uint8Array(compressed.length);
-    copy.set(compressed);
-    // Write and read concurrently: awaiting the write before reading deadlocks once the output
-    // exceeds the stream's internal buffer (backpressure), hanging on larger entries.
-    const pump = writer.write(copy).then(() => writer.close());
-    pump.catch(() => {});
-    const reader = stream.readable.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      total += value.length;
-      if (total > maxOutputSize) {
-        await reader.cancel();
-        throw new Error("ZIP entry exceeds the maximum supported uncompressed size.");
-      }
+  try {
+    return await inflateRaw(compressed, maxOutputSize);
+  } catch (error) {
+    if (error instanceof ZipLimitError) {
+      throw new Error("ZIP entry exceeds the maximum supported uncompressed size.");
     }
-    await pump;
-    const out = new Uint8Array(total);
-    let offset = 0;
-    for (const c of chunks) {
-      out.set(c, offset);
-      offset += c.length;
-    }
-    return out;
+    throw error;
   }
-  throw new Error("Deflate decompression is not supported in this runtime.");
 }
 
 function readUint16LE(bytes: Uint8Array, offset: number): number {
@@ -216,14 +174,6 @@ function validateEntryBytes(entry: ZipEntryDescriptor, data: Uint8Array): Uint8A
   return data;
 }
 
-function writeUint16LE(view: DataView, offset: number, val: number): void {
-  view.setUint16(offset, val & 0xffff, true);
-}
-
-function writeUint32LE(view: DataView, offset: number, val: number): void {
-  view.setUint32(offset, val >>> 0, true);
-}
-
 /** Synchronously read stored (method 0) entries from a ZIP archive; throws if compressed. */
 const syncEntryCache = new WeakMap<Uint8Array, Map<string, Uint8Array>>();
 
@@ -286,8 +236,6 @@ export async function readZipEntries(bytes: Uint8Array): Promise<Map<string, Uin
 /** Create a valid Store-mode (uncompressed) ZIP archive from named UTF-8/binary entries. */
 export function createZipArchive(files: Record<string, string | Uint8Array>): Uint8Array {
   const encoder = new TextEncoder();
-  const localParts: Uint8Array[] = [];
-  const cdParts: Uint8Array[] = [];
   let offset = 0;
 
   const entries = Object.entries(files);
@@ -295,84 +243,26 @@ export function createZipArchive(files: Record<string, string | Uint8Array>): Ui
     throw new Error("ZIP archive exceeds the maximum supported entry count.");
   }
   let totalUncompressed = 0;
-  for (const [name, content] of entries) {
-    const nameBytes = encoder.encode(name);
-    const dataBytes = typeof content === "string" ? encoder.encode(content) : content;
-    totalUncompressed += dataBytes.length;
+  let directorySize = 0;
+  const checked = entries.map(([name, content]) => {
+    const nameLength = encoder.encode(name).length;
+    const data = typeof content === "string" ? encoder.encode(content) : content;
+    totalUncompressed += data.length;
     if (
-      nameBytes.length === 0 ||
-      nameBytes.length > 0xffff ||
-      dataBytes.length > MAX_ZIP_ENTRY_SIZE ||
+      nameLength === 0 ||
+      nameLength > 0xffff ||
+      data.length > MAX_ZIP_ENTRY_SIZE ||
       totalUncompressed > MAX_ZIP_TOTAL_SIZE ||
-      offset + dataBytes.length + 30 + nameBytes.length > 0xffffffff
+      offset + data.length + 30 + nameLength > 0xffffffff
     ) {
       throw new Error("ZIP archive exceeds the maximum supported size.");
     }
-    const checksum = crc32(dataBytes);
-
-    const lfh = new Uint8Array(30 + nameBytes.length);
-    const lfhView = new DataView(lfh.buffer);
-    writeUint32LE(lfhView, 0, 0x04034b50);
-    writeUint16LE(lfhView, 4, 20); // version needed
-    writeUint16LE(lfhView, 6, 0x0800); // UTF-8
-    writeUint16LE(lfhView, 8, 0); // store
-    writeUint16LE(lfhView, 10, 0);
-    writeUint16LE(lfhView, 12, 0);
-    writeUint32LE(lfhView, 14, checksum);
-    writeUint32LE(lfhView, 18, dataBytes.length);
-    writeUint32LE(lfhView, 22, dataBytes.length);
-    writeUint16LE(lfhView, 26, nameBytes.length);
-    writeUint16LE(lfhView, 28, 0);
-    lfh.set(nameBytes, 30);
-
-    localParts.push(lfh, dataBytes);
-
-    const cdh = new Uint8Array(46 + nameBytes.length);
-    const cdhView = new DataView(cdh.buffer);
-    writeUint32LE(cdhView, 0, 0x02014b50);
-    writeUint16LE(cdhView, 4, 20);
-    writeUint16LE(cdhView, 6, 20);
-    writeUint16LE(cdhView, 8, 0x0800);
-    writeUint16LE(cdhView, 10, 0);
-    writeUint16LE(cdhView, 12, 0);
-    writeUint16LE(cdhView, 14, 0);
-    writeUint32LE(cdhView, 16, checksum);
-    writeUint32LE(cdhView, 20, dataBytes.length);
-    writeUint32LE(cdhView, 24, dataBytes.length);
-    writeUint16LE(cdhView, 28, nameBytes.length);
-    writeUint16LE(cdhView, 30, 0);
-    writeUint16LE(cdhView, 32, 0);
-    writeUint16LE(cdhView, 34, 0);
-    writeUint16LE(cdhView, 36, 0);
-    writeUint32LE(cdhView, 38, 0);
-    writeUint32LE(cdhView, 42, offset);
-    cdh.set(nameBytes, 46);
-
-    cdParts.push(cdh);
-    offset += lfh.length + dataBytes.length;
-  }
-
-  const cdSize = cdParts.reduce((sum, p) => sum + p.length, 0);
-  if (offset + cdSize > 0xffffffff || entries.length > 0xffff) {
+    offset += 30 + nameLength + data.length;
+    directorySize += 46 + nameLength;
+    return { name, data };
+  });
+  if (offset + directorySize > 0xffffffff || entries.length > 0xffff) {
     throw new Error("ZIP archive exceeds the maximum supported ZIP32 size.");
   }
-  const eocd = new Uint8Array(22);
-  const eocdView = new DataView(eocd.buffer);
-  writeUint32LE(eocdView, 0, 0x06054b50);
-  writeUint16LE(eocdView, 4, 0);
-  writeUint16LE(eocdView, 6, 0);
-  writeUint16LE(eocdView, 8, entries.length);
-  writeUint16LE(eocdView, 10, entries.length);
-  writeUint32LE(eocdView, 12, cdSize);
-  writeUint32LE(eocdView, 16, offset);
-  writeUint16LE(eocdView, 20, 0);
-
-  const totalSize = offset + cdSize + eocd.length;
-  const out = new Uint8Array(totalSize);
-  let cursor = 0;
-  for (const p of [...localParts, ...cdParts, eocd]) {
-    out.set(p, cursor);
-    cursor += p.length;
-  }
-  return out;
+  return writeStoredZip(checked);
 }

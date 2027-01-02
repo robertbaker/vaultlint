@@ -61,6 +61,8 @@ jobs:
           fi
 
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
         if: steps.gate.outputs.deploy == 'true'
       - name: Build Astro Starlight site for GitHub Pages
         if: steps.gate.outputs.deploy == 'true'
@@ -70,7 +72,7 @@ jobs:
         run: bun --filter site build
       - name: Build Angular Web UI for GitHub Pages
         if: steps.gate.outputs.deploy == 'true'
-        run: bun --filter web build --base-href /${{ github.event.repository.name }}/app/
+        run: bun --filter web build --base /${{ github.event.repository.name }}/app/
       - name: Assemble combined Pages artifact
         if: steps.gate.outputs.deploy == 'true'
         run: |
